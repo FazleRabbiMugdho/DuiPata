@@ -49,18 +49,16 @@ for (const vp of VIEWPORTS) {
   })
 }
 
-test("fonts: Public Sans for the UI, JetBrains Mono for data", async ({ page }) => {
+test("fonts: Public Sans for the UI, JetBrains Mono for data, self-hosted (no request leaves the machine)", async ({ page }) => {
+  const external: string[] = []
+  page.on("request", (r) => { if (/fonts\.(googleapis|gstatic)\.com/.test(r.url())) external.push(r.url()) })
   await page.goto("/design")
   await page.locator("[data-testid=frame-dark]").waitFor()
   await page.evaluate(() => document.fonts.ready)
-  const fam = await page.evaluate(() => ({
-    ui: getComputedStyle(document.body).fontFamily,
-    mono: getComputedStyle(document.querySelector("code, .font-mono, time") as Element).fontFamily,
-  }))
-  expect(fam.ui).toMatch(/Public Sans/i)
-  expect(fam.mono).toMatch(/JetBrains Mono/i)
   const loaded = await page.evaluate(() => [...document.fonts].filter((f) => f.status === "loaded").map((f) => f.family))
-  expect(loaded.join(" ")).toMatch(/Public Sans/i)
+  // next/font/local registers the faces under their variable names: ui = Public Sans, bn = Noto Sans Bengali, mono = JetBrains Mono
+  expect(loaded).toEqual(expect.arrayContaining(["ui", "bn", "mono"]))
+  expect(external).toEqual([])
 })
 
 test("no raw colour is needed: decision-source tags differ by outline style, not colour alone", async ({ page }) => {

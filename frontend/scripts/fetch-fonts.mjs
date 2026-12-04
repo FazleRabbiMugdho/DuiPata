@@ -1,20 +1,22 @@
-// Optional: download the F6 woff2 files for a build with no network at all.
-// next/font/google already self-hosts at build time; use this when even the build machine is offline.
-// Usage: node scripts/fetch-fonts.mjs   (writes public/fonts/*.woff2 and public/fonts/fonts.css)
+// Download the F6 Public Record fonts into src/app/fonts/ so the build needs NO network (next/font/local reads them).
+// The woff2 files are committed; run this only to refresh them.   Usage: node scripts/fetch-fonts.mjs
 import { mkdir, writeFile } from "node:fs/promises"
 
 const HREF =
-  "https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&family=Noto+Sans+Bengali:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap"
+  "https://fonts.googleapis.com/css2?family=Public+Sans:wght@100..900&family=Noto+Sans+Bengali:wght@100..900&family=JetBrains+Mono:wght@100..800&display=swap"
 const UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/120 Safari/537.36"
+const WANT = new Set(["Public Sans/latin", "Noto Sans Bengali/bengali", "JetBrains Mono/latin"]) // the subsets the UI actually needs
 
 const css = await (await fetch(HREF, { headers: { "User-Agent": UA } })).text()
-await mkdir("public/fonts", { recursive: true })
-let out = css
-const urls = [...new Set([...css.matchAll(/url\((https:[^)]+\.woff2)\)/g)].map((m) => m[1]))]
-for (const [i, u] of urls.entries()) {
-  const name = `f6-${String(i).padStart(2, "0")}.woff2`
-  await writeFile(`public/fonts/${name}`, Buffer.from(await (await fetch(u)).arrayBuffer()))
-  out = out.replaceAll(u, `/fonts/${name}`)
+await mkdir("src/app/fonts", { recursive: true })
+const done = new Set()
+for (const m of css.matchAll(/\/\*\s*([\w-]+)\s*\*\/\s*@font-face\s*\{[^}]*font-family:\s*'([^']+)'[^}]*src:\s*url\((https:[^)]+\.woff2)\)/g)) {
+  const [, subset, family, url] = m
+  if (!WANT.has(`${family}/${subset}`)) continue
+  const name = `${family.toLowerCase().replaceAll(" ", "-")}-${subset}.woff2`
+  if (done.has(name)) continue
+  done.add(name)
+  await writeFile(`src/app/fonts/${name}`, Buffer.from(await (await fetch(url)).arrayBuffer()))
+  console.log("wrote", name)
 }
-await writeFile("public/fonts/fonts.css", out)
-console.log(`wrote ${urls.length} font files to public/fonts`)
+if (done.size !== WANT.size) throw new Error(`expected ${WANT.size} font files, got ${done.size}`)
