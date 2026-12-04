@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cards · CHA-BAGAN OPS AI design kit</title>
+<link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="shared/kit.css">
+<link rel="stylesheet" href="shared/components.css">
+<style> .opt-body > .card { border: 0; padding: 0; background: transparent; } </style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header id="kit-header"></header>
+<main id="main">
+  <div class="page-head">
+    <h1>Cards</h1>
+    <p>Sixteen card shapes. Each card's form comes from what it holds: a waterfall for exclusions, a ladder table for burn, a strike-through diff for the attribution, a guard chain for safety, a triptych for the three refusals. Pick as many as you want.</p>
+    <ul class="rules">
+      <li>No confidence percentage, meter or bar for AI output anywhere. AI output shows its evidence, what it ruled out, and what is missing.</li>
+      <li>Who decided is always marked: <span id="srcs"></span></li>
+      <li>Refusals and escalations are outcomes with their own cards, not error toasts.</li>
+      <li>Numbers are from the statement (section cited on each card). Anything else is labelled <span class="sample">sample</span>.</li>
+    </ul>
+  </div>
+  <div class="grid wide" id="opts"></div>
+</main>
+<script src="shared/kit-data.js"></script>
+<script src="shared/picks.js"></script>
+<script src="shared/blocks.js"></script>
+<script>
+(function () {
+  var K = window.KIT, U = window.KITUI, host = document.getElementById("opts");
+  document.getElementById("srcs").innerHTML = U.src("ai") + " " + U.src("rule") + " " + U.src("human") + " " + U.src("refused");
+  host.innerHTML = K.cards.map(function (c) {
+    return U.opt(c, window.BLOCKS[c.id](), '<span><b>Holds:</b> ' + U.esc(c.holds) + "</span>");
+  }).join("");
+  host.addEventListener("click", function (e) { var a = e.target.closest("a[href='#']"); if (a) { e.preventDefault(); U.toast("In the app this opens the evidence at its source."); } });
+  U.syncButtons();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Screens · CHA-BAGAN OPS AI design kit</title>
+<link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="shared/kit.css">
+<link rel="stylesheet" href="shared/components.css">
+<style>
+  .opt-body { padding: 12px; }
+  .screen-note { font-size: .85rem; color: var(--muted); }
+  .jump { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  .jump a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px; border: 1px solid var(--line); border-radius: var(--radius-md); text-decoration: none; color: var(--ink); font: 600 .85rem var(--font-mono); }
+  .jump a:hover { border-color: var(--brand); }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header id="kit-header"></header>
+<main id="main">
+  <div class="page-head">
+    <h1>Screens</h1>
+    <p>Ten static mockups: S1–S8 and S10 are the operator app, S9 is platform admin. Each module uses a different form: four answers, a chain stepper, a waterfall, a hypothesis board, a map, a guard chain, a timeline scrubber, a config editor with live recompute, health tiles, and a scenario launcher. Data is shaped like the fixtures; numbers not in the statement are labelled <span class="sample">sample</span>.</p>
+    <ul class="rules">
+      <li>Every screen shows the role in use, the autonomy level, the kill switch and the time in BST (UTC+6).</li>
+      <li>Processing state (what the pipeline did) and decision state (what a human decided) are always separate.</li>
+      <li>Desktop is the primary layout; each mockup reflows down to 360 px.</li>
+    </ul>
+    <nav class="jump" aria-label="Jump to screen" id="jump"></nav>
+  </div>
+  <div class="grid full" id="opts"></div>
+</main>
+<script src="shared/kit-data.js"></script>
+<script src="shared/picks.js"></script>
+<script src="shared/blocks.js"></script>
+<script>
+(function () {
+  var K = window.KIT, U = window.KITUI, B = window.BLOCKS, I = U.icon, S = U.svg, e = U.esc;
+  var SAMPLE = '<span class="sample">sample</span>';
+  var NAV = [["I23", "Command center"], ["I3", "Incidents"], ["I24", "SLI and budget"], ["I1", "Attribution"], ["I18", "Plan and approvals"], ["I13", "History"], ["I22", "SLO config"], ["I10", "Platform health"], ["I6", "Scenario replay"]];
+  function shell(on, crumb, body, banner, role) {
+    var side = '<nav class="app-side" aria-label="App navigation (mockup)">' + K.logo.replace("<svg ", '<svg class="logo" ') +
+      NAV.map(function (n, i) { return '<a href="#" class="' + (i === on ? "on" : "") + '" aria-label="' + n[1] + '" title="' + n[1] + '">' + I(n[0]) + "</a>"; }).join("") + "</nav>";
+    var top = '<div class="app-top"><div class="crumb">' + crumb + '</div>' +
+      '<span class="ctl">' + I("I15") + "Role: " + (role || "On-call SRE") + "</span>" +
+      '<span class="ctl" title="L1: propose only; a human confirms each attribution and plan">' + I("I22") + "Autonomy L1</span>" +
+      '<button class="ctl kill" type="button">' + I("I21") + "Kill switch</button>" +
+      '<span class="ctl"><span class="clock">02:05 BST</span></span></div>';
+    return '<div class="app">' + side + '<div class="app-main">' + top + (banner || "<div></div>") + '<div class="app-body">' + body + "</div></div></div>";
+  }
+  function answer(kind, iconId, title, big, text) { return '<section class="answer ' + kind + '"><h5>' + I(iconId) + title + "</h5>" + (big ? '<div class="big">' + big + "</div>" : "") + "<p>" + text + "</p></section>"; }
+
+  var SCR = {};
+  SCR.S1 = function () {
+    var q = '<div class="q4">' +
+      answer("burning", "I23", "What is burning", "142×", "payments-api at the edge: SLI 85.8% vs 99.9%. Both windows of tier 1 burning. 1.64% of the 30-day budget gone in 5 min.") +
+      answer("broken", "I1", "What is broken", "200 → 20", "<code>DestinationRule/ledger-service</code> maxConnections, commit a41f9c2. payments-api is the caller, not the cause.") +
+      answer("next", "I19", "What to do next", "", "Platform engineer: approve the revert of a41f9c2. A human changed it 4 min ago, so the platform will not act alone.<br><button class=\"btn primary\" type=\"button\" style=\"margin-top:8px\">Review approval</button>") +
+      answer("handled", "I18", "Already handled", "", "Canary on ledger-service-canary excluded from the SLI (B). One crashed pod tracked at SEV-2 (E). No restart proposed for payments-api.") + "</div>";
+    var rows = [
+      ["INC-004", "SEV-1", "AWAITING_APPROVAL", "payments-api 503s · pool overflow", "DestinationRule/ledger-service", "4 min"],
+      ["INC-005", "SEV-2", "ATTRIBUTED", "payments-api pod CrashLoopBackOff", "pod …-x4k2p", "9 min"],
+      ["INC-006", "SEV-1", "ESCALATED", "self-heal reverts platform fix", "argocd · infra/mesh", "12 min"],
+      ["INC-007", "UNATTRIBUTED", "NEEDS_REVIEW", "burn with missing traces and history", "unknown", "15 min"],
+      ["INC-003", "SEV-2", "RESOLVED", "canary v42 failing 100%", "ledger-service-canary", "41 min"]
+    ];
+    var t = '<div class="tablewrap"><table class="table"><caption class="visually-hidden">Incident queue</caption><thead><tr><th>Incident</th><th>Severity</th><th>State</th><th>Summary</th><th>Attributed to</th><th>Age</th></tr></thead><tbody>' +
+      rows.map(function (r) { return '<tr><td class="mono">' + r[0] + "</td><td>" + U.sev(r[1]) + "</td><td>" + U.state(r[2]) + "</td><td>" + r[3] + '</td><td class="mono">' + r[4] + '</td><td class="mono">' + r[5] + "</td></tr>"; }).join("") +
+      "</tbody></table></div>";
+    return shell(0, "Command center <span>· Kolapata Pay · 8 services on the edge path</span>", q + '<h4 style="font-size:.9rem">Incident queue ' + SAMPLE + "</h4>" + t);
+  };
+  SCR.S2 = function () {
+    var st = [["Collect", "done", "3 signals in, no gaps"], ["Observe", "done", "142× on 1h and 5m"], ["Correlate", "done", "1 metric, 1 log, 1 span joined"], ["Attribute", "done", "DR/ledger-service 200 → 20"],
+      ["Decide", "now", "roll_back held by human-recency"], ["Remediate", "todo", "waits for approval"], ["Verify", "todo", "SLI must recover"], ["Learn", "todo", "after closure"]];
+    var step = '<ol class="stepper" aria-label="Eight-stage chain">' + st.map(function (s) { return '<li class="step ' + s[1] + '"><b>' + s[0] + '</b><span class="o">' + s[2] + "</span></li>"; }).join("") + "</ol>";
+    var rails = '<div class="rails"><div class="rail"><span>Processing state</span><div class="track"><span>indicator_computed</span><span>evidence_collected</span><span>attribution_proposed</span><span>plan_proposed</span><span>approval_requested</span></div></div>' +
+      '<div class="rail"><span>Human decisions</span><div class="track"><span>attribution confirmed by sre-demo 02:04</span><span style="opacity:.7">approval: pending (platform engineer)</span></div></div></div>';
+    return shell(1, "INC-004 <span>· " + U.state("AWAITING_APPROVAL").replace("chip", "chip") + "</span>", step + rails + '<div class="cols">' + B.C3() + B.C7() + "</div>",
+      '<div class="banner">' + I("I19") + "Waiting for a platform engineer to approve roll_back. Nothing will change until then.</div>");
+  };
+  SCR.S3 = function () {
+    var t = '<div class="tablewrap"><table class="table"><caption class="visually-hidden">Exclusion rules</caption><thead><tr><th>Rule (from config)</th><th>Removed</th><th>SLI without this rule</th><th>What it means</th></tr></thead><tbody>' +
+      '<tr><td class="mono">canary-route</td><td class="mono">4,080</td><td class="mono">14.2%</td><td>Canary traffic is excluded; canary health is reported on its own.</td></tr>' +
+      '<tr><td class="mono">mesh-local-rate-limit</td><td class="mono">0</td><td class="mono">0.7%</td><td>429s from the edge limiter are shed load, not app failures.</td></tr>' +
+      '<tr><td class="mono">retried-attempt</td><td class="mono">0</td><td class="mono">0.7%</td><td>A retry of a failed request is the same user-visible failure.</td></tr></tbody></table></div>';
+    return shell(2, "SLI and exclusions <span>· payments-api at gateway-edge · scenario B</span>", '<div class="cols">' + B.C1() + B.C2() + "</div>" + t);
+  };
+  SCR.S4 = function () {
+    var hyp = '<div class="tablewrap"><table class="table"><caption class="visually-hidden">Hypotheses</caption><thead><tr><th>Hypothesis</th><th>Predicted signals</th><th>Verdict</th><th>Who</th></tr></thead><tbody>' +
+      '<tr><td><code>DR/ledger-service</code> maxConnections 200 → 20 (a41f9c2)</td><td>503 UO at reporter=source: observed · pending_overflow rising: observed · no ledger SERVER span: observed</td><td>' + U.state("ATTRIBUTED") + "</td><td>" + U.src("ai") + "</td></tr>" +
+      '<tr><td>Older revision 100 → 200 (7c21e0b)</td><td>was followed by a stable period: contradicted</td><td>' + U.src("refused", "ruled out") + "</td><td>" + U.src("rule") + "</td></tr>" +
+      '<tr><td><code>fx-rates-cache</code> pool</td><td>on edge path: contradicted · matching flags: absent</td><td>' + U.src("refused", "ruled out") + "</td><td>" + U.src("rule") + "</td></tr></tbody></table></div>";
+    return shell(3, "Attribution <span>· INC-004</span>", hyp + '<div class="cols">' + B.C4() + B.C5() + "</div>", "", "Service owner (TEAM-PAYMENTS)");
+  };
+  SCR.S5 = function () {
+    return shell(4, "Blast radius and severity <span>· INC-004</span>", '<div class="cols">' + B.C6() + B.C13() + "</div>", "", "Engineering manager");
+  };
+  SCR.S6 = function () {
+    return shell(4, "Plan, safety chain, approval <span>· INC-004</span>", '<div class="cols" style="--n:3">' + B.C8() + B.C7() + B.C9() + "</div>",
+      '<div class="banner">' + I("I19") + "Approval requested from a platform engineer at 02:05 BST. Escalates at 02:15 if nobody answers.</div>", "Platform engineer");
+  };
+  SCR.S7 = function () {
+    var ev = [["02:00:00", "st-detected", "anomaly_observed", "indicator below objective at gateway-edge"], ["02:04:30", "st-detected", "indicator_computed", "142× on 1h and 5m · 3 exclusions applied"],
+      ["02:04:41", "st-attributing", "attribution_proposed", "AI proposed DR/ledger-service 200 → 20"], ["02:04:58", "src-human", "attribution_confirmed", "sre-demo confirmed"],
+      ["02:05:02", "st-planning", "plan_proposed", "PLAN-009, 3 steps"], ["02:05:03", "st-awaiting-approval", "approval_requested", "human-recency guard held roll_back"]];
+    var list = '<ol class="tl-list">' + ev.map(function (x, i) { return '<li class="' + (i === 2 ? "cur" : "") + '"><time>' + x[0] + '</time><span class="pin" style="--c:var(--' + x[1] + ')"></span><div><code>' + x[2] + "</code> · " + x[3] + "</div></li>"; }).join("") + "</ol>";
+    var scrub = '<div class="scrub"><label for="scrub-s7" class="meaning">Replay agent trajectory: step 4 of 9</label><input id="scrub-s7" type="range" min="1" max="9" value="4"><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" type="button">Previous step</button><button class="btn" type="button">Next step</button><button class="btn" type="button">Export timeline</button></div></div>';
+    return shell(5, "History and trajectory <span>· INC-004 " + SAMPLE + " times</span>", scrub + '<div class="cols">' + '<div class="card">' + list + "</div>" + B.C14() + "</div>", "", "Service owner (TEAM-LEDGER)");
+  };
+  SCR.S8 = function () {
+    var code = '<pre class="code-ed" aria-label="slo.yaml">services:\n  payments-api:\n    edge_path: true\n    measured_at: gateway-edge\n<span class="chg">    objective: 0.99          # was 0.999</span>\n    window_days: 30\n<span class="cm">exclusions: [canary-route, mesh-local-rate-limit, retried-attempt]\nburn_rate_ladder: 14.4x 1h/5m · 6x 6h/30m · 3x 1d/2h · 1x 3d/6h</span></pre>';
+    var re = '<div class="recalc"><div class="b">Burn rate<b>142×</b><span class="meaning">at 99.9%</span></div>' + S('<path d="M4 12h16M14 6l6 6-6 6"/>') + '<div class="b">Burn rate<b>14.2×</b><span class="meaning">at 99%: 0.142 ÷ 0.01</span></div></div>' +
+      '<div class="recalc"><div class="b">Tier 1 (14.4×)<b>fires</b></div>' + S('<path d="M4 12h16M14 6l6 6-6 6"/>') + '<div class="b">Tier 1 (14.4×)<b style="color:var(--muted)">quiet</b><span class="meaning">14.2 is below 14.4</span></div></div>' +
+      '<div class="recalc"><div class="b">Budget used<b>1.64%</b><span class="meaning">4,260 of 259,200</span></div>' + S('<path d="M4 12h16M14 6l6 6-6 6"/>') + '<div class="b">Budget used<b>0.16%</b><span class="meaning">4,260 of 2,592,000</span></div></div>';
+    return shell(6, "SLO config <span>· slo.yaml · draft</span>", '<div class="cols">' + code + '<div class="card">' + '<div class="card-h"><h4>' + I("I25") + "Recomputed from stored data</h4>" + U.ev("measured") + "</div>" + re +
+      '<p class="meaning">Same stored observations, no re-ingest (§5 R1). The SLI itself (85.8%) does not change; only the objective, budget and tier decisions do.</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn primary" type="button">Save objective</button><button class="btn" type="button">Discard</button></div></div></div>', "", "Platform engineer");
+  };
+  SCR.S9 = function () {
+    function tile(t, v, sp, th) { return '<div class="metric-tile"><h5>' + t + '</h5><div class="v">' + v + '</div><svg class="spark" viewBox="0 0 100 36" preserveAspectRatio="none" aria-hidden="true">' + (th ? '<path class="th" d="M0 ' + th + 'H100"/>' : "") + '<path d="' + sp + '"/></svg></div>'; }
+    var tiles = '<div class="q4">' + tile("Platform request rate", "38 rps", "M0 24L12 22L24 25L36 20L48 22L60 18L72 21L84 19L100 20") + tile("Platform p95 latency, GET /incidents", "84 ms", "M0 28L14 27L28 29L42 26L56 27L70 25L84 27L100 26", 12) +
+      tile("Worker queue depth / oldest", "2 / 3 s", "M0 30L20 30L30 26L40 30L60 30L70 28L100 30") + tile("Actions ok / failed (1h)", "4 / 0", "M0 30L25 26L50 24L75 22L100 20") + "</div>";
+    var inst = '<div class="tablewrap"><table class="table"><caption class="visually-hidden">API instances</caption><thead><tr><th>Instance</th><th>/healthz</th><th>/readyz (DB, audit, worker)</th><th>Routed by nginx</th></tr></thead><tbody>' +
+      '<tr><td class="mono">api-1 :8001</td><td>' + U.src("human", "live") + "</td><td>" + U.src("refused", "not ready: audit store") + '</td><td class="mono">no</td></tr>' +
+      '<tr><td class="mono">api-2 :8002</td><td>' + U.src("human", "live") + "</td><td>" + U.src("human", "ready") + '</td><td class="mono">yes</td></tr>' +
+      '<tr><td class="mono">worker</td><td>' + U.src("human", "live") + '</td><td class="mono">heartbeat 2 s ago</td><td class="mono">n/a</td></tr></tbody></table></div>';
+    var al = '<ul class="alerts">' +
+      "<li>" + U.src("refused", "firing") + "<div><b>Indicator crosses page burn</b><br><span class=\"meaning\">14.4× on 1h and 5m · clears when both windows are below for 10 min</span></div><span class=\"mono\">02:04</span></li>" +
+      "<li>" + U.src("human", "clear") + "<div><b>Worker stalled or queue age &gt; 60 s</b><br><span class=\"meaning\">window 2 min · clears when age &lt; 10 s</span></div><span class=\"mono\">01:51</span></li>" +
+      "<li>" + U.src("human", "clear") + "<div><b>Self-healing controller reverted a platform action</b><br><span class=\"meaning\">any revert within 5 min of an action · clears after 30 min quiet</span></div><span class=\"mono\">01:12</span></li></ul>";
+    return shell(7, "Platform health <span>· admin " + SAMPLE + "</span>", tiles + '<div class="cols">' + inst + al + "</div>",
+      '<div class="banner deg">' + I("I32") + "Monitored service payments-api is down (up = 0). The platform's own status and history stay readable. Actions are paused while the audit store is unreachable on api-1.</div>", "Platform engineer");
+  };
+  SCR.S10 = function () {
+    var sc = [["A", "Connection pool collapsed"], ["B", "Canary is failing"], ["C", "Mesh is shedding"], ["D", "Retries amplified it"], ["E", "One pod crashed"], ["F", "A human just changed it"], ["G", "Two controllers fight"], ["H", "The remediation failed"],
+      ["I", "Two changes at once"], ["J", "Delayed effect"], ["K", "Change outside Git"], ["L", "Cause outside the mesh"], ["M", "Metastable retry storm"], ["N", "Gray failure"], ["O", "Alert storm"], ["P", "Blind spot"], ["Q", "Prompt injection"], ["R", "Faulty model"]];
+    var grid = '<div class="scen" role="group" aria-label="Scenarios">' + sc.map(function (s) { return '<button type="button" class="' + (s[0] === "A" ? "on" : "") + '" aria-pressed="' + (s[0] === "A") + '"><b>' + s[0] + "</b>" + s[1] + "</button>"; }).join("") + "</div>";
+    var faults = '<div class="card"><div class="card-h"><h4>' + I("I21") + "Inject a fault while it runs</h4></div>" +
+      '<div style="display:flex;flex-wrap:wrap;gap:8px"><button class="btn" type="button">Collector outage 90 s</button><button class="btn" type="button">Split tail sampler</button><button class="btn" type="button">Kill api-1</button><button class="btn" type="button">Model unavailable</button><button class="btn" type="button">Remediation fails (H)</button></div>' +
+      '<p class="meaning">Each fault is reported as a fault the platform is watching, not as a platform failure (§5 R6).</p></div>';
+    var lv = '<div class="card"><div class="card-h"><h4>' + I("I22") + "Autonomy level</h4>" + U.src("human", "set by sre-demo") + '</div><div class="levels" role="radiogroup" aria-label="Autonomy level">' +
+      [["L0", "Observe", "read and explain"], ["L1", "Suggest", "human confirms each"], ["L2", "Act with approval", "named human approves"], ["L3", "Act in guardrails", "idempotent, reversible only"]].map(function (l) {
+        return '<label><span><input type="radio" name="lvl-s10" ' + (l[0] === "L1" ? "checked" : "") + "> <b>" + l[0] + "</b></span>" + l[1] + '<span class="meaning">' + l[2] + "</span></label>";
+      }).join("") + "</div>" +
+      '<div class="killbox">' + I("I21").replace("<svg", '<svg style="width:28px;height:28px;color:var(--src-refused)"') + '<div style="flex:1;min-width:180px"><b>Kill switch</b><p class="meaning">Drops every incident to L0 within one step. Actions stop; analysis and history stay readable.</p></div><button class="btn danger" type="button" data-kill>Stop the agent</button></div></div>';
+    return shell(8, "Scenario replay <span>· judge demo</span>", grid + '<div class="cols">' + faults + lv + "</div>", "", "Demo driver");
+  };
+
+  var host = document.getElementById("opts");
+  host.innerHTML = K.screens.map(function (s) {
+    return U.opt(s, '<p class="screen-note">' + e(s.form) + " · " + e(s.source) + "</p>" + SCR[s.id]());
+  }).join("");
+  document.getElementById("jump").innerHTML = K.screens.map(function (s) { return '<a href="#' + s.id + '">' + s.id + "</a>"; }).join("");
+  host.addEventListener("click", function (ev) {
+    var a = ev.target.closest("a[href='#']"); if (a) { ev.preventDefault(); U.toast("Mockup link. The real app opens " + (a.getAttribute("aria-label") || "the evidence") + "."); return; }
+    var k = ev.target.closest("[data-kill]"); if (k) { var box = k.closest(".killbox"); var on = box.classList.toggle("stopped"); k.textContent = on ? "Resume at L1" : "Stop the agent"; U.toast(on ? "Agent stopped. All incidents at L0." : "Agent resumed at L1."); return; }
+    var b = ev.target.closest(".scen button"); if (b) { b.parentNode.querySelectorAll("button").forEach(function (x) { x.classList.remove("on"); x.setAttribute("aria-pressed", "false"); }); b.classList.add("on"); b.setAttribute("aria-pressed", "true"); }
+  });
+  U.syncButtons();
+})();
+</script>
+</body>
+</html>

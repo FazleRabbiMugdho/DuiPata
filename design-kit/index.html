@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Overview · CHA-BAGAN OPS AI design kit</title>
+<link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="shared/kit.css">
+<style>
+  .hero { position: relative; isolation: isolate; display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: var(--space-6); align-items: center; padding: var(--space-6) 0 var(--space-5); }
+  .hero .wm { z-index: -1; opacity: .05; }
+  .hero h1 { font-size: clamp(2rem, 4vw, 2.75rem); max-width: 18ch; }
+  .hero p.lead { font-size: var(--text-lg); color: var(--muted); margin-top: var(--space-3); }
+  .mark { color: var(--brand); width: min(220px, 60%); justify-self: center; }
+  .numbers { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-3); margin-top: var(--space-5); }
+  .numbers div { border-top: 2px solid var(--line); padding-top: var(--space-3); }
+  .numbers b { display: block; font: 700 1.6rem/1 var(--font-mono); }
+  .numbers span { font-size: var(--text-sm); color: var(--muted); }
+  .files { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); gap: var(--space-3); }
+  .file { display: grid; gap: 4px; padding: var(--space-4); border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--surface); color: var(--ink); text-decoration: none; min-height: 44px; transition: border-color var(--dur-fast) var(--ease-out); }
+  .file:hover { border-color: var(--brand); }
+  .file b { font-size: var(--text-md); display: flex; align-items: center; gap: 8px; }
+  .file b svg { width: 18px; height: 18px; color: var(--brand); }
+  .file span { color: var(--muted); font-size: var(--text-sm); }
+  .file code { font-size: .78rem; color: var(--muted); }
+  .rec { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: var(--space-3); }
+  .rec article { padding: var(--space-4); border-radius: var(--radius-lg); background: var(--surface); border: 1px solid var(--line); display: grid; gap: 6px; }
+  .rec .id { justify-self: start; }
+  .rec p { font-size: var(--text-sm); color: var(--muted); }
+  .rec-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: var(--space-4); }
+  form.build { display: grid; gap: var(--space-5); background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-lg); padding: var(--space-5); }
+  fieldset { border: 0; padding: 0; margin: 0; display: grid; gap: 8px; }
+  legend { font-weight: 650; margin-bottom: 6px; padding: 0; }
+  .hint { color: var(--muted); font-size: var(--text-sm); margin-top: -4px; }
+  .checks { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr)); gap: 6px; }
+  .checks label, .radios label { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 6px 10px; border: 1px solid var(--line); border-radius: var(--radius-md); cursor: pointer; font-size: var(--text-sm); background: var(--bg); }
+  .checks label:has(input:checked), .radios label:has(input:checked) { border-color: var(--brand); }
+  .checks input, .radios input { accent-color: var(--brand); width: 18px; height: 18px; flex: none; }
+  .radios { display: flex; flex-wrap: wrap; gap: 6px; }
+  textarea { width: 100%; min-height: 96px; padding: 10px 12px; border-radius: var(--radius-md); border: 1px solid var(--line); background: var(--bg); color: var(--ink); font: inherit; resize: vertical; }
+  .form-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .saved { color: var(--muted); font-size: var(--text-sm); }
+  .summary { font-family: var(--font-mono); font-size: var(--text-sm); background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--radius-md); padding: var(--space-3); overflow-wrap: anywhere; }
+  .steps-how { display: grid; gap: 8px; padding-left: 1.2em; margin: 0; }
+  .steps-how li { padding-left: 4px; }
+  @media (max-width: 820px) { .hero { grid-template-columns: 1fr; } .mark { display: none; } .numbers { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header id="kit-header"></header>
+<main id="main">
+  <section class="hero" aria-labelledby="t">
+    <div class="wm" id="hero-wm"></div>
+    <div>
+      <h1 id="t">The sardar runs the rows. The owner decides.</h1>
+      <p class="lead">A UI option kit for CHA-BAGAN OPS AI, a bounded AI incident commander for the Kolapata Pay service mesh. Pick fonts, a palette, cards, screens and motion here; the app gets built from your picks next.</p>
+      <div class="numbers">
+        <div><b>14.2% → 0.7%</b><span>Dashboard error rate vs what users actually see once the canary is excluded (§2, App. A).</span></div>
+        <div><b>142×</b><span>Burn rate at 14.2% against a 99.9% objective: the 30-day budget going 142 times too fast (App. C).</span></div>
+        <div><b>22 min</b><span>Error budget lost restarting the wrong service before anyone read the mesh config (§1).</span></div>
+      </div>
+    </div>
+    <div class="mark" id="mark" aria-hidden="true"></div>
+  </section>
+
+  <h2 class="section-title">How to use this kit</h2>
+  <ol class="steps-how">
+    <li>Open each page below. Every option has an ID (F1, P4, C7…) and a <b>Pick</b> button.</li>
+    <li>One pick each for fonts, palette, watermark and illustration. Pick as many as you like for icons, cards, screens and motion.</li>
+    <li>Your picks collect in the tray (bottom right). Picking a palette or font re-themes the whole kit, so you see it in place. The sun/moon button switches light and dark.</li>
+    <li>Fill in the build form below, then <b>Copy picks</b> or <b>Download picks.json</b> and hand it back.</li>
+    <li>To keep picks across pages, serve the folder: <code>python -m http.server -d design-kit 8080</code>. Opened straight from disk, each page still works on its own.</li>
+  </ol>
+
+  <h2 class="section-title">Files</h2>
+  <div class="files" id="files"></div>
+
+  <h2 class="section-title">Recommended starting picks <p>Evidence-based defaults. Apply them, then change anything.</p></h2>
+  <div class="rec" id="rec"></div>
+  <div class="rec-actions"><button class="btn brand" type="button" id="apply-rec">Apply all recommended picks</button><a class="btn" href="BRIEF.md">Read the brief</a><a class="btn" href="README.md">Read the README</a></div>
+
+  <h2 class="section-title" id="build-h">Build form <p>Answers are saved with your picks and go into picks.json.</p></h2>
+  <form class="build" id="build" aria-labelledby="build-h">
+    <fieldset><legend>Pages to build</legend><p class="hint">Screens from 07. S1 and S2 cover the core demo.</p><div class="checks" id="f-pages"></div></fieldset>
+    <fieldset><legend>Roles to show</legend><p class="hint">Role switching, no real accounts (§2).</p><div class="checks" id="f-roles"></div></fieldset>
+    <fieldset><legend>Languages</legend><div class="radios" id="f-lang"></div></fieldset>
+    <fieldset><legend>Stack</legend><p class="hint">Recommendation from docs/RESEARCH_AND_DESIGN.md: FastAPI + Jinja2 + HTMX, no build step.</p><div class="radios" id="f-stack"></div></fieldset>
+    <fieldset><legend>Demo length</legend><p class="hint">Judging is a 3-minute live demo plus 2 minutes of Q&amp;A.</p><div class="radios" id="f-demo"></div></fieldset>
+    <fieldset><legend><label for="f-leave">Anything to leave out</label></legend><textarea id="f-leave" name="leave_out" placeholder="For example: no Bangla, no motion M16, skip S5"></textarea></fieldset>
+    <div class="form-actions"><button class="btn brand" type="submit">Save answers</button><span class="saved" id="saved" role="status"></span></div>
+    <div><p class="hint" style="margin-bottom:6px">What will be exported</p><div class="summary" id="summary"></div></div>
+  </form>
+</main>
+<script src="shared/kit-data.js"></script>
+<script src="shared/picks.js"></script>
+<script>
+(function () {
+  var K = window.KIT, U = window.KITUI, e = U.esc;
+  document.getElementById("mark").innerHTML = K.logo;
+  document.getElementById("hero-wm").innerHTML = K.watermarks[1].svg;
+  var FILES = [
+    ["01-fonts.html", "Fonts", "I11", K.fonts.length + " pairs F1–F12: UI + Bangla + mono"],
+    ["02-palettes.html", "Palettes", "I23", K.palettes.length + " palettes P1–P10, dark and light, AA checked"],
+    ["03-watermarks.html", "Watermarks", "I16", K.watermarks.length + " line motifs W1–W20 under 6% opacity"],
+    ["04-cards.html", "Cards", "I3", K.cards.length + " card shapes C1–C16 from the domain"],
+    ["05-icons.html", "Icons", "I18", K.icons.length + " custom icons I1–I32, one stroke style"],
+    ["06-illustrations.html", "Illustrations", "I25", "6 spots + 6 CSS patterns, A1–A12"],
+    ["07-screens.html", "Screens", "I10", K.screens.length + " mockups S1–S10, operator and admin"],
+    ["08-motion.html", "Motion", "I6", K.motion.length + " named animations M1–M32"],
+    ["09-tokens.css", "Tokens", "I22", "CSS variables for the recommended picks"],
+    ["kit.json", "kit.json", "I14", "Single source of truth for every option"],
+    ["BRIEF.md", "Brief", "I15", "Problem, users, numbers, design rules"],
+    ["README.md", "README", "I11", "How to view and pick; one line per option ID"]
+  ];
+  document.getElementById("files").innerHTML = FILES.map(function (f) { return '<a class="file" href="' + f[0] + '"><b>' + U.icon(f[2]) + f[1] + "</b><span>" + e(f[3]) + "</span><code>" + f[0] + "</code></a>"; }).join("");
+  var R = K.meta.recommended;
+  var REC = [
+    [R.P, "Palette: Night Estate", "Dark tea-leaf ink for 02:05 use with one amber accent reserved for approve and the kill switch. All semantic colours pass AA on surface and on their own tints."],
+    [R.F, "Fonts: Hyperlegible Night", "Atkinson Hyperlegible was designed for low-vision legibility; the mono partner separates 0/O and 1/l in SHAs like a41f9c2. Tired eyes at 02:05 are the main user."],
+    ["S1 + C1", "Screen and card: command center + exclusion waterfall", "Answers the four first-screen questions, and makes D1 visible in one glance: raw 14.2% stepping down to the edge 0.7%."]
+  ];
+  document.getElementById("rec").innerHTML = REC.map(function (r) { return '<article><span class="id">' + r[0] + "</span><h3>" + e(r[1]) + "</h3><p>" + e(r[2]) + "</p></article>"; }).join("");
+  document.getElementById("apply-rec").addEventListener("click", function () { U.setPicks(R); U.toast("Recommended picks applied: " + U.line()); renderSummary(); });
+
+  function opts(host, name, items, type, checked) {
+    document.getElementById(host).innerHTML = items.map(function (it, i) {
+      var v = Array.isArray(it) ? it[0] : it, l = Array.isArray(it) ? it[1] : it;
+      return '<label><input type="' + type + '" name="' + name + '" value="' + e(v) + '"' + (checked.indexOf(v) >= 0 ? " checked" : "") + "> " + e(l) + "</label>";
+    }).join("");
+  }
+  var form = U.getState().form || {};
+  opts("f-pages", "pages", K.screens.map(function (s) { return [s.id, s.id + " " + s.name]; }), "checkbox", form.pages || ["S1", "S2", "S3", "S4", "S6", "S10"]);
+  opts("f-roles", "roles", ["On-call SRE", "Platform engineer", "Service owner", "Engineering manager", "Demo driver (judges)"], "checkbox", form.roles || ["On-call SRE", "Platform engineer", "Service owner", "Engineering manager"]);
+  opts("f-lang", "languages", ["English", "English + Bangla"], "radio", [form.languages || "English"]);
+  opts("f-stack", "stack", ["FastAPI + Jinja2 + HTMX", "React + Vite", "Next.js", "Plain HTML + vanilla JS"], "radio", [form.stack || "FastAPI + Jinja2 + HTMX"]);
+  opts("f-demo", "demo_length", ["3 min (judging)", "5 min", "10 min walkthrough"], "radio", [form.demo_length || "3 min (judging)"]);
+  document.getElementById("f-leave").value = form.leave_out || "";
+
+  var f = document.getElementById("build");
+  function read() {
+    var fd = new FormData(f);
+    return { pages: fd.getAll("pages"), roles: fd.getAll("roles"), languages: fd.get("languages") || "", stack: fd.get("stack") || "", demo_length: fd.get("demo_length") || "", leave_out: (fd.get("leave_out") || "").toString().trim() };
+  }
+  function renderSummary() { document.getElementById("summary").textContent = JSON.stringify({ picks: U.getState().picks, form: read() }, null, 1); }
+  f.addEventListener("change", function () { U.setForm(read()); renderSummary(); document.getElementById("saved").textContent = "Saved."; });
+  f.addEventListener("submit", function (ev) {
+    ev.preventDefault(); var v = read();
+    if (!v.pages.length) { document.getElementById("saved").textContent = "Pick at least one page to build, then save."; return; }
+    U.setForm(v); renderSummary(); document.getElementById("saved").textContent = "Saved. Use Copy picks or Download picks.json in the tray."; U.toast("Build answers saved");
+  });
+  document.addEventListener("kit:picks", renderSummary);
+  U.setForm(read()); renderSummary();
+})();
+</script>
+</body>
+</html>

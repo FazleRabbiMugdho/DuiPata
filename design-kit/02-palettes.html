@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Palettes · CHA-BAGAN OPS AI design kit</title>
+<link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="shared/kit.css">
+<style>
+  .pv { background: var(--bg); color: var(--ink); border: 1px solid var(--line); border-radius: var(--radius-md); padding: 14px; display: grid; gap: 14px; }
+  .swatches { display: grid; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); gap: 8px; }
+  .sw { border-radius: var(--radius-md); border: 1px solid var(--line); overflow: hidden; background: var(--surface); font-size: .74rem; }
+  .sw i { display: block; height: 34px; }
+  .sw span { display: block; padding: 5px 7px; line-height: 1.3; }
+  .sw code { color: var(--muted); }
+  .themes { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .themes h4 { font-size: .78rem; color: var(--muted); font-weight: 600; margin-bottom: 4px; }
+  .mini { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-md); padding: 12px; display: grid; gap: 10px; }
+  .mini .row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .mini .lab { font-size: .72rem; color: var(--muted); width: 100%; }
+  .ratios { width: 100%; border-collapse: collapse; font-size: .78rem; }
+  .ratios td, .ratios th { padding: 4px 6px; border-bottom: 1px solid var(--line); text-align: left; }
+  .ratios th { color: var(--muted); font-weight: 600; }
+  .ratios td.r { font-family: var(--font-mono); text-align: right; }
+  .pass { color: var(--src-human); } .fail { color: var(--src-refused); }
+  details summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; font-size: .85rem; font-weight: 600; }
+  .action-row { display: flex; gap: 8px; flex-wrap: wrap; }
+  .fake-btn { min-height: 36px; padding: 0 12px; border-radius: 8px; font: 600 .8rem/36px var(--font-ui); }
+  @media (max-width: 560px) { .themes { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header id="kit-header"></header>
+<main id="main">
+  <div class="page-head">
+    <h1>Palettes</h1>
+    <p>Ten palettes. Each has 4–5 brand colours with roles, a dark theme (primary, for 02:05) and a light theme, plus the full semantic set: severity, lifecycle state, evidence label and decision source.</p>
+    <ul class="rules">
+      <li>Semantic hues come from the Okabe-Ito colour-blind-safe set. Every role also has its own glyph and its text label, so meaning never depends on colour alone.</li>
+      <li>State colour says who must act (blue: new; sky: machine working; teal: machine found; amber: human needed; green: closed; purple: handed over). The glyph says which exact state.</li>
+      <li>Every text colour is checked against its surface and its own tinted chip. Ratios are listed per palette; all pass WCAG AA (4.5:1) in both themes.</li>
+      <li>The preview follows the kit's light/dark switch. Picking a palette re-themes the kit.</li>
+    </ul>
+  </div>
+  <div class="grid wide" id="opts"></div>
+</main>
+<script src="shared/kit-data.js"></script>
+<script src="shared/picks.js"></script>
+<script>
+(function () {
+  var K = window.KIT, U = window.KITUI, host = document.getElementById("opts");
+  var ROLES = [["bg", "page"], ["surface", "panels"], ["brand", "brand: selection, links"], ["accent", "accent: approve, kill switch"], ["ink", "text"]];
+  function theme() { return U.getState().theme; }
+  function vars(t) { return Object.keys(t).map(function (k) { return "--" + k + ":" + t[k]; }).join(";"); }
+  function sw(t, k, role) { return '<div class="sw"><i style="background:' + t[k] + '"></i><span>' + role + "<br><code>" + t[k] + "</code></span></div>"; }
+  function render() {
+    var th = theme();
+    host.innerHTML = K.palettes.map(function (p) {
+      var t = p[th], r = p[th + "_contrast"];
+      var ratios = ["ink/bg", "ink/surface", "muted/surface", "on-brand/brand", "accent/surface", "sev-1/surface", "st-needs-review/tint", "src-ai/tint", "ev-simulated/tint", "src-refused/tint"].map(function (k) {
+        var v = r[k]; return "<tr><td>" + k + '</td><td class="r">' + v.toFixed(2) + ':1</td><td class="' + (v >= 4.5 ? "pass" : "fail") + '">' + (v >= 4.5 ? "AA" : "below AA") + "</td></tr>";
+      }).join("");
+      var minAll = Math.min.apply(null, Object.keys(r).filter(function (k) { return k.indexOf("line/") !== 0; }).map(function (k) { return r[k]; }));
+      var preview =
+        '<div class="pv" style="' + vars(t) + '">' +
+          '<div class="themes"><div><h4>Dark</h4><div class="swatches">' + ROLES.map(function (x) { return sw(p.dark, x[0], x[1]); }).join("") + '</div></div>' +
+          '<div><h4>Light</h4><div class="swatches">' + ROLES.map(function (x) { return sw(p.light, x[0], x[1]); }).join("") + "</div></div></div>" +
+          '<div class="mini">' +
+            '<div class="row"><span class="lab">Severity</span>' + U.sev("SEV-1") + U.sev("SEV-2") + U.sev("SEV-3") + U.sev("UNATTRIBUTED") + "</div>" +
+            '<div class="row"><span class="lab">Lifecycle state</span>' + ["DETECTED", "ATTRIBUTING", "ATTRIBUTED", "NEEDS_REVIEW", "PLANNING", "AWAITING_APPROVAL", "EXECUTING", "VERIFYING", "RESOLVED", "ESCALATED"].map(U.state).join("") + "</div>" +
+            '<div class="row"><span class="lab">Evidence label (14D)</span>' + U.ev("implemented") + U.ev("simulated") + U.ev("measured") + U.ev("proposed") + "</div>" +
+            '<div class="row"><span class="lab">Who decided</span>' + U.src("ai") + U.src("rule") + U.src("human") + U.src("refused") + "</div>" +
+            '<div class="row"><span class="lab">Actions</span><span class="fake-btn" style="background:var(--accent);color:var(--on-accent)">Approve roll_back</span><span class="fake-btn" style="background:var(--brand);color:var(--on-brand)">Open evidence</span><span class="fake-btn" style="border:1px solid var(--line)">Reject</span></div>' +
+          "</div>" +
+          "<p style=\"font-size:.85rem;color:var(--muted)\">" + U.esc(p.story) + "</p>" +
+          "<details><summary>Contrast in " + th + " theme · lowest text pair " + minAll.toFixed(2) + ":1</summary><table class=\"ratios\"><thead><tr><th>Pair</th><th>Ratio</th><th>WCAG</th></tr></thead><tbody>" + ratios + "</tbody></table></details>" +
+        "</div>";
+      return U.opt(p, preview);
+    }).join("");
+    U.syncButtons();
+  }
+  render();
+  document.addEventListener("kit:theme", render);
+})();
+</script>
+</body>
+</html>

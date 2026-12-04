@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Watermarks · CHA-BAGAN OPS AI design kit</title>
+<link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="shared/kit.css">
+<style>
+  .stage { display: grid; grid-template-columns: 1fr 120px; gap: 10px; }
+  .use { position: relative; isolation: isolate; min-height: 190px; border-radius: var(--radius-md); background: var(--bg); border: 1px solid var(--line); padding: 16px; display: flex; flex-direction: column; justify-content: flex-end; gap: 6px; }
+  .use .wm { opacity: var(--wm-op, .055); z-index: -1; border-radius: inherit; }
+  .use h4 { font-size: 1rem; }
+  .use p { font-size: .85rem; color: var(--muted); }
+  .inspect { position: relative; border-radius: var(--radius-md); background: var(--surface-2); border: 1px solid var(--line); color: var(--brand); display: grid; place-items: center; padding: 8px; }
+  .inspect svg { width: 100%; height: auto; opacity: .85; }
+  .inspect span { position: absolute; bottom: 4px; left: 0; right: 0; text-align: center; font-size: .66rem; color: var(--muted); }
+  .opacity-ctl { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 12px; font-size: .9rem; }
+  .opacity-ctl input { accent-color: var(--brand); min-height: 44px; width: min(260px, 100%); }
+  @media (max-width: 420px) { .stage { grid-template-columns: 1fr; } .inspect { max-width: 140px; } }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header id="kit-header"></header>
+<main id="main">
+  <div class="page-head">
+    <h1>Watermarks</h1>
+    <p>Twenty line drawings from the problem's world: tea leaves and garden rows, mesh nodes, the connection pool, the burn ladder, Git branches and guard gates. They sit behind empty states, login, exported reports and slide backgrounds. They never sit behind numbers someone is reading.</p>
+    <ul class="rules">
+      <li>Used at 5.5% opacity on content (the brief's limit is 6%). The small tile on the right is an enlarged view of the drawing only; it is not how it ships.</li>
+      <li>Single colour (currentColor), stroke only, so they follow any palette and theme.</li>
+    </ul>
+    <label class="opacity-ctl">Test opacity on content <input type="range" id="op" min="2" max="6" step="0.5" value="5.5" aria-describedby="opv"> <output id="opv" class="mono">5.5%</output></label>
+  </div>
+  <div class="grid" id="opts"></div>
+</main>
+<script src="shared/kit-data.js"></script>
+<script src="shared/picks.js"></script>
+<script>
+(function () {
+  var K = window.KIT, U = window.KITUI, host = document.getElementById("opts");
+  var CTX = {
+    "Login and onboarding": ["Sign in as a demo role", "On-call SRE · Platform engineer · Service owner · Engineering manager"],
+    "Empty states, slide backgrounds": ["Nothing user-visible is burning", "Replay a scenario to watch the chain run."],
+    "Exported reports": ["Incident report INC-004", "Closure record with budget consumed."],
+    "Command center background": ["Command center", "What is burning, what is broken, what to do next, what is handled."],
+    "Blast-radius empty state": ["No blast radius yet", "It appears once an indicator crosses its threshold."],
+    "Attribution empty state": ["No attribution yet", "The platform names an object, field and change only with evidence."],
+    "SLI page, slides": ["SLI and burn rate", "Two windows must burn together before anyone is paged."]
+  };
+  host.innerHTML = K.watermarks.map(function (w) {
+    var c = CTX[w.best_for] || [w.best_for, w.motif];
+    var preview = '<div class="stage"><div class="use"><div class="wm">' + w.svg + "</div><h4>" + U.esc(c[0]) + "</h4><p>" + U.esc(c[1]) + "</p></div>" +
+      '<div class="inspect" aria-hidden="true">' + w.svg + "<span>enlarged view</span></div></div>" +
+      '<p class="meaning">' + U.esc(w.motif) + "</p>";
+    return U.opt(w, preview);
+  }).join("");
+  var op = document.getElementById("op"), out = document.getElementById("opv");
+  op.addEventListener("input", function () { document.documentElement.style.setProperty("--wm-op", (op.value / 100).toString()); out.textContent = op.value + "%"; });
+  U.syncButtons();
+})();
+</script>
+</body>
+</html>

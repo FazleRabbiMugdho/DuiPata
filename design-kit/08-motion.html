@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Motion · CHA-BAGAN OPS AI design kit</title>
+<link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="shared/kit.css">
+<style>
+  .stage { position: relative; min-height: 150px; border-radius: var(--radius-md); background: var(--bg); border: 1px solid var(--line); padding: 16px; display: grid; place-items: center; overflow: clip; }
+  .facts { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: .78rem; color: var(--muted); font-family: var(--font-mono); }
+  .replay { justify-self: start; }
+  .box { width: 120px; height: 64px; border-radius: var(--radius-md); background: var(--surface-2); border: 1px solid var(--line); display: grid; place-items: center; font-size: .8rem; }
+  .mini-card { width: min(220px, 100%); padding: 12px; border-radius: var(--radius-md); background: var(--surface); border: 1px solid var(--line); font-size: .82rem; }
+  .mini-card b { display: block; font-family: var(--font-mono); }
+  .t-chip { display: inline-flex; }
+  .bar { width: min(260px, 100%); height: 10px; border-radius: 5px; background: var(--surface-2); overflow: hidden; }
+  .bar i { display: block; height: 100%; width: 72%; background: var(--brand); transform-origin: left; }
+  .rows { width: min(260px, 100%); display: grid; gap: 8px; }
+  .rows span { height: 8px; border-radius: 4px; background: var(--surface-2); position: relative; overflow: hidden; }
+  .skel { width: min(260px, 100%); display: grid; gap: 8px; }
+  .skel span { height: 12px; border-radius: 4px; background: var(--surface-2); }
+  .skel span:nth-child(2) { width: 70%; } .skel span:nth-child(3) { width: 45%; }
+  .wfm { width: min(280px, 100%); display: grid; gap: 6px; font: .72rem var(--font-mono); }
+  .wfm div { display: grid; grid-template-columns: 70px 1fr 42px; gap: 8px; align-items: center; }
+  .wfm i { display: block; height: 12px; border-radius: 3px; background: var(--sev-1); transform-origin: left; }
+  .wfm .fin i { background: var(--brand); }
+  .lad { width: min(280px, 100%); display: grid; gap: 6px; font: .72rem var(--font-mono); }
+  .lad div { display: grid; grid-template-columns: 54px 1fr; gap: 8px; align-items: center; }
+  .lad .tr { height: 12px; background: var(--surface-2); border-radius: 3px; position: relative; overflow: hidden; }
+  .lad .tr i { position: absolute; inset: 0 auto 0 0; background: var(--sev-1); transform-origin: left; }
+  .lad .tr b { position: absolute; top: -2px; bottom: -2px; width: 2px; background: var(--ink); }
+  .gc { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; font-size: .76rem; width: min(280px, 100%); }
+  .gc li { display: flex; gap: 8px; align-items: center; }
+  .gc li i { width: 14px; height: 14px; border-radius: 50%; border: 1.5px solid var(--line); flex: none; }
+  .hatch { position: absolute; inset: 0; background-image: repeating-linear-gradient(135deg, color-mix(in srgb, var(--src-refused) 22%, transparent) 0 8px, transparent 8px 16px); display: grid; place-items: center; font-weight: 700; color: var(--src-refused); transform: translateY(-100%); }
+  .lanes2 { width: min(280px, 100%); display: grid; gap: 10px; font-size: .74rem; position: relative; }
+  .lanes2 div { height: 34px; border: 1px dashed var(--line); border-radius: var(--radius-md); display: flex; align-items: center; padding-left: 10px; color: var(--muted); }
+  .owner { position: absolute; right: 10px; top: 6px; height: 22px; padding: 0 8px; border-radius: 11px; background: var(--accent); color: var(--on-accent); font: 700 .7rem/22px var(--font-mono); }
+  .steps { list-style: none; margin: 0; padding: 0; width: min(260px, 100%); position: relative; font: .76rem var(--font-mono); }
+  .steps li { height: 28px; display: flex; align-items: center; padding-left: 10px; position: relative; z-index: 1; }
+  .steps .hl { position: absolute; left: 0; right: 0; top: 0; height: 28px; border-radius: 6px; background: color-mix(in srgb, var(--brand) 20%, transparent); border: 1px solid var(--brand); z-index: 0; }
+  .live { display: flex; align-items: center; gap: 10px; font: 700 1.6rem var(--font-mono); }
+  .live .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--brand); }
+  .live small { font: 500 .74rem var(--font-ui); color: var(--muted); }
+  .bnr { position: absolute; top: 0; left: 0; right: 0; padding: 8px 12px; background: var(--src-refused-bg); color: var(--ink); font-size: .78rem; border-bottom: 1px solid var(--src-refused); }
+  .tray2 { width: min(240px, 100%); border: 1px solid var(--line); border-radius: var(--radius-md); background: var(--surface); }
+  .tray2 header { padding: 10px; font-size: .8rem; font-weight: 600; }
+  .tray2 .tb { padding: 0 10px 10px; font: .74rem var(--font-mono); color: var(--muted); transform-origin: top; }
+  .tabs { display: flex; gap: 4px; position: relative; font-size: .8rem; }
+  .tabs button { min-height: 40px; padding: 0 12px; background: none; border: 0; color: var(--ink); font: inherit; cursor: pointer; }
+  .tabs .ul { position: absolute; bottom: 0; height: 2px; background: var(--brand); width: 80px; left: 0; transition: transform var(--dur-base) var(--ease-out), width var(--dur-base) var(--ease-out); }
+  .rec svg { width: min(280px, 100%); height: 90px; }
+  .rec path { fill: none; stroke-width: 2; }
+  .rec .th { stroke: var(--sev-1); stroke-dasharray: 4 4; stroke-width: 1; }
+  .rec .ln { stroke: var(--brand); stroke-dasharray: 300; stroke-dashoffset: 0; }
+  .rec .lbl { font: 600 11px var(--font-mono); fill: var(--src-human); opacity: 1; }
+  .spin { width: 16px; height: 16px; border-radius: 50%; border: 2px solid currentColor; border-right-color: transparent; display: inline-block; }
+  .toast2 { padding: 10px 14px; border-radius: var(--radius-md); background: var(--ink); color: var(--bg); font-size: .8rem; font-weight: 600; }
+  .chk path { stroke: var(--src-human); stroke-width: 3; fill: none; stroke-dasharray: 30; stroke-dashoffset: 0; }
+  .field { width: min(240px, 100%); min-height: 44px; border: 1.5px solid var(--line); border-radius: var(--radius-md); padding: 10px; font: .8rem var(--font-mono); background: var(--surface); }
+  .fbtn { min-height: 44px; padding: 0 16px; border-radius: var(--radius-md); border: 1px solid var(--line); background: var(--surface-2); color: var(--ink); font: 600 .85rem var(--font-ui); outline: 0 solid var(--focus); outline-offset: 2px; transition: outline-width var(--dur-fast) var(--ease-out); }
+  .fbtn:focus-visible, .fbtn.f { outline-width: 3px; }
+  .sw2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: min(300px, 100%); }
+  .sw2 div { height: 70px; border-radius: var(--radius-md); background: var(--surface-2); border: 1px solid var(--line); display: grid; place-items: center; font-size: .74rem; }
+  .ambient { position: absolute; inset: 0; color: var(--ink); opacity: .08; background-image: repeating-linear-gradient(170deg, currentColor 0 1px, transparent 1px 18px); }
+
+  /* ---- keyframes (one easing set) ---- */
+  @keyframes rise { from { opacity: 0; transform: translateY(8px); } }
+  @keyframes rise12 { from { opacity: 0; transform: translateX(12px); } }
+  @keyframes fadeOut { to { opacity: 0; transform: translateX(-12px); } }
+  @keyframes fillX { from { transform: scaleX(0); } }
+  @keyframes shrinkX { from { transform: scaleX(1); } to { transform: scaleX(.38); } }
+  @keyframes sweep { from { transform: translateX(-100%); } to { transform: translateX(100%); } }
+  @keyframes shimmer { 0%, 100% { opacity: 1; } 50% { opacity: .55; } }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @keyframes draw { from { stroke-dashoffset: 30; } }
+  @keyframes drawLong { from { stroke-dashoffset: 300; } }
+  @keyframes nudge { 0%, 100% { transform: none; } 25% { transform: translateX(-3px); } 75% { transform: translateX(3px); } }
+  @keyframes settle { from { opacity: 0; transform: scale(.97); } }
+  @keyframes drop { to { transform: translateY(0); } }
+  @keyframes stamp { from { opacity: 0; transform: scale(1.08); } }
+  @keyframes flash { 0% { box-shadow: 0 0 0 0 var(--focus); } 30% { box-shadow: 0 0 0 3px var(--focus); } 100% { box-shadow: 0 0 0 0 transparent; } }
+  @keyframes pulse { 0% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.8); opacity: .3; } 100% { transform: scale(1); opacity: 1; } }
+  @keyframes slideDown { from { transform: translateY(-100%); } }
+  @keyframes handoff { from { transform: translateY(0); } to { transform: translateY(44px); } }
+  @keyframes stepDown { from { transform: translateY(var(--from)); } to { transform: translateY(var(--to)); } }
+  @keyframes drift { to { background-position: 0 180px; } }
+  @keyframes guard { from { border-color: var(--line); background: transparent; } }
+  @keyframes fadeIn { from { opacity: 0; } }
+  @keyframes appear { 0%, 70% { opacity: 0; } 100% { opacity: 1; } }
+
+  .run .a-rise { animation: rise var(--d) var(--e) both; }
+  .run.m-M14 .a-settle { animation: settle var(--d) var(--e) both; }
+  .run.m-M8 .bar i { animation: fillX var(--d) var(--e) both; }
+  .m-M9 .rows span::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--brand) 45%, transparent), transparent); animation: sweep var(--d) var(--e) infinite; }
+  .m-M9 .rows span:nth-child(2)::after { animation-delay: 120ms; } .m-M9 .rows span:nth-child(3)::after { animation-delay: 240ms; }
+  .m-M10 .skel span { animation: shimmer var(--d) var(--e) infinite; }
+  .m-M6 .spin { animation: spin var(--d) linear infinite; }
+  .run.m-M11 .toast2 { animation: rise var(--d) var(--e) both; }
+  .run.m-M12 .chk path { animation: draw var(--d) var(--e) both; }
+  .run.m-M13 .field { animation: nudge var(--d) var(--e) 2; border-color: var(--src-refused); }
+  .run.m-M15 .sw2 .in { animation: rise12 var(--d) var(--e) both; }
+  .run.m-M15 .sw2 .out { animation: fadeOut var(--d) var(--e) both; }
+  .m-M16 .ambient { animation: drift 60s linear infinite; }
+  .run.m-M17 .old { animation: fadeOut var(--d) var(--e) both; }
+  .run.m-M17 .new { animation: rise var(--d) var(--e) both; animation-delay: 80ms; }
+  .run.m-M18 .gc li i { animation: guard 300ms var(--e) both; }
+  .run.m-M19 .wfm i { animation: fillX 300ms var(--e) both; }
+  .run.m-M20 .lad .tr i { animation: fillX var(--d) var(--e) both; }
+  .run.m-M21 .bar i { animation: shrinkX 600ms linear both; }
+  .run.m-M22 .hatch { animation: drop var(--d) var(--e) forwards; }
+  .run.m-M23 .mini-card { animation: flash var(--d) var(--e) both; }
+  .run.m-M24 .t-chip { animation: stamp var(--d) var(--e) both; }
+  .run.m-M25 .owner { animation: handoff var(--d) var(--e) forwards; }
+  .run.m-M26 .hl { animation: stepDown var(--d) var(--e) forwards; }
+  .run.m-M27 .dot { animation: pulse var(--d) var(--e) 1; }
+  .run.m-M28 .bnr { animation: slideDown var(--d) var(--e) both; }
+  .run.m-M29 .tb { animation: rise var(--d) var(--e) both; }
+  .run.m-M32 .ln { animation: drawLong var(--d) var(--e) both; }
+  .run.m-M32 .lbl { animation: fadeIn 220ms var(--e) var(--d) both; }
+  .m-M3 .mini-card, .m-M4 .mini-card { transition: transform var(--d) var(--e), box-shadow var(--d) var(--e); cursor: pointer; }
+  .m-M3 .mini-card:hover, .run.m-M3 .mini-card { transform: translateY(-2px); box-shadow: var(--shadow-2); }
+  .m-M4 .mini-card:active, .run.m-M4 .mini-card { transform: scale(.98); }
+  .m-M5 .btn { transition: transform var(--d) var(--e); }
+  .run.m-M5 .btn { transform: translateY(1px); }
+  .m-M22 .running i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--src-ai); margin: 0 3px; animation: pulse 900ms ease-in-out infinite; }
+  .run.m-M22 .running i { animation-play-state: paused; }
+  @media (prefers-reduced-motion: reduce) {
+    .ambient, .m-M9 .rows span::after { animation: none !important; }
+    .m-M22 .running i { animation: none !important; }
+  }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header id="kit-header"></header>
+<main id="main">
+  <div class="page-head">
+    <h1>Motion</h1>
+    <p>Thirty-two named animations: general UI (page, cards, buttons, loaders, toasts) and domain motion (state change, guard-by-guard check, exclusion waterfall, burn-ladder fill, approval hold, kill-switch stop). Each demo replays on request.</p>
+    <ul class="rules">
+      <li>One easing set: <code>ease-out cubic-bezier(0.16,1,0.3,1)</code> for entering, <code>ease-in-out cubic-bezier(0.65,0,0.35,1)</code> for moving, <code>ease-in cubic-bezier(0.7,0,0.84,0)</code> for leaving and stopping.</li>
+      <li>Single transitions run 150–600 ms. Sequences (M18, M19, M20, M32) are 150–600 ms per step. Loops (M6, M9, M10, M16) are continuous indicators and the only exceptions.</li>
+      <li>Motion explains a state change. It never decorates a number someone is reading: live values update in place (M27), and count-up (M7) runs once on first reveal only.</li>
+      <li>With <code>prefers-reduced-motion</code>, every demo jumps to its final state and loops stop. <span id="rm"></span></li>
+    </ul>
+  </div>
+  <div class="grid" id="opts"></div>
+</main>
+<script src="shared/kit-data.js"></script>
+<script src="shared/picks.js"></script>
+<script>
+(function () {
+  var K = window.KIT, U = window.KITUI, e = U.esc;
+  var reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  document.getElementById("rm").textContent = reduced ? "Your system asks for reduced motion: demos show final states." : "Your system allows motion.";
+  var D = {
+    M1: '<div class="mini-card a-rise"><b>INC-004</b>Command center loaded</div>',
+    M2: '<div class="mini-card a-rise"><b>Exclusions</b>section scrolled into view</div>',
+    M3: '<div class="mini-card" tabindex="0"><b>C16</b>Hover me</div>',
+    M4: '<div class="mini-card" tabindex="0"><b>C16</b>Press me</div>',
+    M5: '<button class="btn primary" type="button">Approve exactly this</button>',
+    M6: '<button class="btn" type="button" aria-busy="true" style="min-width:170px"><span class="spin" aria-hidden="true"></span>Opening revert PR</button>',
+    M7: '<div class="live"><span data-count="142">142</span>×<small>burn, counted once on first reveal</small></div>',
+    M8: '<div class="bar" role="img" aria-label="72 percent"><i></i></div>',
+    M9: '<div class="rows" role="img" aria-label="Loading"><span></span><span></span><span></span></div>',
+    M10: '<div class="skel" aria-hidden="true"><span></span><span></span><span></span></div>',
+    M11: '<div class="toast2">Picked C1</div>',
+    M12: '<svg class="chk" viewBox="0 0 40 40" width="56" height="56" aria-hidden="true"><path d="M8 21l8 8 16-17"/></svg>',
+    M13: '<div class="field">objective: 1.2 (must be 0–1)</div>',
+    M14: '<div class="a-settle" style="text-align:center;font-size:.82rem;color:var(--muted)">' + U.icon("I23").replace("<svg", '<svg style="width:36px;height:36px;margin:0 auto 6px;color:var(--brand)"') + "Nothing user-visible is burning</div>",
+    M15: '<div class="sw2"><div class="out">S1 Command center</div><div class="in">S2 Incident detail</div></div>',
+    M16: '<div class="ambient"></div><div class="mini-card" style="position:relative">Login: sign in as a demo role</div>',
+    M17: '<div style="display:grid;gap:6px;justify-items:center"><span class="old">' + U.state("AWAITING_APPROVAL") + '</span><span class="new">' + U.state("EXECUTING") + "</span></div>",
+    M18: '<ol class="gc">' + ["Human-recency: holds", "Emergency", "Self-heal ownership", "Idempotency", "Blast radius", "Autonomy level"].map(function (g, i) {
+      return '<li><i style="animation-delay:' + (i * 300) + "ms;" + (i === 0 ? "border-color:var(--st-awaiting-approval);background:var(--st-awaiting-approval-bg)" : "opacity:.5") + '"></i>' + g + "</li>"; }).join("") + "</ol>",
+    M19: '<div class="wfm">' + [["raw", 100, "14.2%"], ["− canary", 5, "0.7%"], ["− 429", 5, "0.7%"], ["− retry", 5, "0.7%"]].map(function (r, i) {
+      return '<div class="' + (i === 3 ? "fin" : "") + '"><span>' + r[0] + '</span><i style="width:' + r[1] + "%;animation-delay:" + (i * 300) + 'ms"></i><span>' + r[2] + "</span></div>"; }).join("") + "</div>",
+    M20: '<div class="lad">' + [["14.4×", 100], ["6×", 100], ["3×", 100], ["1×", 100]].map(function (t, i) {
+      return '<div><span>' + t[0] + '</span><span class="tr"><i style="width:' + t[1] + "%;animation-delay:" + (i * 150) + 'ms"></i><b style="left:' + [10, 4, 2, 1][i] + '%"></b></span></div>'; }).join("") + "</div>",
+    M21: '<div style="display:grid;gap:8px;justify-items:center;font-size:.8rem"><span>Escalates in <span class="num">06:12</span></span><div class="bar"><i style="background:var(--st-awaiting-approval);width:100%"></i></div><span class="meaning">At zero it escalates. It never approves.</span></div>',
+    M22: '<div style="font-size:.8rem;display:grid;gap:8px;justify-items:center"><span class="running" aria-label="agent running"><i></i><i></i><i></i></span><span>Agent at L1</span></div><div class="hatch">Stopped · all incidents at L0</div>',
+    M23: '<div class="mini-card"><b>LOG-A1</b>reset reason: overflow</div>',
+    M24: '<span class="t-chip">' + U.src("refused", "system refused: RECENT_HUMAN_CHANGE") + "</span>",
+    M25: '<div class="lanes2"><div>AI lane</div><div>Human lane</div><span class="owner">owner</span></div>',
+    M26: '<ol class="steps" style="--from:28px;--to:56px"><span class="hl"></span><li>step 1 · query_metrics</li><li>step 2 · get_trace</li><li>step 3 · list_changes</li><li>step 4 · propose_attribution</li></ol>',
+    M27: '<div class="live"><span data-live>142</span>×<span class="dot" aria-hidden="true"></span><small>updated 02:05:12 BST</small></div>',
+    M28: '<div class="bnr">AI unavailable: input kept, manual review open</div><div class="mini-card" style="margin-top:28px">INC-007 observations</div>',
+    M29: '<div class="tray2"><header>Your picks · 7</header><div class="tb">F2, P1, W2, C1, C3, S1, S2</div></div>',
+    M30: '<button class="fbtn" type="button">Tab to me</button>',
+    M31: '<div class="tabs" role="tablist"><button role="tab" aria-selected="true" type="button">Evidence</button><button role="tab" aria-selected="false" type="button">Ruled out</button><button role="tab" aria-selected="false" type="button">History</button><span class="ul"></span></div>',
+    M32: '<div class="rec"><svg viewBox="0 0 280 90" aria-label="Indicator returns under the threshold"><path class="th" d="M0 30H280"/><path class="ln" d="M0 10 L60 8 L100 12 L140 40 L180 62 L280 64"/><text class="lbl" x="190" y="84">recovered after hold</text></svg></div>'
+  };
+  var host = document.getElementById("opts");
+  host.innerHTML = K.motion.map(function (m) {
+    var preview = '<div class="stage m-' + m.id + '" style="--d:' + m.duration_ms + "ms;--e:" + m.easing + '">' + D[m.id] + "</div>" +
+      '<div class="facts"><span>' + m.duration_ms + "ms</span><span>" + e(m.easing_name) + "</span><span>" + e(m.kind) + "</span></div>" +
+      '<p class="meaning">' + e(m.what) + "</p>" +
+      '<button class="btn replay" type="button" data-replay="' + m.id + '">Replay ' + m.id + "</button>";
+    return U.opt(m, preview, '<span><b>CSS name:</b> <code>' + m.name + "</code></span>");
+  }).join("");
+
+  function countUp(el) {
+    var to = +el.getAttribute("data-count"); if (reduced) { el.textContent = to; return; }
+    var t0 = performance.now(); (function f(t) { var p = Math.min(1, (t - t0) / 600); el.textContent = Math.round(to * (1 - Math.pow(1 - p, 4))); if (p < 1) requestAnimationFrame(f); })(t0);
+  }
+  function play(id) {
+    var st = host.querySelector(".m-" + id); if (!st) return;
+    st.classList.remove("run"); void st.offsetWidth; st.classList.add("run");
+    if (id === "M7") countUp(st.querySelector("[data-count]"));
+    if (id === "M27") { var v = st.querySelector("[data-live]"); v.textContent = v.textContent === "142" ? "139" : "142"; }
+    if (id === "M30") { var b = st.querySelector(".fbtn"); b.classList.add("f"); setTimeout(function () { b.classList.remove("f"); }, 1200); }
+    if (id === "M31") { var tabs = st.querySelectorAll("[role=tab]"), cur = 0; tabs.forEach(function (t, i) { if (t.getAttribute("aria-selected") === "true") cur = i; }); var nx = (cur + 1) % tabs.length; selectTab(st, nx); }
+    if (["M3", "M4", "M5"].indexOf(id) >= 0) setTimeout(function () { st.classList.remove("run"); }, 700);
+  }
+  function selectTab(st, i) {
+    var tabs = st.querySelectorAll("[role=tab]"), ul = st.querySelector(".ul");
+    tabs.forEach(function (t, j) { t.setAttribute("aria-selected", String(i === j)); });
+    ul.style.width = tabs[i].offsetWidth + "px"; ul.style.transform = "translateX(" + tabs[i].offsetLeft + "px)";
+  }
+  host.addEventListener("click", function (ev) {
+    var r = ev.target.closest("[data-replay]"); if (r) { play(r.getAttribute("data-replay")); return; }
+    var t = ev.target.closest("[role=tab]"); if (t) { var st = t.closest(".stage"); selectTab(st, Array.prototype.indexOf.call(st.querySelectorAll("[role=tab]"), t)); }
+  });
+  var tabStage = host.querySelector(".m-M31"); selectTab(tabStage, 0);
+  if ("IntersectionObserver" in window) {
+    var io = new IntersectionObserver(function (ents) { ents.forEach(function (en) { if (en.isIntersecting) { var id = /m-(M\d+)/.exec(en.target.className)[1]; if (["M3", "M4", "M5", "M30", "M31", "M27"].indexOf(id) < 0) play(id); io.unobserve(en.target); } }); }, { threshold: 0.4 });
+    host.querySelectorAll(".stage").forEach(function (s) { io.observe(s); });
+  } else { host.querySelectorAll(".stage").forEach(function (s) { s.classList.add("run"); }); }
+  U.syncButtons();
+})();
+</script>
+</body>
+</html>
