@@ -1,7 +1,4 @@
-"""Track 3: Safety chain, GitOps Saga remediation, verification and HA worker (R4, R5, R6, R11, R12, R17).
-
-Wave 0A declares every endpoint with its final path, method and models. Bodies answer 501 NOT_BUILT until the
-owning track replaces them. Do not rename paths or models: change requests go to docs/CONTRACT_CHANGES.md."""
+"""Track 3: Safety chain, GitOps Saga remediation, verification and HA worker (R4, R5, R6, R11, R12, R17)."""
 
 from __future__ import annotations
 
@@ -9,6 +6,9 @@ from typing import Annotated, Any
 
 from fastapi import APIRouter, Depends
 
+import wiring
+from adapters.store.outbox_dispatch import sync_corrections_from_stream
+from core.command import IncidentCommandHandler
 from core.models import HistoryEntry, Incident, IncidentDetail, Plan, WorkerStatus
 
 from ..deps import Caller, caller, require_permission
@@ -30,6 +30,11 @@ router = APIRouter()
 TRACK = 3
 
 
+def _cmd() -> IncidentCommandHandler:
+    app = wiring.get_app()
+    return IncidentCommandHandler(app.ports, app.config)
+
+
 @router.get("/incidents", response_model=list[Incident], summary="Incident list (projection)")
 def list_incidents(
     *,
@@ -38,7 +43,7 @@ def list_incidents(
     service: str | None = None,
     who: Annotated[Caller, Depends(caller)],
 ) -> list[Incident]:
-    raise not_built(TRACK, "GET /incidents")
+    return _cmd().list_incidents(severity=severity, status=status, service=service)
 
 
 @router.get(
@@ -47,7 +52,7 @@ def list_incidents(
     summary="Indicator, attribution, evidence, blast radius, plan, history summary, states",
 )
 def get_incident(*, incident_id: str, who: Annotated[Caller, Depends(caller)]) -> IncidentDetail:
-    raise not_built(TRACK, "GET /incidents/{incident_id}")
+    return _cmd().get_incident_detail(incident_id)
 
 
 @router.patch(
@@ -59,7 +64,17 @@ def get_incident(*, incident_id: str, who: Annotated[Caller, Depends(caller)]) -
 def patch_incident(
     *, incident_id: str, body: IncidentPatch, who: Annotated[Caller, Depends(caller)]
 ) -> Incident:
-    raise not_built(TRACK, "PATCH /incidents/{incident_id}")
+    h = _cmd()
+    inc = h.patch_incident(
+        incident_id,
+        severity=body.severity,
+        status=body.status,
+        reason=body.reason,
+        actor=who.actor,
+        role=who.role,
+    )
+    sync_corrections_from_stream(h.store, incident_id)
+    return inc
 
 
 @router.post(
@@ -68,7 +83,14 @@ def patch_incident(
     summary="Build a plan from the ladder; run the safety chain; return guard verdicts",
 )
 def create_plan(*, incident_id: str, body: PlanCreate, who: Annotated[Caller, Depends(caller)]) -> Plan:
-    raise not_built(TRACK, "POST /incidents/{incident_id}/plans")
+    plan_dict = _cmd().create_plan(
+        incident_id,
+        actions=body.actions,
+        rationale=body.rationale,
+        actor=who.actor,
+        role=who.role,
+    )
+    return Plan.model_validate(plan_dict)
 
 
 @router.post(
@@ -80,7 +102,19 @@ def create_plan(*, incident_id: str, body: PlanCreate, who: Annotated[Caller, De
 def post_approval(
     *, incident_id: str, body: ApprovalIn, who: Annotated[Caller, Depends(caller)]
 ) -> dict[str, Any]:
-    raise not_built(TRACK, "POST /incidents/{incident_id}/approvals")
+    h = _cmd()
+    res = h.approve(
+        incident_id,
+        body.plan_id,
+        body.decision,
+        action_id=body.action_id,
+        edited_args=body.edited_args,
+        rationale=body.rationale,
+        actor=who.actor,
+        role=who.role,
+    )
+    sync_corrections_from_stream(h.store, incident_id)
+    return res
 
 
 @router.post(
@@ -151,7 +185,7 @@ def get_history(*, entity_id: str, who: Annotated[Caller, Depends(caller)]) -> l
 
 @router.get("/autonomy", response_model=AutonomyState, summary="Default and per-incident autonomy level")
 def get_autonomy(*, who: Annotated[Caller, Depends(caller)]) -> AutonomyState:
-    raise not_built(TRACK, "GET /autonomy")
+    return AutonomyState.model_validate(_cmd().get_autonomy())
 
 
 @router.put(
@@ -161,7 +195,14 @@ def get_autonomy(*, who: Annotated[Caller, Depends(caller)]) -> AutonomyState:
     dependencies=[Depends(require_permission("change_autonomy"))],
 )
 def put_autonomy(*, body: AutonomyPut, who: Annotated[Caller, Depends(caller)]) -> AutonomyState:
-    raise not_built(TRACK, "PUT /autonomy")
+    res = _cmd().set_autonomy(
+        body.level,
+        incident_id=body.incident_id,
+        rationale=body.rationale,
+        actor=who.actor,
+        role=who.role,
+    )
+    return AutonomyState.model_validate(res)
 
 
 @router.post(
@@ -171,7 +212,7 @@ def put_autonomy(*, body: AutonomyPut, who: Annotated[Caller, Depends(caller)]) 
     dependencies=[Depends(require_permission("kill_switch"))],
 )
 def post_kill_switch(*, body: KillSwitchIn, who: Annotated[Caller, Depends(caller)]) -> dict[str, Any]:
-    raise not_built(TRACK, "POST /kill-switch")
+    return _cmd().kill_switch(body.on, body.rationale, actor=who.actor, role=who.role)
 
 
 @router.get(
