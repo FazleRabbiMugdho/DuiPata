@@ -108,7 +108,7 @@ flowchart LR
   M -. any failure .-> RU[Rules engine fallback, recorded as such]
 ```
 
-- **Provider chain:** Groq `llama-3.3-70b-versatile`, then local Ollama (default `qwen3:8b`), then the deterministic rules engine. A circuit breaker (2 failures in 60 s opens it for 120 s) moves traffic down the chain.
+- **Provider chain:** Groq `openai/gpt-oss-120b`, then local Ollama (default `qwen3:8b`), then the deterministic rules engine. A circuit breaker (2 failures in 60 s opens it for 120 s) moves traffic down the chain.
 - **Where the model earns its place:** mapping log lines to mesh failure modes, reading a config diff for intent, correlating a trace to the owning service, and writing the operator narrative with stated uncertainty.
 - **Guardrails are code.** Prompt text is not a guardrail. Each rejection names its layer (`schema`, `evidence`, `tool`, `policy`, `budget`). Prompt-injection phrases in untrusted logs are flagged and ignored.
 - **Action ladder:** least to most invasive: retry, refresh, circuit break one route, fall back, shed load, open a revert PR or field-level change, roll back, quarantine, escalate. Restart and scale are forbidden as a first step.

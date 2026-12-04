@@ -304,7 +304,7 @@ def test_fallback_adapter_uses_primary_when_healthy(config: ConfigBundle, monkey
     assert groq_calls == 1
     assert ollama_calls == 0
     assert fb.status()["active_provider"] == "groq"
-    assert fb.status()["active_model"] == "llama-3.3-70b-versatile"
+    assert fb.status()["active_model"] == fb.primary.model  # the model comes from config/agent.yaml
     assert fb.status()["primary_breaker"] == "closed"
 
 
