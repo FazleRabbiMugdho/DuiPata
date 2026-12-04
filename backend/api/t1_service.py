@@ -216,20 +216,30 @@ def telemetry_query(app: wiring.App, body: Any) -> dict[str, Any]:
 
 
 def sources(app: wiring.App) -> list[Any]:
-    """Per-source status. Prompt 3 makes these live (Collector health, adapter errors); until then a fixture source is OK."""
+    """Per-source status from the periodic health task. A fixture source is always OK; a live one shows what the probe saw."""
+    from datetime import datetime
+
     from core.models.platform import SourceStatus
 
     store = app.ports.audit_store
+    names = ["metrics", "logs", "traces", "changes"]
+    extra = [
+        k.removeprefix("source_status:")
+        for k in store.platform_state_prefix("source_status:")
+        if k.removeprefix("source_status:") not in names
+    ]
     out = []
-    for name in ("metrics", "logs", "traces", "changes"):
+    for name in [*names, *extra]:
         st = store.platform_state_get(f"source_status:{name}") or {}
+        since = datetime.fromisoformat(st["since"]) if st.get("since") else None
+        gaps = [st["label"]] if st.get("label") else []
         out.append(
             SourceStatus(
                 name=name,
                 status=st.get("status", "OK"),
-                since=st.get("since"),
-                detail=st.get("detail", f"{app.choices.get(name, 'fixture')} adapter"),
-                gaps=st.get("gaps", []),
+                since=since,
+                detail=st.get("detail") or f"{app.choices.get(name, 'collector')} adapter",
+                gaps=gaps,
             )
         )
     return out

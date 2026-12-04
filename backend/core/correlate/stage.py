@@ -26,6 +26,7 @@ class CorrelateStage:
             start=datetime.fromisoformat(meta["window_start"]),
             end=datetime.fromisoformat(meta["window_end"]),
             cfg=ctx.config,
+            split_sampler=bool(store.platform_state_get("fault:split_sampler")),
             context=meta.get("context") or {},
         )
         ev = res.evidence

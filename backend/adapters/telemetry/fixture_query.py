@@ -20,11 +20,15 @@ def _filters(q: str | FixtureQuery) -> dict[str, Any]:
     )
 
 
-def promql(name: str, labels: dict[str, str], absent: list[str], start: datetime, end: datetime) -> str:
+def selector(name: str, labels: dict[str, str], absent: list[str]) -> str:
     sel = ",".join([f'{k}="{v}"' for k, v in sorted(labels.items())] + [f'{k}=""' for k in absent])
+    return f"{name}{{{sel}}}"
+
+
+def promql(name: str, labels: dict[str, str], absent: list[str], start: datetime, end: datetime) -> str:
     secs = max(1, int((end - start).total_seconds()))
     rng = f"{secs // 60}m" if secs % 60 == 0 else f"{secs}s"
-    return f"sum({name}{{{sel}}})[{rng}]"
+    return f"sum({selector(name, labels, absent)})[{rng}]"
 
 
 class FixtureMetrics:

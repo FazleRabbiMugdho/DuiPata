@@ -78,6 +78,16 @@ class TimezoneCfg(DModel):
     label: str
 
 
+class CorrelateCfg(DModel):
+    lookback_hours: int = 72  # how far back Correlate searches for changes (R9)
+
+
+class CollectCfg(DModel):
+    poll_seconds: int = 5  # health polling of the telemetry sources (R7)
+    degraded_after_failures: int = 1
+    down_after_failures: int = 3
+
+
 class SloConfig(DModel):
     services: dict[str, ServiceSlo]
     reading_default: Literal["corrected", "part1"]
@@ -89,6 +99,8 @@ class SloConfig(DModel):
     verification: VerificationCfg
     grouping: GroupingCfg
     timezone: TimezoneCfg
+    correlate: CorrelateCfg = CorrelateCfg()
+    collect: CollectCfg = CollectCfg()
 
 
 class CircuitBreakerCfg(DModel):

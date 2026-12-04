@@ -17,6 +17,7 @@ from .gaps import (
     log_trace_gaps,
     orphan_parent_gaps,
     scrape_gaps,
+    split_sampler_gaps,
 )
 from .query_budget import BudgetReached, QueryBudget
 
@@ -33,9 +34,8 @@ DEFAULT_LOOKBACK_HOURS = 72
 
 
 def lookback_hours(cfg: Any) -> int:
-    """slo.yaml correlate.lookback_hours once merged (docs/CONTRACT_CHANGES.md); 72 until then."""
-    extra = getattr(cfg.slo, "model_extra", None) or {}
-    return int((extra.get("correlate") or {}).get("lookback_hours", DEFAULT_LOOKBACK_HOURS))
+    """config/slo.yaml correlate.lookback_hours (default 72)."""
+    return int(cfg.slo.correlate.lookback_hours)
 
 
 class Correlated:
@@ -57,6 +57,7 @@ def correlate(
     cfg: Any,
     context: dict[str, Any] | None = None,
     cap: int | None = None,
+    split_sampler: bool = False,
 ) -> Correlated:
     out = Correlated()
     budget = QueryBudget(cap if cap is not None else cfg.agent.budgets.max_queries_per_cycle)
@@ -134,6 +135,8 @@ def correlate(
 
     ev.gaps += log_trace_gaps(logs, spans) + orphan_parent_gaps(spans) + callee_missing_gaps(spans)
     out.callee_missing_spans = callee_missing(spans)
+    ev.gaps += split_sampler_gaps(spans, split_sampler)
+    ev.gaps += [Gap(**g) for g in (getattr(ports.metrics, "gaps", None) or []) if isinstance(g, dict)]
 
     cres = q(
         "changes",

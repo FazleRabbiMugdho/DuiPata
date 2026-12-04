@@ -98,3 +98,17 @@ def scrape_gaps(series: list[MetricSeries]) -> list[Gap]:
                 )
             )
     return out
+
+
+def split_sampler_gaps(spans: list[TraceSpan], split: bool) -> list[Gap]:
+    """With a split tail sampler each Collector keeps half of a trace: callers whose callee span is missing are incomplete, not wrong (R7)."""
+    if not split:
+        return []
+    return [
+        Gap(
+            kind="trace_incomplete",
+            what=f"trace {tid} is incomplete (sampling split)",
+            why="the tail sampler replicas each decided on half of the trace, so spans of the same trace are missing",
+        )
+        for tid in sorted({s.trace_id for s in callee_missing(spans)})
+    ]
