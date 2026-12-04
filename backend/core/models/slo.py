@@ -59,6 +59,10 @@ class SliResult(DModel):
     budget: BudgetStatus
     served_by: Literal["primary", "backup"] = "primary"
     path_agreement: bool = True
+    # R1 dual path (App. A.3): the SLI each path computed on its own; None when that path was unavailable
+    request_path_sli: float | None = None
+    metric_path_sli: float | None = None
+    path_diff_pp: float | None = None
     assumption_note: str | None = None
     canary_health: float | None = None
     shed_rate: float | None = None

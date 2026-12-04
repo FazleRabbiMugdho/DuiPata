@@ -30,6 +30,15 @@ export async function mockTrack1(page: Page, opts: { sli?: string } = {}) {
     }
     return json(r, base)
   })
+  await page.route("http://localhost:8080/sources", (r) => json(r, ["metrics", "logs", "traces", "changes"].map((name) => ({ name, status: "OK", gaps: [], detail: "fixture adapter" }))))
+  await page.route("http://localhost:8080/telemetry/query", (r) => {
+    const body = JSON.parse(r.request().postData() ?? "{}")
+    calls.push({ url: "/telemetry/query", method: "POST", body: r.request().postData() ?? undefined })
+    if (String(body.query).includes("nothing")) return json(r, { run_id: "RUN-AAAAAAAA", port: body.port, query_text: "sum(nothing{})[5m]", rows: [], count: 0, duration_ms: 1 })
+    const ev = mock("evidence_set_a")
+    const rows = body.port === "logs" ? ev.logs : body.port === "traces" ? ev.spans : ev.metrics
+    return json(r, { run_id: "RUN-AAAAAAAA", port: body.port, query_text: `sum(${rows[0]?.name ?? "x"}{})[5m]`, rows, count: rows.length, duration_ms: 3 })
+  })
   await page.route("http://localhost:8080/slo", (r) => {
     const req = r.request()
     calls.push({ url: "/slo", method: req.method(), body: req.postData() ?? undefined })

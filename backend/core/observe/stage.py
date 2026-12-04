@@ -151,11 +151,20 @@ def observe_run(
         canary_error_rate=(ce / cn if cn else None),
     )
     sli = compute_sli(counts=used, served_by=served, **args)
+    if served == "backup":  # the request path had nothing: the metric path answers alone and is labelled so
+        sli = sli.model_copy(update={"metric_path_sli": sli.sli, "path_agreement": False})
 
     if met and req_counts is not None:
         other = compute_sli(counts=met.counts, served_by="backup", **args)
         ok, diff = metric_path.agree(sli.sli, other.sli, cfg.slo.dual_path_tolerance_pp)
-        sli = sli.model_copy(update={"path_agreement": ok})
+        sli = sli.model_copy(
+            update={
+                "path_agreement": ok,
+                "request_path_sli": sli.sli,
+                "metric_path_sli": other.sli,
+                "path_diff_pp": diff,
+            }
+        )
         if not ok:
             gaps.append(
                 {
@@ -165,7 +174,7 @@ def observe_run(
                 }
             )
     elif met is None and req_counts is not None:
-        sli = sli.model_copy(update={"path_agreement": False})
+        sli = sli.model_copy(update={"path_agreement": False, "request_path_sli": sli.sli})
         gaps.append(
             {
                 "kind": "backup_unavailable",

@@ -116,7 +116,12 @@ def test_failover_to_the_metric_path_is_labelled_backup(make_world) -> None:
     w = make_world("A")
     w.store.req.clear()  # the request path has nothing
     s = w.observe().sli
-    assert s.served_by == "backup" and s.single_window_burn == 142.0
+    assert (
+        s.served_by == "backup"
+        and s.single_window_burn == 142.0
+        and s.request_path_sli is None
+        and s.metric_path_sli == 0.858
+    )
 
 
 def test_failover_to_the_request_path_when_metrics_fail(make_world) -> None:
@@ -158,3 +163,8 @@ def test_timeslices_and_occurrences_switch_from_config_only(make_world, config) 
     ts = make_world("A", cfg=cfg).observe().sli
     assert occ.sli == 0.858 and ts.sli != occ.sli
     assert make_world("A").observe(budgeting="timeslices").sli.sli == ts.sli
+
+
+def test_both_path_values_are_exposed_when_they_agree(make_world) -> None:
+    s = make_world("B", "corrected").observe().sli
+    assert s.request_path_sli == s.metric_path_sli == s.sli and s.path_diff_pp == 0.0 and s.path_agreement

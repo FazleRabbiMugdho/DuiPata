@@ -5779,6 +5779,39 @@
             "title": "Path Agreement",
             "default": true
           },
+          "request_path_sli": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Request Path Sli"
+          },
+          "metric_path_sli": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Metric Path Sli"
+          },
+          "path_diff_pp": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Path Diff Pp"
+          },
           "assumption_note": {
             "anyOf": [
               {

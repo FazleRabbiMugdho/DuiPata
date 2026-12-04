@@ -13,6 +13,7 @@ import { count, pct } from "@/lib/format"
 import { cn } from "@/lib/utils"
 import { useStore } from "@/store"
 import { BurnLadder } from "./BurnLadder"
+import { PathsPanel } from "./PathsPanel"
 import { useSli } from "./hooks"
 import { Segmented } from "./Segmented"
 import { Waterfall } from "./Waterfall"
@@ -71,6 +72,7 @@ export function SliPanel({ embedded = false }: { embedded?: boolean }) {
           </div>
           <Waterfall sli={sli} />
           <BurnLadder sli={sli} />
+          <PathsPanel sli={sli} />
           <div className="grid gap-5 md:grid-cols-3">
             <section aria-labelledby="c13-title" className="rounded-lg border border-line bg-surface p-4 md:col-span-1">
               <h2 id="c13-title" className="text-lg font-semibold"><Term id="error-budget">Error budget</Term></h2>

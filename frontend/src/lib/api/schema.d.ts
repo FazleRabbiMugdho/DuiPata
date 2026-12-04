@@ -1544,6 +1544,12 @@ export interface components {
              * @default true
              */
             path_agreement: boolean;
+            /** Request Path Sli */
+            request_path_sli?: number | null;
+            /** Metric Path Sli */
+            metric_path_sli?: number | null;
+            /** Path Diff Pp */
+            path_diff_pp?: number | null;
             /** Assumption Note */
             assumption_note?: string | null;
             /** Canary Health */

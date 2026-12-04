@@ -1,5 +1,6 @@
 "use client"
 
+import Link from "next/link"
 import { useState } from "react"
 import { KitIcon } from "./KitIcon"
 import { EvidenceLabel, type EvidenceKind } from "./EvidenceLabel"
@@ -11,6 +12,8 @@ export type EvidenceSourceKind = "metric" | "log" | "span" | "commit" | "request
 const ICON: Record<EvidenceSourceKind, IconName> = {
   metric: "dp-metric", log: "dp-log", span: "dp-span", commit: "dp-commit", request: "dp-query", counter: "dp-counter-reset", change: "dp-commit",
 }
+
+const PORT: Partial<Record<EvidenceSourceKind, string>> = { metric: "metrics", counter: "metrics", log: "logs", span: "traces" }
 
 export type EvidenceRefView = {
   id: string
@@ -65,6 +68,11 @@ export function EvidenceChip({ evidence, className }: { evidence: EvidenceRefVie
           </SheetHeader>
           <div className="space-y-4 px-4 pb-6">
             <pre className="overflow-x-auto rounded-md border border-line bg-inset p-3 text-xs whitespace-pre-wrap break-all">{evidence.query}</pre>
+            {PORT[evidence.kind] ? (
+              <Link href={`/telemetry?port=${PORT[evidence.kind]}&q=${encodeURIComponent(evidence.query)}&flash=${encodeURIComponent(evidence.id)}`} className="inline-flex min-h-11 items-center rounded-md border border-line-strong px-4 text-sm font-medium no-underline hover:border-brand">
+                Open in the telemetry explorer
+              </Link>
+            ) : null}
             {evidence.record !== undefined ? (
               <pre className="max-h-96 overflow-auto rounded-md border border-line bg-inset p-3 text-xs">{JSON.stringify(evidence.record, null, 2)}</pre>
             ) : null}
