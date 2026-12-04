@@ -4,17 +4,16 @@ import { useParams } from "next/navigation"
 import { useQuery } from "@tanstack/react-query"
 import {
   DecisionSourceTag,
+  EmptyState,
   EvidenceLabel,
   Ground,
   KitIcon,
   PageHeader,
-  SampleTag,
   SeverityBadge,
   TwoVoice,
 } from "@/components/domain"
 import { LIVE_INTERVAL_MS } from "@/lib/api/query"
 import { cn } from "@/lib/utils"
-import { mocks } from "@/mocks"
 import { useStore } from "@/store"
 import type { AmpReadingMode } from "@/store/slices/track2"
 import { fetchTrack2Json, type BlastDetailResponse } from "./api"
@@ -22,66 +21,41 @@ import { fetchTrack2Json, type BlastDetailResponse } from "./api"
 const EDGE_SERVICES = ["gateway-edge", "payments-api", "ledger-service", "kyc-service", "fx-rates-service"] as const
 const OFF_PATH_SERVICES = ["settlement-service", "notification-service", "fx-rates-cache"] as const
 
-function fallbackBlast(incidentId: string): BlastDetailResponse {
-  const d = mocks.incidentDetail
-  const br = d.blast_radius ?? {
-    services: ["payments-api", "ledger-service"],
-    routes: ["/v1/payments/charge"],
-    merchants: [],
-    user_visible_requests: 4260,
-    user_visible_error_rate: 0.142,
-    internal_error_rate: 0.142,
-    amplification: 1.0,
-    sample: true,
-  }
-  const sev = d.severity ?? {
-    level: "SEV-1",
-    reason: "user-visible error rate 14.2%",
-    threshold: "> 5% of edge requests",
-  }
-  return {
-    incident_id: incidentId,
-    blast_radius: br,
-    amplification: {
-      part1: {
-        factor: 2.0,
-        edge_failures: br.user_visible_requests ?? 4260,
-        upstream_attempts: (br.user_visible_requests ?? 4260) * 2,
-        explanation: "Part I naive reading: raw edge-to-upstream attempt count before baseline deduplication.",
-      },
-      corrected: {
-        factor: br.amplification ?? 1.0,
-        edge_failures: br.user_visible_requests ?? 4260,
-        upstream_attempts: br.user_visible_requests ?? 4260,
-        explanation: "Corrected §17 reading: unique client requests after excluding baseline retries.",
-      },
-      note: "Both readings retained so responders see why Part I differed from corrected telemetry.",
-    },
-    severity: (sev.level as BlastDetailResponse["severity"]) ?? "SEV-1",
-    severity_reason: sev.reason,
-    threshold: sev.threshold ?? "> 5% user-visible error rate or >= 14.4x Tier 1 burn",
-    sample: true,
-  }
-}
-
 export function BlastRadius({ embedded }: { embedded?: boolean }) {
   const params = useParams<{ id?: string }>()
-  const incidentId = params?.id ?? mocks.incident.id
+  const incidentId = params?.id ?? ""
   const ampMode = useStore((s) => s.ampReadingMode)
 
-  const { data } = useQuery<BlastDetailResponse>({
+  const { data: detail, isLoading, isError } = useQuery<BlastDetailResponse>({
     queryKey: ["track2", "blast-detail", incidentId],
-    queryFn: async () => {
-      try {
-        return await fetchTrack2Json<BlastDetailResponse>(`/incidents/${incidentId}/blast-radius/detail`)
-      } catch {
-        return fallbackBlast(incidentId)
-      }
-    },
+    queryFn: () => fetchTrack2Json<BlastDetailResponse>(`/incidents/${incidentId}/blast-radius/detail`),
+    enabled: Boolean(incidentId),
     refetchInterval: LIVE_INTERVAL_MS,
+    retry: false,
   })
 
-  const detail = data ?? fallbackBlast(incidentId)
+  if (!incidentId) {
+    return (
+      <EmptyState
+        title="No incident selected"
+        next="Open an incident from Scenarios or Command Center to inspect blast radius."
+      />
+    )
+  }
+
+  if (isLoading && !detail) {
+    return <div className="h-64 animate-pulse rounded-lg bg-surface-2" role="status" aria-busy aria-label="Loading blast radius" />
+  }
+
+  if (isError || !detail) {
+    return (
+      <EmptyState
+        title={`Blast radius unavailable for ${incidentId}`}
+        next="Verify the backend API is running and this incident has been evaluated."
+      />
+    )
+  }
+
   const br = detail.blast_radius
   const affected = new Set(br.services ?? [])
   const userPct = ((br.user_visible_error_rate ?? 0) * 100).toFixed(2)
@@ -97,14 +71,8 @@ export function BlastRadius({ embedded }: { embedded?: boolean }) {
             eyebrow={`S5 Blast Radius & Severity · ${incidentId}`}
             title={<TwoVoice machine="See who is hurt." human="Decide how loud." />}
             lead="Edge-path services separated from off-path background services, with internal vs user-visible impact."
-            actions={detail.sample ? <SampleTag /> : undefined}
           />
         </>
-      ) : detail.sample ? (
-        <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-          <SampleTag />
-          <span>Showing bundled sample blast-radius topology for {incidentId}.</span>
-        </div>
       ) : null}
 
       {/* Explainable Severity Strategy Card */}

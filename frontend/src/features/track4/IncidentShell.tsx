@@ -4,10 +4,10 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation"
 import { Suspense } from "react"
 import { BstTime } from "@/components/domain/BstTime"
 import { DecisionSourceTag, sourceOf } from "@/components/domain/DecisionSourceTag"
+import { EmptyState } from "@/components/domain/EmptyState"
 import { EvidenceLabel } from "@/components/domain/EvidenceLabel"
 import { KitIcon } from "@/components/domain/KitIcon"
 import { PageHeader } from "@/components/domain/PageHeader"
-import { SampleTag } from "@/components/domain/SampleTag"
 import { StateChip, type IncidentState } from "@/components/domain/StateChip"
 import { SeverityBadge } from "@/components/domain/SeverityBadge"
 import { TwoVoice } from "@/components/domain/Voice"
@@ -15,7 +15,6 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { api, unwrap } from "@/lib/api/client"
 import type { IconName } from "@/lib/icon-names"
 import { cn } from "@/lib/utils"
-import { mocks } from "@/mocks"
 import { SliPanel } from "../track1/SliPanel"
 import { BlastRadius } from "../track2/BlastRadius"
 import { CourtBoard } from "../track2/CourtBoard"
@@ -74,11 +73,16 @@ function Shell({ id }: { id: string }) {
   const path = usePathname()
   const params = useSearchParams()
   const tab = TABS.some((t) => t.key === params.get("tab")) ? (params.get("tab") as string) : "sli"
-  const { data: detail, sample } = useLive(
+  const { data: detail, isLoading, isError } = useLive(
     ["incident", id],
     () => unwrap(api.GET("/incidents/{incident_id}", { params: { path: { incident_id: id } } })),
-    mocks.incidentDetail,
   )
+  if (isLoading && !detail) {
+    return <div className="h-64 animate-pulse rounded-lg bg-surface-2" role="status" aria-busy aria-label="Loading incident" />
+  }
+  if (isError || !detail) {
+    return <EmptyState title={`Incident ${id} unavailable`} next="Check that the backend stack is running and this incident ID exists." />
+  }
   const inc = detail.incident
   const history = detail.history ?? []
   const human = history.filter((h) => HUMAN_ROLES.has(h.role))
@@ -96,7 +100,7 @@ function Shell({ id }: { id: string }) {
         actions={<><StateChip state={inc.status as IncidentState} /><SeverityBadge level={inc.severity as "SEV-1"} reason={inc.severity_reason} /></>}
       />
       <p className="mb-4 flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
-        {sample ? <>Showing sample data <SampleTag /> until <code>GET /incidents/{"{id}"}</code> is live.</> : <>Live record <EvidenceLabel kind="measured" /></>}
+        <EvidenceLabel kind="measured" />
         <span>autonomy <b className="font-mono">{inc.autonomy_level}</b></span>
         <span>updated {inc.updated_at ? <BstTime iso={inc.updated_at} /> : "—"}</span>
       </p>
@@ -154,7 +158,7 @@ function Shell({ id }: { id: string }) {
 /** S2. Owns the tabs; each track's tab component is mounted by key. */
 export function IncidentShell({ id }: { id: string }) {
   return (
-    <Suspense fallback={<div className="h-64 animate-pulse rounded-lg bg-surface-2" aria-busy aria-label="Loading incident" />}>
+    <Suspense fallback={<div className="h-64 animate-pulse rounded-lg bg-surface-2" role="status" aria-busy aria-label="Loading incident" />}>
       <Shell id={id} />
     </Suspense>
   )

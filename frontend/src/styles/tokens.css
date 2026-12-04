@@ -41,7 +41,7 @@
   --st-executing: #3AB6DF; --st-executing-bg: #173033;
   --st-verifying: #3AB6DF; --st-verifying-bg: #173033;
   --st-resolved: #4DCB8C; --st-resolved-bg: #193327;
-  --st-escalated: #C86FC8; --st-escalated-bg: #2B2630;
+  --st-escalated: #D885D8; --st-escalated-bg: #2B2630;
   /* evidence label (14D): text colour, then 14% tint for chip backgrounds */
   --ev-implemented: #4DCB8C; --ev-implemented-bg: #193327;
   --ev-simulated: #A181DA; --ev-simulated-bg: #252832;
@@ -71,7 +71,7 @@
   /* neutrals the cards use */
   --inset: #EEF2EC;
   --line-strong: #C3CFC4;
-  --muted-2: #5F7167;
+  --muted-2: #4C5D54;
   --danger: #A3392A;
   /* severity: text colour, then 14% tint for chip backgrounds */
   --sev-1: #BF2E18; --sev-1-bg: #F6E2DF;
@@ -82,21 +82,21 @@
   --st-detected: #2265C3; --st-detected-bg: #E0E9F7;
   --st-attributing: #176F8C; --st-attributing-bg: #DFEBEF;
   --st-attributed: #1D7261; --st-attributed-bg: #DFEBE9;
-  --st-needs-review: #7D6108; --st-needs-review-bg: #EDE9DC;
+  --st-needs-review: #6B5204; --st-needs-review-bg: #EDE9DC;
   --st-planning: #176F8C; --st-planning-bg: #DFEBEF;
-  --st-awaiting-approval: #7D6108; --st-awaiting-approval-bg: #EDE9DC;
+  --st-awaiting-approval: #6B5204; --st-awaiting-approval-bg: #EDE9DC;
   --st-executing: #176F8C; --st-executing-bg: #DFEBEF;
   --st-verifying: #176F8C; --st-verifying-bg: #DFEBEF;
   --st-resolved: #21734A; --st-resolved-bg: #E0EBE6;
-  --st-escalated: #9F3C9F; --st-escalated-bg: #F2E4F2;
+  --st-escalated: #852985; --st-escalated-bg: #F2E4F2;
   /* evidence label (14D): text colour, then 14% tint for chip backgrounds */
   --ev-implemented: #21734A; --ev-implemented-bg: #E0EBE6;
   --ev-simulated: #6837BE; --ev-simulated-bg: #EAE3F6;
-  --ev-measured: #1D6CA5; --ev-measured-bg: #DFEAF2;
-  --ev-proposed: #7E6430; --ev-proposed-bg: #EDE9E2;
+  --ev-measured: #195E91; --ev-measured-bg: #DFEAF2;
+  --ev-proposed: #6D5526; --ev-proposed-bg: #EDE9E2;
   /* decision source: text colour, then 14% tint for chip backgrounds */
   --src-ai: #6731C4; --src-ai-bg: #EAE2F7;
-  --src-rule: #1D6CA5; --src-rule-bg: #DFEAF2;
+  --src-rule: #195E91; --src-rule-bg: #DFEAF2;
   --src-human: #8A5A0E; --src-human-bg: #F0E7DD;
   --src-refused: #BF2E18; --src-refused-bg: #F6E2DF;
 }

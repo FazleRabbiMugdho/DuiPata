@@ -4,7 +4,6 @@ import { useQuery } from "@tanstack/react-query"
 import { EvidenceLabel, KitIcon } from "@/components/domain"
 import { Badge } from "@/components/ui/badge"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { mocks } from "@/mocks"
 import { TRACK3_KEYS, fetchWorkerStatus, type WorkerStatus } from "@/store/slices/track3"
 
 /**
@@ -12,15 +11,34 @@ import { TRACK3_KEYS, fetchWorkerStatus, type WorkerStatus } from "@/store/slice
  * Surfaces live worker heartbeat age, outbox queue depth, done/failed counts, and seen API replicas.
  */
 export function WorkerTiles() {
-  const { data, isError } = useQuery({
+  const { data, isLoading, isError } = useQuery({
     queryKey: TRACK3_KEYS.worker,
     queryFn: fetchWorkerStatus,
     refetchInterval: 5000,
     retry: false,
   })
 
-  const usingMock = isError || !data
-  const status: WorkerStatus = data ?? mocks.worker
+  if (isLoading && !data) {
+    return <div className="h-36 animate-pulse rounded-lg bg-surface-2" role="status" aria-busy aria-label="Loading worker tiles" />
+  }
+
+  if (isError || !data) {
+    return (
+      <Card>
+        <CardHeader className="pb-3">
+          <CardTitle className="flex items-center gap-2 text-base">
+            <KitIcon name="dp-outbox" size={20} className="text-brand" />
+            Worker & Outbox HA Health
+          </CardTitle>
+          <CardDescription>
+            Worker status unavailable — ensure the API and background worker are running to inspect live heartbeats and queue depth.
+          </CardDescription>
+        </CardHeader>
+      </Card>
+    )
+  }
+
+  const status: WorkerStatus = data
   const hbHealthy = status.heartbeat_age_s !== null && status.heartbeat_age_s !== undefined && status.heartbeat_age_s < 15
 
   return (
@@ -32,8 +50,8 @@ export function WorkerTiles() {
             Worker & Outbox HA Health
           </CardTitle>
           <div className="flex items-center gap-2">
-            {hbHealthy ? <span className="m27-live" aria-label="Worker heartbeat active" /> : null}
-            <EvidenceLabel kind={usingMock ? "proposed" : "implemented"} />
+            {hbHealthy ? <span className="m27-live" role="img" aria-label="Worker heartbeat active" /> : null}
+            <EvidenceLabel kind="measured" />
           </div>
         </div>
         <CardDescription>
@@ -43,7 +61,7 @@ export function WorkerTiles() {
 
       <CardContent className="grid grid-cols-2 gap-3 text-xs sm:grid-cols-4">
         <div className="rounded-md border border-line bg-[var(--surface-2)] p-3">
-          <div className="dp-caps text-muted-2">Heartbeat age</div>
+          <div className="dp-caps text-muted-2">Worker heartbeat age</div>
           <div className="mt-1 font-mono text-base font-semibold num">
             {status.heartbeat_age_s !== null && status.heartbeat_age_s !== undefined
               ? `${status.heartbeat_age_s.toFixed(1)}s`

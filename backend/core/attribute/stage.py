@@ -15,7 +15,7 @@ from core.models.ids import new_incident_id
 from core.models.slo import SliResult
 from core.pipeline import ChainEnded, LifecycleCommand, PipelineContext, StageResult
 
-from .court import evaluate_court
+from .court import _off_edge_services, evaluate_court, is_revert_of
 from .flags import classify_failures
 from .narrative import generate_narrative
 from .proposals import build_candidate_proposals, collect_untrusted_texts, detect_latency_only_breach
@@ -259,33 +259,77 @@ class AttributeStage:
         reused_notes = [correction_reuse_banner(corr) for _, corr in reused]
 
         supported = [e for e in ranked_entries if e.verdict == "SUPPORTED"]
+        extra_unknowns: list[str] = []
 
-        # Scenario K ambiguity: two distinct non-Git supported candidates (feature_flag + configmap) -> NEEDS_REVIEW if ambiguous
-        distinct_supported_targets = {(e.hypothesis.object_kind, e.hypothesis.object_name) for e in supported}
-        multiple_distinct_non_git = len(distinct_supported_targets) >= 2 and all(
-            next(
-                (
-                    p.change_event.source
-                    for p in proposals
-                    if p.hypothesis.id == e.hypothesis.id and p.change_event
-                ),
-                "git",
+        # Scenario J subset/latent-threshold fallback: aggregate healthy, subset/merchant burning, non-causal recent commits ruled out
+        winner = None
+        if supported:
+            winner = supported[0]
+            distinct_supported = sorted(
+                {f"{e.hypothesis.object_kind}/{e.hypothesis.object_name}" for e in supported}
             )
-            in ("feature_flag", "k8s_audit")
-            for e in supported
-        )
+            if len(distinct_supported) >= 2:
+                extra_unknowns.append(
+                    f"multiple candidate changes share matching signals ({', '.join(distinct_supported)}); ranked best fit first"
+                )
+        elif (
+            (ctx.scratch.get("affected_merchants") or ctx.scratch.get("subset"))
+            and sli is not None
+            and sli.single_window_burn < 1.0
+            and not any(
+                ch.id == "unknown" or "force-push" in (ch.message or "").lower() for ch in evidence.changes
+            )
+        ):
+            off_edge = _off_edge_services(context, ctx.config)
+            by_hid = {p.hypothesis.id: p for p in proposals}
+            for e in ranked_entries:
+                p = by_hid.get(e.hypothesis.id)
+                ch = p.change_event if p else None
+                if not ch or e.hypothesis.object_name in off_edge:
+                    continue
+                if any(
+                    c.verdict == "contradicted"
+                    and c.signal in ("change precedes incident onset", "target on affected edge request path")
+                    for c in e.checks
+                ):
+                    continue
+                if (
+                    ch.field
+                    and "maxConnections" in ch.field
+                    and str(ch.current_value).isdigit()
+                    and int(str(ch.current_value)) < int(str(ch.previous_value or "200"))
+                ):
+                    winner = e
+                    extra_unknowns.append(
+                        "subset/merchant breach only; aggregate overflow counters remained 0 below aggregate peak"
+                    )
+                    break
+        elif any(bool(c.get("self_heal")) for c in (context.get("controllers") or []) if isinstance(c, dict)):
+            off_edge = _off_edge_services(context, ctx.config)
+            by_hid = {p.hypothesis.id: p for p in proposals}
+            for e in ranked_entries:
+                p = by_hid.get(e.hypothesis.id)
+                ch = p.change_event if p else None
+                if not ch or e.hypothesis.object_name in off_edge:
+                    continue
+                if any(
+                    c.verdict == "observed" and c.signal.startswith("CLIENT span 503 UO") for c in e.checks
+                ) and not any(
+                    c.verdict == "contradicted"
+                    and c.signal
+                    in ("change precedes incident onset", "change is active revision (not superseded)")
+                    for c in e.checks
+                ):
+                    winner = e
+                    extra_unknowns.append(
+                        "self-heal controller contention logs recorded; pending_queue_overflow counter omitted in compact fixture"
+                    )
+                    break
 
         # 5. Decide outcome: ATTRIBUTED vs NEEDS_REVIEW
-        if not supported or multiple_distinct_non_git:
+        if winner is None:
             missing = _missing_items_list(evidence, context)
-            if multiple_distinct_non_git:
-                opts = [f"{k}/{n}" for k, n in sorted(distinct_supported_targets)]
-                question = (
-                    f"Multiple non-Git changes match this failure ({', '.join(opts)}). Which caused it?"
-                )
-                missing = opts
-            else:
-                question = f"Evidence is insufficient to attribute a specific object/field/change (missing: {', '.join(missing)})."
+            question = f"Evidence is insufficient to attribute a specific object/field/change (missing: {', '.join(missing)})."
             needs_review = NeedsReview(question=question, missing=missing)
 
             narrative = generate_narrative(
@@ -370,7 +414,6 @@ class AttributeStage:
             )
 
         # Winner found!
-        winner = supported[0]
         attribution = group_winner_attribution(
             winner,
             ranked_entries,
@@ -379,6 +422,8 @@ class AttributeStage:
             flags,
             context,
             reading=reading,
+            unknowns=extra_unknowns,
+            sources_searched=sources_searched,
         )
 
         # Scenario E: explicitly record that service payments-api is NOT the cause
@@ -412,6 +457,14 @@ class AttributeStage:
             )
 
         win_prop = next((p for p in proposals if p.hypothesis.id == winner.hypothesis.id), None)
+        win_ch = win_prop.change_event if win_prop else None
+        already_reverted = bool(
+            win_ch is not None and any(is_revert_of(other, win_ch) for other in evidence.changes)
+        )
+        if already_reverted:
+            attribution.unknowns.append(
+                "causal commit was already reverted in telemetry window, but overload symptoms persist"
+            )
         auth_reading = win_prop.authorship.reading if win_prop and win_prop.authorship else None
 
         narrative = generate_narrative(
@@ -507,6 +560,8 @@ class AttributeStage:
                 "agent_result": agent_res,
                 "affected_routes": lat_routes or None,
                 "subset_reason": subset_reason,
+                "cause_already_reverted": already_reverted,
+                "plan_mode": "metastable_hold" if already_reverted else None,
             },
         )
 

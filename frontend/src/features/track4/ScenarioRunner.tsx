@@ -4,19 +4,16 @@ import Link from "next/link"
 import { useRouter, useSearchParams } from "next/navigation"
 import { Suspense, useState } from "react"
 import { BstTime } from "@/components/domain/BstTime"
+import { EmptyState } from "@/components/domain/EmptyState"
 import { EvidenceLabel } from "@/components/domain/EvidenceLabel"
 import { PageHeader } from "@/components/domain/PageHeader"
-import { SampleTag } from "@/components/domain/SampleTag"
 import { TwoVoice } from "@/components/domain/Voice"
 import { Input } from "@/components/ui/input"
 import { api, unwrap } from "@/lib/api/client"
 import type { components } from "@/lib/api/schema"
 import { useStore } from "@/store"
-import { mocks } from "@/mocks"
 import { toast } from "sonner"
 import { useMutation } from "@tanstack/react-query"
-import { AutonomyControl } from "../track3/AutonomyControl"
-import { KillSwitch } from "../track3/KillSwitch"
 import { useLive } from "./useLive"
 
 type Scenario = components["schemas"]["ScenarioInfo"]
@@ -105,7 +102,11 @@ function Runner() {
   const [reading, setReading] = useState<Reading>("corrected")
   const [seed, setSeed] = useState("20261204")
   const [lastFault, setLastFault] = useState<{ name: string; command: string; start: Date; end: Date } | null>(null)
-  const { data: scenarios, sample } = useLive<Scenario[]>(["scenarios"], () => unwrap(api.GET("/scenarios")), mocks.scenarios)
+  const { data: scenariosData, isLoading: scenariosLoading, isError: scenariosError } = useLive<Scenario[]>(
+    ["scenarios"],
+    () => unwrap(api.GET("/scenarios")),
+  )
+  const scenarios = scenariosData ?? []
 
   const replay = useMutation({
     mutationFn: async ({ id, mode }: { id: string; mode: Reading }) =>
@@ -116,7 +117,7 @@ function Runner() {
         toast.success(`${res.run_id}: ${res.incident_ids?.length ?? 0} incident(s)`, { description: "Opening the incident detail." })
         router.push(`/incidents/${first}`)
       } else {
-        toast.warning(`${res.run_id}: the chain ended before an incident`, { description: "Tracks 1–3 still stop at Collect. The observations were kept; open the SLI panel after they land." })
+        toast.warning(`${res.run_id}: the chain ended before an incident`, { description: "No user-visible burn exceeded detection threshold. Stored observations are kept on the SLI panel." })
       }
     },
     onError: (e) => toast.error(e instanceof Error ? e.message : "Replay failed", { description: "Needs the on-call SRE or platform engineer role, and a running API." }),
@@ -147,8 +148,8 @@ function Runner() {
       <PageHeader
         eyebrow="S10 Scenario replay and controls · /scenarios"
         title={<TwoVoice machine="Replay any scenario." human="Then check it by hand." />}
-        lead={sample ? "The catalogue is a typed sample until the API answers; the replay buttons call the real route." : "A–R and the ten variants, from the fixture indexes. The expectation text is display only."}
-        actions={<>{sample ? <SampleTag /> : <EvidenceLabel kind="measured" />}<AutonomyControl /><KillSwitch /></>}
+        lead="A–R and the ten variants, from the fixture indexes. The expectation text is display only."
+        actions={<EvidenceLabel kind="measured" />}
       />
 
       {demo ? (
@@ -178,7 +179,11 @@ function Runner() {
       </div>
 
       <div className="space-y-6">
-        {groups.map((group) => (
+        {scenariosLoading && !scenariosData ? (
+          <div className="h-48 animate-pulse rounded-lg bg-surface-2" role="status" aria-busy aria-label="Loading scenarios" />
+        ) : scenariosError && !scenariosData ? (
+          <EmptyState title="Scenario catalogue unavailable" next="Start the backend API to load and replay scenarios." />
+        ) : groups.map((group) => (
           <section key={group.kind} aria-label={group.label}>
             <h2 className="mb-1 text-lg font-semibold">{group.label}</h2>
             <p className="mb-3 text-sm text-muted-foreground">{group.blurb}</p>
@@ -229,7 +234,7 @@ function Runner() {
             <p className="mb-2 text-sm">
               {reseed.data.evaluated
                 ? reseed.data.same_decisions ? "Same decisions; different IDs." : "Decisions moved: investigate before claiming a pass."
-                : "Seeded runs exist, but Tracks 1–3 stop at Collect, so there are no decisions to compare yet."}
+                : "Seeded runs executed without an active comparison; inspect the run rows below."}
             </p>
             <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Reseed comparison table">
               <table className="w-full min-w-[560px] text-sm">
@@ -284,7 +289,7 @@ function Runner() {
 /** S10. Scenario replay and controls. */
 export function ScenarioRunner() {
   return (
-    <Suspense fallback={<div className="h-64 animate-pulse rounded-lg bg-surface-2" aria-busy aria-label="Loading scenarios" />}>
+    <Suspense fallback={<div className="h-64 animate-pulse rounded-lg bg-surface-2" role="status" aria-busy aria-label="Loading scenarios" />}>
       <Runner />
     </Suspense>
   )

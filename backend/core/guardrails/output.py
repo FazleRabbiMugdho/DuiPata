@@ -148,7 +148,9 @@ def parse_json_output(raw_text: str) -> tuple[dict[str, Any] | None, GuardrailDe
     try:
         parsed = json.loads(raw_text)
     except (TypeError, ValueError) as exc:
-        return None, GuardrailDecision(layer="output", verdict="reject", reason=f"invalid JSON: {exc}")
+        return None, GuardrailDecision(
+            layer="output", verdict="reject", reason=f"invalid JSON (schema parse failed): {exc}"
+        )
     if not isinstance(parsed, dict):
         return None, GuardrailDecision(
             layer="output", verdict="reject", reason="model output JSON must be an object"
@@ -168,7 +170,7 @@ def validate_model_output(
         return GuardrailDecision(
             layer="output",
             verdict="reject",
-            reason=f"evidence IDs not in store: {', '.join(missing)}",
+            reason=f"invented evidence IDs not in store: {', '.join(missing)}",
         )
 
     pct_err = _walk_forbidden_keys_and_pct(parsed)

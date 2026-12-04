@@ -226,13 +226,17 @@ def reseed(*, body: ReseedIn, who: Annotated[Caller, Depends(caller)]) -> dict[s
     if proc.returncode != 0:
         raise ValidationFailed(f"reseed failed: {proc.stderr[-400:]}", field="seed")
     seed_dir = f"data/fixtures-seed-{body.seed}"
-    app = wiring.get_app()
+    live_cfg = wiring.get_app().config
+    eval_app = wiring.build_app(
+        live_cfg,
+        overrides={"audit_store": "sqlite_test", "clock": "fixture", "reasoning": "rules"},
+    )
     entries = index_entries(default_root())
     rows: list[dict[str, Any]] = []
     for sid in entries["part1"]:
-        base_run = _replay(app, sid, ReplayIn(reading="corrected"), who)
-        seeded_run = _replay(app, sid, ReplayIn(reading="corrected", seed_dir=seed_dir), who)
-        before, after = _fingerprint(app, base_run), _fingerprint(app, seeded_run)
+        base_run = _replay(eval_app, sid, ReplayIn(reading="corrected"), who)
+        seeded_run = _replay(eval_app, sid, ReplayIn(reading="corrected", seed_dir=seed_dir), who)
+        before, after = _fingerprint(eval_app, base_run), _fingerprint(eval_app, seeded_run)
         rows.append(
             {
                 "scenario": sid,

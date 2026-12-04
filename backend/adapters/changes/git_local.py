@@ -163,7 +163,9 @@ class GitLocalChangeAdapter:
         end: datetime,
         sources: list[str] | None = None,
         object: str | None = None,
+        run_id: str | None = None,
     ) -> list[ChangeEvent]:
+        _ = run_id
         if sources and "git" not in sources:
             return []
         s_utc = start.astimezone(UTC) if start.tzinfo else start.replace(tzinfo=UTC)
@@ -182,7 +184,8 @@ class GitLocalChangeAdapter:
             out.append(ce)
         return out
 
-    def get_revision(self, revision_id: str) -> ChangeEvent | None:
+    def get_revision(self, revision_id: str, run_id: str | None = None) -> ChangeEvent | None:
+        _ = run_id
         for ce in self._commits_as_changes():
             if ce.id == revision_id or ce.commit_sha == revision_id:
                 return ce

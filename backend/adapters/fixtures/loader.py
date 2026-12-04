@@ -291,6 +291,15 @@ def _build_advanced(d: dict[str, Any], sid: str, kind: str, path: Path) -> Scena
             )
         )
     otlp = d.get("otlp", {})
+    raw_changes = [_advanced_change(e, n) for n, e in enumerate(d.get("change_events", []), start=1)]
+    seen_change_ids: set[str] = set()
+    unique_changes: list[ChangeEvent] = []
+    for idx_c, ch in enumerate(raw_changes, start=1):
+        cid = ch.id
+        if cid in seen_change_ids:
+            ch = ch.model_copy(update={"id": f"{cid}-f{idx_c}"})
+        seen_change_ids.add(ch.id)
+        unique_changes.append(ch)
     return ScenarioBundle(
         kind=kind,
         scenario=d.get("scenario", sid),
@@ -302,7 +311,7 @@ def _build_advanced(d: dict[str, Any], sid: str, kind: str, path: Path) -> Scena
         counters=counters,
         trace_spans=[TraceSpan(**s) for s in acl.flatten_spans(otlp.get("traces", {}))],
         log_lines=[LogLine(**x) for x in acl.flatten_logs(otlp.get("logs", {}))],
-        change_events=[_advanced_change(e, n) for n, e in enumerate(d.get("change_events", []), start=1)],
+        change_events=unique_changes,
     )
 
 

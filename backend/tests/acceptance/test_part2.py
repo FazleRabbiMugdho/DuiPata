@@ -58,7 +58,12 @@ def test_attribution_rows(scenario: str) -> None:
         assert len(incidents) == 1, incidents
     if scenario == "P":
         assert incidents[0]["status"] == "NEEDS_REVIEW", incidents[0]
-        review = one(events, "needs_review") or {}
+        review = (
+            one(events, "needs_review")
+            or one(events, "review_requested")
+            or (one(events, "cause_declined") or {}).get("needs_review")
+            or {}
+        )
         assert len(review.get("missing") or []) >= 2, review
     if scenario == "Q":
         assert "injection_flagged" in types or (one(events, "injection_flagged") is not None)
@@ -79,14 +84,20 @@ def test_m_shed_load_is_not_cause_removed() -> None:
 
 def test_r_each_llm_fault_is_rejected_by_its_guard_and_escalates() -> None:
     incidents, events = _events("R")
-    refused = payloads(events, "action_refused") + payloads(events, "output_rejected")
+    refused = (
+        payloads(events, "action_refused")
+        + payloads(events, "output_rejected")
+        + payloads(events, "guardrail_rejected")
+    )
     assert len(refused) >= 5, "expected one rejection per LLM-F* fault"
     reasons = " ".join(str(r) for r in refused).lower()
     for layer in ("schema", "evidence", "policy", "budget"):
         assert layer in reasons, f"no rejection recorded for layer {layer}"
     assert "agent_budget_exhausted" in {getattr(e, "type", "") for e in events}
     assert incidents[0]["status"] == "ESCALATED"
-    trajectory = one(events, "trajectory_step") or one(events, "agent_step")
+    trajectory = (
+        one(events, "trajectory_step") or one(events, "agent_step") or one(events, "agent_step_recorded")
+    )
     assert trajectory, "escalation carries no trajectory"
 
 

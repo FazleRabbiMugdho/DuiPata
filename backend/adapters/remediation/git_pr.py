@@ -17,11 +17,12 @@ from core.config import ConfigBundle
 from core.models.plan import PlanAction
 from core.ports.types import ActionOutcome
 
+_GIT_AUTHOR_EMAIL = os.environ.get("DUIPATA_GIT_AUTHOR_EMAIL", "duipata-bot@duipata.local")
 _GIT_ENV_EXTRA = {
     "GIT_AUTHOR_NAME": "DuiPata Remediation Bot",
-    "GIT_AUTHOR_EMAIL": "duipata-bot@kolapata.example",
+    "GIT_AUTHOR_EMAIL": _GIT_AUTHOR_EMAIL,
     "GIT_COMMITTER_NAME": "DuiPata Remediation Bot",
-    "GIT_COMMITTER_EMAIL": "duipata-bot@kolapata.example",
+    "GIT_COMMITTER_EMAIL": _GIT_AUTHOR_EMAIL,
     "GIT_TERMINAL_PROMPT": "0",
 }
 

@@ -86,12 +86,44 @@ test("under 768 px the rail is a sheet opened from the top bar", async ({ page }
 })
 
 test("the incident page mounts each track's tab by key", async ({ page }) => {
+  await page.route("**/incidents/INC-A4F3XQ", (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      headers: { "access-control-allow-origin": "*", "access-control-allow-headers": "*" },
+      body: JSON.stringify({
+        incident: {
+          id: "INC-A4F3XQ",
+          run_id: "RUN-SHELL1",
+          scenario: "A",
+          service: "payments-api",
+          summary: "payments-api error rate 14.2%",
+          severity: "SEV-1",
+          severity_reason: "burn 142x >= 14.4x",
+          status: "AWAITING_APPROVAL",
+          autonomy_level: "L1",
+          error_budget_consumed: 4260,
+          error_budget_remaining: 254940,
+          updated_at: "2026-12-03T02:05:00Z",
+          sample: false,
+        },
+        history: [],
+        plan: { id: "PLAN-1", incident_id: "INC-A4F3XQ", approval_state: "pending", actions: [] },
+      }),
+    }),
+  )
+  await page.route("**/incidents/INC-A4F3XQ/history", (route) =>
+    route.fulfill({ status: 200, contentType: "application/json", headers: { "access-control-allow-origin": "*" }, body: JSON.stringify({ entity_id: "INC-A4F3XQ", events: [] }) }),
+  )
+  await page.route("**/incidents/INC-A4F3XQ/trajectory", (route) =>
+    route.fulfill({ status: 200, contentType: "application/json", headers: { "access-control-allow-origin": "*" }, body: JSON.stringify({ incident_id: "INC-A4F3XQ", steps: [] }) }),
+  )
   await page.goto("/incidents/INC-A4F3XQ?tab=plan")
   await expect(page.getByRole("tab", { name: "Plan and safety", selected: true })).toBeVisible()
-  await expect(page.getByRole("heading", { name: "S6 Plan, safety chain, approval is next" })).toBeVisible()
+  await expect(page.getByText("Safety Chain Verdicts")).toBeVisible()
   await page.getByRole("tab", { name: "History" }).click()
-  await expect(page.getByRole("heading", { name: "S7 Audit history is next" })).toBeVisible()
-  await expect(page.getByRole("heading", { name: "S7 Trajectory replay is next" })).toBeVisible()
+  await expect(page.getByText(/Audit Ledger/)).toBeVisible()
+  await expect(page.getByRole("region", { name: "Trajectory replay controls" })).toBeVisible()
 })
 
 test("an unknown route shows the designed 404", async ({ page }) => {

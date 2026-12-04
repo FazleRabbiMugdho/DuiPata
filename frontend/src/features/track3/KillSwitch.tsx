@@ -26,7 +26,7 @@ import {
  * Global Kill Switch control (R5).
  * Only Approve and Kill Switch are filled amber (bg-human / --accent).
  */
-export function KillSwitch() {
+export function KillSwitch({ embedded = false }: { embedded?: boolean } = {}) {
   const role = useStore((s) => s.role)
   const queryClient = useQueryClient()
   const [open, setOpen] = useState(false)
@@ -76,7 +76,7 @@ export function KillSwitch() {
     <>
       <Button
         type="button"
-        aria-label="Kill switch"
+        aria-label={embedded ? "Scenario kill switch" : "Kill switch"}
         aria-pressed={killSwitchOn}
         onClick={() => {
           setErrorMsg(null)

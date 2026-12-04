@@ -280,6 +280,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/incidents/{incident_id}/attribution/detail": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Full Track 2 CourtBoard context: court, flags table, authorship, narrative, sources, ai_unavailable */
+        get: operations["get_attribution_detail_incidents__incident_id__attribution_detail_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/incidents/{incident_id}/attribution": {
         parameters: {
             query?: never;
@@ -306,6 +323,23 @@ export interface paths {
         };
         /** Affected services, routes, merchants; internal vs user-visible; amplification */
         get: operations["get_blast_radius_incidents__incident_id__blast_radius_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/incidents/{incident_id}/blast-radius/detail": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Blast radius + both amplification readings + severity reason */
+        get: operations["get_blast_detail_incidents__incident_id__blast_radius_detail_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -408,6 +442,23 @@ export interface paths {
         };
         /** Precision, correct abstention, evidence-path validity, coverage */
         get: operations["get_calibration_calibration_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/learning/summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Calibration report with numerators/denominators plus stored corrections list */
+        get: operations["get_learning_summary_learning_summary_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -876,6 +927,10 @@ export interface components {
              * @enum {string}
              */
             intent: "deliberate_mitigation" | "accidental" | "unknown";
+            /** Candidates */
+            candidates?: components["schemas"]["CourtEntry"][];
+            /** Sources Searched */
+            sources_searched?: string[];
         };
         /** AttributionIn */
         AttributionIn: {
@@ -2387,6 +2442,42 @@ export interface operations {
             };
         };
     };
+    get_attribution_detail_incidents__incident_id__attribution_detail_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-duipata-role"?: string | null;
+                "x-duipata-actor"?: string | null;
+            };
+            path: {
+                incident_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     post_attribution_incidents__incident_id__attribution_post: {
         parameters: {
             query?: never;
@@ -2448,6 +2539,42 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["BlastRadius"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_blast_detail_incidents__incident_id__blast_radius_detail_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-duipata-role"?: string | null;
+                "x-duipata-actor"?: string | null;
+            };
+            path: {
+                incident_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
                 };
             };
             /** @description Validation Error */
@@ -2543,7 +2670,11 @@ export interface operations {
             };
             cookie?: never;
         };
-        requestBody?: never;
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["ReasonIn"] | null;
+            };
+        };
         responses: {
             /** @description Successful Response */
             200: {
@@ -2671,9 +2802,45 @@ export interface operations {
             };
         };
     };
-    get_pir_incidents__incident_id__pir_get: {
+    get_learning_summary_learning_summary_get: {
         parameters: {
             query?: never;
+            header?: {
+                "x-duipata-role"?: string | null;
+                "x-duipata-actor"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_pir_incidents__incident_id__pir_get: {
+        parameters: {
+            query?: {
+                download?: boolean;
+            };
             header?: {
                 "x-duipata-role"?: string | null;
                 "x-duipata-actor"?: string | null;

@@ -16,6 +16,8 @@ class CollectStage:
         if bundle is None:
             return ChainEnded(self.name, "no telemetry bundle for this run")
         counts = ingest(ctx.ports.audit_store, ctx.run_id, bundle)
+        ctx_dict = bundle.context.model_dump(mode="json") if hasattr(bundle.context, "model_dump") else {}
+        onset_raw = ctx_dict.get("decision_time") if bundle.kind in ("advanced", "variant") else None
         ev = make_event(
             "evidence_collected",
             f"run:{ctx.run_id}",
@@ -28,7 +30,21 @@ class CollectStage:
             config_snapshot_id=ctx.config_snapshot_id,
             decision_source="rule_decided",
         )
-        return StageResult(events=[ev])
+        return StageResult(
+            events=[ev],
+            scratch={
+                "scenario": bundle.scenario,
+                "kind": bundle.kind,
+                "reading": bundle.reading,
+                "window_start": bundle.window.start,
+                "window_end": bundle.window.end,
+                "onset": onset_raw or bundle.window.end,
+                "context": ctx_dict,
+                "scenario_context": ctx_dict,
+                "requests": list(bundle.requests),
+                "change_events": list(bundle.change_events),
+            },
+        )
 
 
 STAGE = CollectStage()

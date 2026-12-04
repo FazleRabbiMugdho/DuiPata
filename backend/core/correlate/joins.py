@@ -30,6 +30,15 @@ UPSTREAM_SIGNALS = (
     "envoy_http_local_rate_limited",
     "envoy_cluster_outlier_detection_ejections_active",
 )
+# Additional Part I pod health and Part II/variant counter signals (queried if budget allows; never trigger absent_signal_gaps).
+EXTRA_SIGNALS = (
+    "envoy_cluster_upstream_rq_active_overflow",
+    "kube_pod_status_ready",
+    "istio_requests_total",
+    "istio_request_duration_milliseconds_bucket",
+    "istio_request_duration_milliseconds_count",
+    "payments_requests_total",
+)
 DEFAULT_LOOKBACK_HOURS = 72
 
 
@@ -99,6 +108,20 @@ def correlate(
         for s in res.series:
             metrics.append(s)
             present.add(s.name)
+    for name in EXTRA_SIGNALS:
+        res = q(
+            "metrics",
+            lambda n=name: ports.metrics.query(
+                FixtureQuery(kind="metric", filters={"run_id": run_id, "name": n}), start, end
+            ),
+            lambda r: len(r.series),
+            lambda r: r.query,
+        )
+        if res is None:
+            continue
+        for s in res.series:
+            metrics.append(s)
+            present.add(s.name)
     ev.metrics = metrics
     ev.gaps += absent_signal_gaps(list(UPSTREAM_SIGNALS), present, ctx.get("proxy_stats_matcher"))
     ev.gaps += scrape_gaps(metrics)
@@ -140,7 +163,7 @@ def correlate(
 
     cres = q(
         "changes",
-        lambda: ports.changes.list_changes(start - timedelta(hours=lookback_hours(cfg)), end),
+        lambda: ports.changes.list_changes(start - timedelta(hours=lookback_hours(cfg)), end, run_id=run_id),
         lambda r: len(r),
         lambda r: f"list_changes(sources=all, {lookback_hours(cfg)} h before {end.isoformat()})",
     )

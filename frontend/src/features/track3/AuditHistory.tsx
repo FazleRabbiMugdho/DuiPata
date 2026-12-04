@@ -18,7 +18,6 @@ import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import type { IconName } from "@/lib/icon-names"
-import { mocks } from "@/mocks"
 import { TRACK3_KEYS, fetchHistory, type HistoryEntry } from "@/store/slices/track3"
 
 type CategoryFilter = "all" | "approvals" | "actions" | "verification" | "gitops" | "state"
@@ -65,22 +64,22 @@ export function AuditHistory({
       ? params.entityId
       : typeof params?.id === "string"
         ? params.id
-        : mocks.incident.id)
+        : "")
 
   const [category, setCategory] = useState<CategoryFilter>("all")
   const [sourceFilter, setSourceFilter] = useState<string>("all")
   const [search, setSearch] = useState("")
   const [expandedSeq, setExpandedSeq] = useState<number | null>(null)
 
-  const { data, isError } = useQuery({
+  const { data, isLoading, isError } = useQuery({
     queryKey: TRACK3_KEYS.history(entityId),
     queryFn: () => fetchHistory(entityId),
+    enabled: Boolean(entityId),
     retry: false,
   })
 
-  const usingMock = isError || !data
   const entries: HistoryEntry[] = useMemo(
-    () => (data ?? mocks.incidentDetail.history ?? []),
+    () => data ?? [],
     [data]
   )
 
@@ -106,7 +105,7 @@ export function AuditHistory({
           lead={
             <span className="flex flex-wrap items-center gap-2 text-xs">
               <span>{entries.length} event(s) in chronological order, all timestamps in BST.</span>
-              <EvidenceLabel kind={usingMock ? "proposed" : "implemented"} />
+              <EvidenceLabel kind="measured" />
             </span>
           }
         />
@@ -119,7 +118,7 @@ export function AuditHistory({
               <KitIcon name="dp-history" size={20} className="text-brand" />
               Audit Ledger ({filtered.length} / {entries.length})
             </CardTitle>
-            <EvidenceLabel kind={usingMock ? "proposed" : "implemented"} />
+            <EvidenceLabel kind="measured" />
           </div>
           <CardDescription>
             Every decision carries its origin, role, BST timestamp, and optional before/after payload diff.
@@ -166,7 +165,14 @@ export function AuditHistory({
             </div>
           </div>
 
-          {filtered.length === 0 ? (
+          {isLoading && !data ? (
+            <div className="h-32 animate-pulse rounded-lg bg-surface-2" role="status" aria-busy aria-label="Loading history" />
+          ) : isError ? (
+            <EmptyState
+              title="Audit history unavailable"
+              next="Start the backend API and ensure the entity ID exists to inspect immutable events."
+            />
+          ) : filtered.length === 0 ? (
             <EmptyState
               title="No matching ledger entries"
               next="Adjust the category, source, or search filter to see recorded events."

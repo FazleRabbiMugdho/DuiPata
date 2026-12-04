@@ -6,6 +6,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import {
   BstTime,
   DecisionSourceTag,
+  EmptyState,
   EvidenceLabel,
   Ground,
   KitIcon,
@@ -21,7 +22,6 @@ import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
 import { cn } from "@/lib/utils"
 import type { IconName } from "@/lib/icon-names"
-import { mocks } from "@/mocks"
 import { SEEDED_ACTORS, useStore } from "@/store"
 import {
   TRACK3_KEYS,
@@ -77,7 +77,7 @@ export function PlanSafety({
   incidentId?: string
 }) {
   const params = useParams<{ id?: string }>()
-  const incidentId = propIncidentId || (typeof params?.id === "string" ? params.id : mocks.incident.id)
+  const incidentId = propIncidentId || (typeof params?.id === "string" ? params.id : "")
   const role = useStore((s) => s.role)
   const queryClient = useQueryClient()
 
@@ -100,16 +100,15 @@ export function PlanSafety({
     staleTime: 10_000,
   })
 
-  const { data: detail, isError: detailUnavailable } = useQuery({
+  const { data: detail, isLoading: detailLoading, isError: detailUnavailable } = useQuery({
     queryKey: TRACK3_KEYS.incident(incidentId),
     queryFn: () => fetchIncidentDetail(incidentId),
+    enabled: Boolean(incidentId),
     retry: false,
   })
 
-  const usingMock = detailUnavailable || !detail
-  const activeDetail = detail ?? mocks.incidentDetail
-  const incident = activeDetail.incident
-  const plan: Plan | null = activeDetail.plan ?? mocks.plan
+  const incident = detail?.incident
+  const plan: Plan | null = detail?.plan ?? null
   const actions = useMemo(() => plan?.actions ?? [], [plan])
   const selectedAction: PlanAction | null = useMemo(
     () =>
@@ -123,7 +122,7 @@ export function PlanSafety({
   const killSwitchOn = Boolean(autonomy?.kill_switch)
   const effectiveAutonomy = killSwitchOn
     ? "L0"
-    : ((autonomy?.per_incident?.[incidentId] ?? autonomy?.default ?? incident.autonomy_level ?? "L1") as string)
+    : ((autonomy?.per_incident?.[incidentId] ?? autonomy?.default ?? incident?.autonomy_level ?? "L1") as string)
 
   // Check if any action has a GitOps self-heal conflict or rewrite (C12 card) or sync window/interval note
   const gitopsConflict = useMemo(() => {
@@ -143,7 +142,7 @@ export function PlanSafety({
 
   // Derive Saga progress, PR card, controller events, and R12 Verification from incident history stream
   const { sagaEvents, prRecord, controllerEvents, latestVerification } = useMemo(() => {
-    const hist = activeDetail.history ?? []
+    const hist = detail?.history ?? []
     const sEvents = hist.filter((h) => h.type === "saga_step_completed" || h.type === "saga_compensated")
     const prs = hist.filter((h) => h.type === "pr_opened" || h.type === "pr_merged")
     const ctl = hist.filter((h) => h.type === "self_heal_reverted" || h.type === "sync_confirmed")
@@ -155,7 +154,7 @@ export function PlanSafety({
       | { cause_removed?: boolean; symptom_resolved?: boolean; held_for_minutes?: number }
       | undefined
     return { sagaEvents: sEvents, prRecord: latestPr, controllerEvents: ctl, latestVerification: verObj ?? null }
-  }, [activeDetail.history])
+  }, [detail?.history])
 
   const buildPlanMut = useMutation({
     mutationFn: (requested?: string[]) =>
@@ -338,6 +337,28 @@ export function PlanSafety({
   const approverRole = String(approvalVerdict?.details?.approver_role ?? "platform-engineer")
   const timeoutIso = typeof approvalVerdict?.details?.timeout_at === "string" ? approvalVerdict.details.timeout_at : null
 
+  if (!incidentId) {
+    return (
+      <EmptyState
+        title="Select an incident"
+        next="Open an incident from Command Center or Scenarios to inspect its recovery ladder and safety chain."
+      />
+    )
+  }
+
+  if (detailLoading && !detail) {
+    return <div className="h-64 animate-pulse rounded-lg bg-surface-2" role="status" aria-busy aria-label="Loading plan and safety checks" />
+  }
+
+  if (detailUnavailable || !incident) {
+    return (
+      <EmptyState
+        title={`Plan & safety checks unavailable for ${incidentId}`}
+        next="Verify the backend API is reachable and the incident exists."
+      />
+    )
+  }
+
   return (
     <div className="space-y-4">
       {!embedded ? <Ground name="keyline" /> : null}
@@ -359,7 +380,7 @@ export function PlanSafety({
             <span className="flex flex-wrap items-center gap-2 text-xs">
               <StateChip state={incident.status as IncidentState} />
               <span className="font-mono text-muted-2">Autonomy {effectiveAutonomy}</span>
-              <EvidenceLabel kind={usingMock ? "proposed" : "implemented"} />
+              <EvidenceLabel kind="measured" />
             </span>
           }
         />
@@ -429,7 +450,7 @@ export function PlanSafety({
                 <KitIcon name="dp-guard" size={20} className="text-brand" />
                 Recovery Ladder ({plan?.id ?? "none"})
               </CardTitle>
-              <EvidenceLabel kind={usingMock ? "proposed" : "implemented"} />
+              <EvidenceLabel kind="measured" />
             </div>
             <CardDescription>
               Least invasive steps run first; <span className="font-mono">escalate</span> always stays last.

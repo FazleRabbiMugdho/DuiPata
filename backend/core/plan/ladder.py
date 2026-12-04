@@ -117,6 +117,8 @@ def build_plan(
         candidate_names = list(requested_actions)
         if "escalate" not in candidate_names:
             candidate_names.append("escalate")
+    elif mode == "controller_conflict":
+        candidate_names = ["roll_back", "escalate"]
     elif mode == "metastable_hold":
         candidate_names = ["shed_load", "escalate"]
     elif attribution is None:

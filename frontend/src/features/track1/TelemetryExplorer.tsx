@@ -153,5 +153,5 @@ function cells(port: Port, r: Row) {
 }
 
 export function TelemetryExplorer() {
-  return <Suspense fallback={<div className="h-64 animate-pulse rounded-lg bg-surface-2" aria-busy />}><Explorer /></Suspense>
+  return <Suspense fallback={<div className="h-64 animate-pulse rounded-lg bg-surface-2" role="status" aria-busy />}><Explorer /></Suspense>
 }

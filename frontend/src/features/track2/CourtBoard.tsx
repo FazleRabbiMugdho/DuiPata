@@ -13,13 +13,11 @@ import {
   Ground,
   KitIcon,
   PageHeader,
-  SampleTag,
   TwoVoice,
   sourceOf,
 } from "@/components/domain"
 import { LIVE_INTERVAL_MS } from "@/lib/api/query"
 import { cn } from "@/lib/utils"
-import { mocks } from "@/mocks"
 import { useStore } from "@/store"
 import {
   fetchTrack2Json,
@@ -28,46 +26,15 @@ import {
   type AttributionDetailResponse,
 } from "./api"
 
-function fallbackDetail(incidentId: string): AttributionDetailResponse {
-  const attr = mocks.attribution
-  const ch = attr.change_event
-  return {
-    incident_id: incidentId,
-    status: "AWAITING_APPROVAL",
-    decision_source: "ai_proposed",
-    court: mocks.court,
-    attribution: attr,
-    needs_review: null,
-    flags_table: [
-      { reporter: "source", response_flags: "UO", status_code: 503, upstream: "ledger-service", count: 4260 },
-      { reporter: "destination", response_flags: "-", status_code: 200, upstream: "ledger-service", count: 25740 },
-    ],
-    discriminators: ["UO_source_without_dest"],
-    sources_searched: ["git", "gitops", "k8s_audit", "feature_flag"],
-    authorship_reading: ch
-      ? `commit ${ch.commit_sha ?? ch.id} (${ch.source}) by ${ch.author ?? "unknown"}`
-      : null,
-    reused_corrections: [],
-    narrative: [
-      "payments-api 503 rate reached 14.2% at 02:00 BST after pending queue overflow [MET-A3] [MET-A4].",
-      "Source proxies logged upstream overflow (UO) while callee ledger-service returned 0 errors [LOG-A1] [SPN-A3].",
-      `DestinationRule/ledger-service http1MaxPendingRequests was lowered from 1024 to 10 by ${ch?.author ?? "human"} [${ch?.id ?? "CFG-014b"}].`,
-      "Ruled out: ledger-service down (8/8 pods ready [MET-A8]) and retry amplification.",
-      "Unknown: pod health of ledger-service was not queryable in this window.",
-    ],
-    ai_unavailable: false,
-    sample: true,
-  }
-}
-
 export function CourtBoard({ embedded }: { embedded?: boolean }) {
   const params = useParams<{ id?: string }>()
-  const incidentId = params?.id ?? mocks.incident.id
+  const incidentId = params?.id ?? ""
   const queryClient = useQueryClient()
   const role = useStore((s) => s.role)
   const selectedHypothesisId = useStore((s) => s.selectedHypothesisId)
 
   const [showCorrectForm, setShowCorrectForm] = useState(false)
+  const [showPreservedInput, setShowPreservedInput] = useState(false)
   const [correctObjKind, setCorrectObjKind] = useState("DestinationRule")
   const [correctObjName, setCorrectObjName] = useState("")
   const [correctMechanism, setCorrectMechanism] = useState("")
@@ -78,28 +45,22 @@ export function CourtBoard({ embedded }: { embedded?: boolean }) {
 
   const canAct = role === "service-owner" || role === "platform-engineer"
 
-  const { data, isLoading } = useQuery<AttributionDetailResponse>({
+  const { data: detail, isLoading, isError } = useQuery<AttributionDetailResponse>({
     queryKey: ["track2", "attribution-detail", incidentId],
-    queryFn: async () => {
-      try {
-        return await fetchTrack2Json<AttributionDetailResponse>(`/incidents/${incidentId}/attribution/detail`)
-      } catch {
-        return fallbackDetail(incidentId)
-      }
-    },
+    queryFn: () => fetchTrack2Json<AttributionDetailResponse>(`/incidents/${incidentId}/attribution/detail`),
+    enabled: Boolean(incidentId),
     refetchInterval: LIVE_INTERVAL_MS,
+    retry: false,
   })
 
-  const detail = data ?? fallbackDetail(incidentId)
-  const isSample = Boolean(detail.sample)
-  const court = detail.court ?? []
+  const court = detail?.court ?? []
   const activeEntry =
     court.find((c) => c.hypothesis.id === selectedHypothesisId) ??
     court.find((c) => c.verdict === "SUPPORTED") ??
     court[0] ??
     null
-  const attr = detail.attribution
-  const decisionSource = sourceOf(detail.decision_source ?? "ai_proposed") ?? "ai_proposed"
+  const attr = detail?.attribution ?? null
+  const decisionSource = sourceOf(detail?.decision_source ?? "ai_proposed") ?? "ai_proposed"
 
   const decisionMutation = useMutation({
     mutationFn: async (body: {
@@ -133,6 +94,28 @@ export function CourtBoard({ embedded }: { embedded?: boolean }) {
     ...court.map((entry) => entry.checks.length),
   )
 
+  if (!incidentId) {
+    return (
+      <EmptyState
+        title="No incident selected"
+        next="Open an incident from Scenarios or Command Center to inspect Hypothesis Court verdicts."
+      />
+    )
+  }
+
+  if (isLoading && !detail) {
+    return <div className="h-64 animate-pulse rounded-lg bg-surface-2" role="status" aria-busy aria-label="Loading attribution detail" />
+  }
+
+  if (isError || !detail) {
+    return (
+      <EmptyState
+        title={`Attribution details unavailable for ${incidentId}`}
+        next="Ensure the backend API is running and that this incident ID has completed attribution."
+      />
+    )
+  }
+
   return (
     <div className={cn("space-y-6", !embedded && "dp-wm-terrace")}>
       {!embedded ? (
@@ -142,14 +125,8 @@ export function CourtBoard({ embedded }: { embedded?: boolean }) {
             eyebrow={`S4 Attribution & Hypothesis Court · ${incidentId}`}
             title={<TwoVoice machine="The model proposes." human="The court checks." />}
             lead="Candidate causes judged against config-driven predicted signals — support is a count, never a probability."
-            actions={isSample ? <SampleTag /> : undefined}
           />
         </>
-      ) : isSample ? (
-        <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-          <SampleTag />
-          <span>Showing bundled sample court data for {incidentId}; live backend data appears once ingested.</span>
-        </div>
       ) : null}
 
       {/* Degraded AI fallback notice with preserved input (S4 / §8) */}
@@ -164,12 +141,21 @@ export function CourtBoard({ embedded }: { embedded?: boolean }) {
                 Deterministic rules evaluated telemetry without dropping your context. Review evidence manually before confirming.
               </p>
               {detail.preserved_input ? (
-                <details className="rounded border border-line bg-surface p-2 text-xs">
-                  <summary className="cursor-pointer font-mono font-medium">Preserved operator / evidence input</summary>
-                  <pre className="mt-2 overflow-x-auto font-mono text-[11px] leading-relaxed">
-                    {JSON.stringify(detail.preserved_input, null, 2)}
-                  </pre>
-                </details>
+                <div className="rounded border border-line bg-surface p-2 text-xs">
+                  <button
+                    type="button"
+                    aria-expanded={showPreservedInput}
+                    onClick={() => setShowPreservedInput((v) => !v)}
+                    className="cursor-pointer font-mono font-medium text-ink"
+                  >
+                    {showPreservedInput ? "Hide" : "Show"} preserved operator / evidence input
+                  </button>
+                  {showPreservedInput ? (
+                    <pre className="mt-2 overflow-x-auto font-mono text-[11px] leading-relaxed">
+                      {JSON.stringify(detail.preserved_input, null, 2)}
+                    </pre>
+                  ) : null}
+                </div>
               ) : null}
             </div>
           </div>
@@ -288,7 +274,7 @@ export function CourtBoard({ embedded }: { embedded?: boolean }) {
             <div className="flex flex-wrap items-center gap-2">
               <button
                 type="button"
-                disabled={!canAct || isSample || decisionMutation.isPending}
+                disabled={!canAct || decisionMutation.isPending}
                 onClick={() => decisionMutation.mutate({ decision: "confirm", rationale: "confirmed by owner" })}
                 className="dp-btn min-h-11 disabled:cursor-not-allowed disabled:opacity-50"
               >
@@ -297,7 +283,7 @@ export function CourtBoard({ embedded }: { embedded?: boolean }) {
               </button>
               <button
                 type="button"
-                disabled={!canAct || isSample}
+                disabled={!canAct}
                 onClick={() => {
                   setCorrectObjKind(attr.object_kind)
                   setCorrectObjName(attr.object_name)
@@ -312,7 +298,7 @@ export function CourtBoard({ embedded }: { embedded?: boolean }) {
               </button>
               <button
                 type="button"
-                disabled={!canAct || isSample || decisionMutation.isPending}
+                disabled={!canAct || decisionMutation.isPending}
                 onClick={() =>
                   decisionMutation.mutate({
                     decision: "decline",
@@ -328,8 +314,6 @@ export function CourtBoard({ embedded }: { embedded?: boolean }) {
                 <span className="text-xs text-muted-foreground">
                   Requires <code>service-owner</code> or <code>platform-engineer</code> role (current: <code>{role}</code>).
                 </span>
-              ) : isSample ? (
-                <span className="text-xs text-muted-foreground">Live backend incident required to persist decisions.</span>
               ) : null}
             </div>
 

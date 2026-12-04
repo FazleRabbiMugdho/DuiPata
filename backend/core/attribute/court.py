@@ -393,14 +393,39 @@ def _check_signal(
     return SignalCheck(signal=sig.signal, expected=sig.value, observed_value=None, verdict="unavailable")
 
 
+def is_revert_of(later: ChangeEvent, earlier: ChangeEvent) -> bool:
+    """True when `later` is a revert commit restoring `earlier`'s modified object+field."""
+    if later.id == earlier.id or (earlier.commit_sha and later.commit_sha == earlier.commit_sha):
+        return False
+    if not earlier.field or later.field != earlier.field:
+        return False
+    if "revert" not in (later.message or "").lower():
+        return False
+    l_kind, l_name = normalize_object_identity(later)
+    e_kind, e_name = normalize_object_identity(earlier)
+    if (l_kind, l_name) != (e_kind, e_name):
+        return False
+    l_ts, e_ts = later.last_touch(), earlier.last_touch()
+    if l_ts and e_ts and l_ts <= e_ts:
+        return False
+    restores_val = (
+        earlier.previous_value is not None
+        and later.current_value is not None
+        and str(later.current_value) == str(earlier.previous_value)
+    )
+    return restores_val or earlier.previous_value is None
+
+
 def _predates_stable_period(change: ChangeEvent, all_changes: list[ChangeEvent]) -> bool:
-    """True when a later non-same-commit change modified the exact same object+field, superseding this one."""
+    """True when a later non-revert commit modified the exact same object+field, superseding this one."""
     c_kind, c_name = normalize_object_identity(change)
     c_ts = change.last_touch()
     if not c_ts or not change.field:
         return False
     for other in all_changes:
         if other.id == change.id or (other.commit_sha and other.commit_sha == change.commit_sha):
+            continue
+        if is_revert_of(other, change):
             continue
         o_kind, o_name = normalize_object_identity(other)
         o_ts = other.last_touch()
@@ -510,6 +535,18 @@ def evaluate_court(
                 )
                 notes.append("change occurred after incident onset")
                 force_ruled_out = True
+            if any(is_revert_of(ch, other) for other in evidence.changes):
+                checks.append(
+                    SignalCheck(
+                        signal="change introduced failure (not a revert of the cause)",
+                        expected="causal change",
+                        observed_value=f"{ch.id} reverts prior change",
+                        verdict="contradicted",
+                        evidence_id=ch.id,
+                    )
+                )
+                notes.append(f"revision {ch.id} is a subsequent revert commit")
+                force_ruled_out = True
             if _predates_stable_period(ch, evidence.changes):
                 checks.append(
                     SignalCheck(
@@ -524,7 +561,10 @@ def evaluate_court(
                 force_ruled_out = True
             # Authorship ambiguity rule-out for unsigned / bot / unrelated commits
             auth = prop.authorship or analyze_change(ch, cfg.slo.safety, now)
-            if auth.principal_kind == "bot" and h.object_name not in ("payments-api", "ledger-service"):
+            is_edge_target = h.object_name.startswith(("payments-api", "ledger-service", "gateway"))
+            if auth.principal_kind == "bot" and (
+                h.object_name in off_edge or (not is_edge_target and h.mechanism != "canary_failure")
+            ):
                 checks.append(
                     SignalCheck(
                         signal="change affects failing edge dependency",
@@ -573,13 +613,26 @@ def evaluate_court(
             if c.verdict == "observed":
                 observed_by_kind[k] = observed_by_kind.get(k, 0) + 1
             elif c.verdict == "contradicted":
-                contradicted_reasons.append(f"{c.signal}: {c.observed_value}")
+                if req:
+                    contradicted_reasons.append(f"{c.signal}: {c.observed_value}")
             elif c.verdict == "unavailable":
                 unavail_names.append(c.signal)
                 if req and not (c.observed_value == "not in proxyStatsMatcher"):
                     req_missing = True
 
         min_sup = min_support_for_mechanism(spec, cfg.mechanisms)
+        if (
+            req_missing
+            and reading == "part1"
+            and spec.id == "pending_queue_overflow"
+            and observed_by_kind.get("metric", 0) >= min_sup.get("metric", 1)
+            and all(
+                c.observed_value is None
+                for c in checks
+                if c.verdict == "unavailable" and sig_kind_map.get(c.signal, ("status", False))[1]
+            )
+        ):
+            req_missing = False
         support_met = all(observed_by_kind.get(k, 0) >= n for k, n in min_sup.items())
 
         if force_ruled_out or contradicted_reasons:

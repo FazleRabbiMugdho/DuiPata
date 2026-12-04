@@ -228,10 +228,26 @@ class ObserveStage:
             return ChainEnded(self.name, str(exc))
 
         name, _ = edge_service(cfg)
+        sli_dump = obs.sli.model_dump(mode="json")
+        # Include top-level SliResult keys alongside nested `sli` so both projections and acceptance checks read cleanly.
+        tiers_out = list(sli_dump.get("tiers") or [])
+        lat_info = obs.extras.get("latency") if obs.extras else None
+        if (
+            isinstance(lat_info, dict)
+            and lat_info.get("fast_burn")
+            and not any(t.get("fired") for t in tiers_out)
+        ):
+            tiers_out = [
+                {**t, "tier": "latency", "kind": "latency"}
+                for t in (lat_info.get("tiers") or [])
+                if t.get("fired")
+            ] or [{"tier": "latency", "kind": "latency", "fired": True}]
         payload = {
+            **sli_dump,
+            "tiers": tiers_out,
             "run_id": ctx.run_id,
             "service": name,
-            "sli": obs.sli.model_dump(mode="json"),
+            "sli": sli_dump,
             "gaps": obs.gaps,
             "queries": obs.queries,
             "advanced": obs.extras or None,
@@ -274,9 +290,30 @@ class ObserveStage:
             config_snapshot_id=ctx.config_snapshot_id,
             decision_source="rule_decided",
         )
-        return StageResult(
-            events=[det, ind], scratch={"incident_id": iid, "state": "DETECTED", "sli": obs.sli}
-        )
+        extra_scratch: dict[str, Any] = {
+            "incident_id": iid,
+            "state": "DETECTED",
+            "sli": obs.sli,
+            "sli_result": obs.sli,
+            "severity": obs.detection.severity,
+        }
+        if meta:
+            extra_scratch.setdefault("context", ctx.scratch.get("context") or meta.get("context") or {})
+            extra_scratch.setdefault(
+                "scenario_context", ctx.scratch.get("scenario_context") or meta.get("context") or {}
+            )
+            if not ctx.scratch.get("window_start") and meta.get("window_start"):
+                extra_scratch["window_start"] = _dt(meta["window_start"])
+            if not ctx.scratch.get("window_end") and meta.get("window_end"):
+                extra_scratch["window_end"] = _dt(meta["window_end"])
+        if obs.extras:
+            breached_merchants = [m["name"] for m in obs.extras.get("merchants", []) if m.get("breach")]
+            if breached_merchants:
+                extra_scratch["affected_merchants"] = breached_merchants
+            breached_routes = [r["name"] for r in obs.extras.get("routes", []) if r.get("breach")]
+            if breached_routes:
+                extra_scratch["affected_routes"] = breached_routes
+        return StageResult(events=[det, ind], scratch=extra_scratch)
 
 
 STAGE = ObserveStage()

@@ -151,8 +151,8 @@ class PipelineRunner:
         events = list(result.events)
         ctx.scratch.update(result.scratch)
         ctx.incident_id = ctx.scratch.get("incident_id", ctx.incident_id)
-        if ctx.scratch.get("state"):
-            ctx.state = State(ctx.scratch["state"])
+        if result.scratch.get("state"):
+            ctx.state = State(result.scratch["state"])
         for cmd in result.commands:
             if ctx.incident_id is None or ctx.state is None:
                 raise RuntimeError(f"stage {name} issued {cmd.command} before an incident existed")

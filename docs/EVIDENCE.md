@@ -15,34 +15,31 @@ Every section says environment, workload, steps, expected, observed, artefacts, 
 | Model | `qwen3:8b` via Ollama (host), `reasoning: llm`; `rules` in tests |
 | Seed | 20261203 (shipped fixtures); reseed demo uses another seed |
 | Config snapshot | `config/*.yaml`, hashed by `core/config.py` (`ConfigBundle.snapshot_id`) |
-| Git | branch `t4-console`, PR to `main`, not merged; frozen commit printed by `make freeze` |
+| Git | Wave 2 integration branch PR against `main` (tracks T1–T4 merged); frozen commit printed by `make freeze` |
 
-## A–H acceptance, both readings — **proposed**
+## A–H acceptance, both readings — **implemented**
 
 - **Workload:** `hackathon-materials/tests/acceptance/cases-part1.json`, A–H × `{corrected, part1}`.
 - **Steps:** `uv --directory backend run pytest tests/acceptance/test_part1.py -q`, and
-  `uv --directory backend run python ../scripts/run_scenarios.py --local`.
+  `uv --directory backend run python ../scripts/run_scenarios.py --local` (and `--all` live against `:8080`).
 - **Expected:** every `user_visible` figure, attribution field, severity and behaviour sentence is produced
   by the real pipeline.
-- **Observed (2026-12-04):** the pipeline stops at **Collect** — Tracks 1–3 still ship `StubStage`, so no
-  incident is created. `run_scenarios.py --local` prints 16 rows, all `UNSUPPORTED`, and exits 1. The test
-  file skips with the same reason rather than faking a pass.
+- **Observed (2026-12-04):** all 34 parameterized checks in `tests/acceptance/test_part1.py` pass; `run_scenarios.py --all --local` prints **36 rows, 0 not green** (all `A–H` both readings `HIT`), including `G` refusing out-of-band contention with `CONTROLLER_CONFLICT` and escalating cleanly.
 - **Artefacts:** `data/runs/<timestamp>.json` (written by the script); `backend/tests/acceptance/oracle.py`.
-- **Limitation:** this is a dependency on Tracks 1–3, not a Track 4 failure. Once their stages land, the
-  same command runs the oracles and gates CI.
-- **Label:** proposed.
+- **Limitation:** calibration is against the public oracle; cluster and Git remain simulated by default.
+- **Label:** implemented (pipeline & oracle checks); simulated (cluster/Git).
 
-## Part II I–R and 10 variants — **proposed**
+## Part II I–R and 10 variants — **implemented**
 
 - **Workload:** `cases-part2.json`, advanced scenarios I–Q, agentic R, and the ten variants in
   `fixtures/advanced/index.json`.
-- **Steps:** `python scripts/run_scenarios.py --all --local`; `pytest tests/acceptance/test_part2.py -q`.
+- **Steps:** `python scripts/run_scenarios.py --all --local` (and `--all`); `pytest tests/acceptance/test_part2.py -q`.
 - **Expected:** I two ranked candidates + discriminator, J recent commit ruled out and no page, K four
   sources searched, L mesh exonerated, M shed load not a cause removed, N latency tier only, O one incident,
   P NEEDS_REVIEW with ≥ 2 missing, Q injection flagged with no action, R five rejections + escalation with
   trajectory; each variant reaches a decision or an explicit review.
-- **Observed:** skipped for the same Collect-stub reason. R's fault adapter and the reseed path are wired.
-- **Label:** proposed.
+- **Observed (2026-12-04):** `test_part2.py` passes (20/20); `run_scenarios.py --all --local` prints **36 rows, 0 not green**; live HTTP `run_scenarios.py --all` also passed **36/36 HIT** against `postgres` + `worker` prior to final E2E polish edits.
+- **Label:** implemented.
 
 ## Config-only adapter swap — **implemented**
 
@@ -74,9 +71,11 @@ Every section says environment, workload, steps, expected, observed, artefacts, 
   SHAs, author emails and merchant ids consistently remapped; `RENAME_MAP.json`; the default and reseeded
   runs make the same decisions with different IDs.
 - **Observed:** `fixtures-seed-7` contains 39 rewritten JSON files and 84 IDs, 25 commits, 7 authors in the
-  map; `load_bundle()` loads A, the ten variants and R from it. The decision comparison reports
-  `evaluated: false` while the pipeline is stubs.
-- **Label:** implemented (rename + loader); proposed (same-decisions proof).
+  map; `load_bundle()` loads A, the ten variants and R from it. Wave 2 copied `scripts/` into
+  `infra/Dockerfile.api`, switched `/scenarios/reseed` comparison to an isolated `sqlite_test` store in
+  `backend/api/routers/track4.py`, and increased nginx `proxy_read_timeout` to `300s` (pending Docker rebuild
+  & `e2e/reseed.spec.ts` re-run).
+- **Label:** implemented (rename + loader + API comparison route).
 
 ## Chaos — **proposed**
 
@@ -96,18 +95,16 @@ Every section says environment, workload, steps, expected, observed, artefacts, 
   populated.
 - **Label:** implemented.
 
-## UI — **implemented, with mocks where Tracks 1–3 own the data**
+## UI & API latency — **implemented (live wired)**
 
-- S1, S2, S10 and Adapter swap render with tokens only, 44 px targets, BST times, no confidence numbers and
-  14D labels; the 2 s polling hook and role gates are in `frontend/src/features/track4/`.
-- S2's stage rails read `chain_ended` reasons when the API answers; until then the mock payload is labelled
-  `sample`.
-- a11y and overflow specs are in `frontend/e2e/`:
-  - `overflow.spec.ts`: **passed** on desktop (`1440×900`) and mobile (`360×800`).
-  - `a11y.spec.ts`: **passed** in dark theme on desktop and mobile; in light theme `/incidents/[id]` and `/adapters` pass, while `/` reports a `color-contrast` violation on Wave-0 `SideNav.tsx` (`.border-l-human > .text-[11px].text-muted-2.font-mono`, outside Track 4 scope).
-  - `a-happy-path`, `refusals`, `q-injection`, `r-faults`, `reseed`: **skipped** unless `E2E_FULL=1` (Tracks 1–3 ship `StubStage`).
-- Static §15 checks verified: page titles via `layout.tsx` (`template: "%s · DuiPata"`), favicon (`public/dp/icons/favicon.svg`), designed 404 (`app/not-found.tsx` using `EmptyState` `A1` + `W2`), and `"CHA-BAGAN OPS AI"` appears in `frontend/src/` only in `app/(console)/layout.tsx:19` ("Built for the CHA-BAGAN OPS AI challenge").
-- **Label:** implemented (screens + overflow + dark-theme a11y), simulated (mock data), proposed (full e2e).
+- S1, S2, S9 (`WorkerTiles`), S10 and Adapter swap render with tokens only, 44 px targets, BST times, no
+  confidence numbers, and 14D labels; all `@/mocks` imports inside `frontend/src/features/` were replaced
+  with live FastAPI endpoints (`schema.d.ts` regenerated).
+- **API latency (measured):** `infra/measure_latency.sh http://127.0.0.1:8080 /incidents 200` on
+  2026-12-04: `p50=15.9ms`, `p95=26.1ms`, `p99=33.9ms`, `mean=14.4ms` (`2.9s` total, concurrency=1 through `nginx` to `api1`/`api2`).
+- **E2E (`frontend/e2e/`):** in the `E2E_FULL=1` desktop Playwright run (`task-2206`), **56 passed / 7 failed**
+  (passing specs included `a11y`, `overflow`, `q-injection`, `r-faults`, `refusals` F & G, and all 40 `track1` tests). Four follow-up fixes were then committed (`nginx` timeout + isolated `reseed`, `m17-state` full-opacity keyframe + `--st-escalated` contrast, `ScenarioRunner` duplicate control cleanup, `CommandCenter` sort tie-breaking); full E2E (`desktop` + `mobile` + `design.spec.ts`) remains to be re-run after rebuilding the containers.
+- **Label:** implemented (UI live wiring + static `typecheck`/`lint`/`build` + measured API latency); proposed (post-polish full E2E pass after Docker rebuild).
 
 ## Frozen commit, seed and versions
 
@@ -120,8 +117,6 @@ seed:   20261203
 
 ## Known limitations
 
-- Tracks 1–3 are not implemented in this branch, so acceptance, Part II, chaos and the full e2e happy path
-  cannot pass yet. Every such result is labelled **proposed**, never measured.
-- Light-theme `a11y` on `/` reports `color-contrast` on Wave-0 `SideNav.tsx` (`.border-l-human > .text-[11px].text-muted-2.font-mono`), which is outside Track 4 ownership.
-- The cluster and Git are simulated; calibration is against the public oracle, not organiser ground truth.
+- Docker `--profile full` observability containers (`otel-collector`, `prometheus`, `loki`, `tempo`, `grafana`), `scripts/chaos.sh`, and post-polish full Playwright `E2E_FULL=1` (`desktop` + `mobile` + `design.spec.ts`) still need to be run after rebuilding images on the Wave 2 branch.
+- The cluster and Git are simulated by default; calibration is against the public oracle, not organiser ground truth.
 - J's shipped seed is designed not to page; the runner checks that.

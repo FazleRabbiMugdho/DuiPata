@@ -643,11 +643,16 @@ def tick_all_controllers(app: Any) -> list[dict[str, Any]]:
     return results
 
 
-def check_approval_timeouts(app: Any) -> list[str]:
+def _aware_utc(val: datetime | str) -> datetime:
+    dt = datetime.fromisoformat(val) if isinstance(val, str) else val
+    return dt.replace(tzinfo=UTC) if dt.tzinfo is None else dt
+
+
+def check_approval_timeouts(app: Any, *, wall_clock: bool = False) -> list[str]:
     """Escalate overdue AWAITING_APPROVAL incidents automatically; never auto-approve."""
     store = app.ports.audit_store
     cfg = app.config
-    now = _clock_now(app)
+    now = datetime.now(UTC) if wall_clock else _clock_now(app)
     escalated_ids: list[str] = []
 
     for row in store.projection("incidents"):
@@ -662,10 +667,23 @@ def check_approval_timeouts(app: Any) -> list[str]:
         timeout_str = req.payload.get("timeout_at")
         if not timeout_str:
             continue
-        timeout_at = datetime.fromisoformat(str(timeout_str))
-        if timeout_at.tzinfo is None:
-            timeout_at = timeout_at.replace(tzinfo=UTC)
-        if now < timeout_at:
+        timeout_at = _aware_utc(str(timeout_str))
+        deadline = timeout_at
+        if wall_clock:
+            req_ts = _aware_utc(req.ts)
+            entered = next(
+                (
+                    e
+                    for e in reversed(events)
+                    if e.type == "state_changed"  # type: ignore[attr-defined]
+                    and (e.payload or {}).get("after") == State.AWAITING_APPROVAL.value
+                ),
+                None,
+            )
+            if entered is not None:
+                # Rebase fixture-clock timeout delta onto real wall clock when approval wait began.
+                deadline = _aware_utc(entered.ts) + (timeout_at - req_ts)
+        if now < deadline:
             continue
 
         reason = f"approval timed out at {timeout_str}; escalating cleanly (never auto-approves)"
@@ -752,7 +770,12 @@ HANDLERS: dict[str, Callable[..., Any]] = {
     "notify": handle_notify,
 }
 
+
+def _check_approval_timeouts_periodic(app: Any) -> list[str]:
+    return check_approval_timeouts(app, wall_clock=True)
+
+
 PERIODIC: dict[str, tuple[float, Callable[..., Any]]] = {
-    "approval_timeout": (5.0, check_approval_timeouts),
+    "approval_timeout": (5.0, _check_approval_timeouts_periodic),
     "gitops_tick": (2.0, tick_all_controllers),
 }

@@ -4,12 +4,14 @@ from __future__ import annotations
 
 import logging
 from collections.abc import Callable
+from dataclasses import replace
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
 import wiring
 from adapters.fixtures.loader import REPO_ROOT, load_bundle
+from adapters.reasoning.fault import FaultReasoningAdapter
 from core.events import make_event
 from core.models.ids import new_run_id
 from core.pipeline import PipelineContext
@@ -93,6 +95,10 @@ def execute_replay(row: dict[str, Any], app: wiring.App) -> None:
             root=_fixture_root(payload.get("seed_dir")),
         )
         ctx.scratch.update(bundle=bundle, kind=bundle.kind)
+        if bundle.llm_faults is not None:
+            ctx.scratch["fault_mode"] = True
+            if not isinstance(ctx.ports.reasoning, FaultReasoningAdapter):
+                ctx.ports = replace(ctx.ports, reasoning=FaultReasoningAdapter(app.config))
         clock = app.ports.clock
         if hasattr(clock, "set"):
             clock.set(bundle.clock_time())

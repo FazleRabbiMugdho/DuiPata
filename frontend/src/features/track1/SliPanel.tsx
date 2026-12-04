@@ -60,7 +60,7 @@ export function SliPanel({ embedded = false }: { embedded?: boolean }) {
       {q.isError ? (
         <EmptyState title="No SLI to show yet" next="Replay a scenario from the Scenarios screen (or run `python -m cli run-scenario A`), then this panel fills from the stored rows." />
       ) : !sli ? (
-        <div className="h-64 animate-pulse rounded-lg bg-surface-2" aria-busy aria-label="Loading the SLI" />
+        <div className="h-64 animate-pulse rounded-lg bg-surface-2" role="status" aria-busy aria-label="Loading the SLI" />
       ) : (
         <div className="space-y-5">
           <div className="flex flex-wrap items-center gap-2 text-sm">

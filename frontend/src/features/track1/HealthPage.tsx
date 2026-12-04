@@ -12,6 +12,7 @@ import { TwoVoice } from "@/components/domain/Voice"
 import Link from "next/link"
 import { burn, count, pct } from "@/lib/format"
 import { cn } from "@/lib/utils"
+import { WorkerTiles } from "@/features/track3/WorkerTiles"
 import { useHealth, type Health } from "./hooks"
 
 type Alert = NonNullable<Health["alerts"]>[number]
@@ -31,7 +32,7 @@ export function HealthPage() {
       {q.isError ? (
         <EmptyState title="The API is not reachable" next="Start the stack (make up-core). This page reads GET /platform/health every two seconds." />
       ) : !h ? (
-        <div className="h-64 animate-pulse rounded-lg bg-surface-2" aria-busy aria-label="Loading platform health" />
+        <div className="h-64 animate-pulse rounded-lg bg-surface-2" role="status" aria-busy aria-label="Loading platform health" />
       ) : (
         <Body h={h} />
       )}
@@ -83,18 +84,21 @@ function Body({ h }: { h: Health }) {
           ) : <p className="text-sm text-muted-foreground">Nothing excluded yet. Replay a scenario to see what each rule removes.</p>}
         </section>
 
-        <section aria-labelledby="wk-title" className="rounded-lg border border-line bg-surface p-4">
-          <h2 id="wk-title" className="mb-3 text-lg font-semibold">Worker</h2>
-          <dl className="grid grid-cols-2 gap-3 text-sm sm:grid-cols-3">
-            <Stat k="Heartbeat age" v={w?.heartbeat_age_s == null ? "none" : `${w.heartbeat_age_s} s`} bad={stale} />
-            <Stat k="Queue depth" v={String(w?.queue_depth ?? 0)} />
-            <Stat k="Oldest pending" v={w?.oldest_age_s == null ? "empty" : `${Math.round(w.oldest_age_s)} s`} />
-            <Stat k="Actions ok" v={String(w?.actions?.action_executed ?? 0)} />
-            <Stat k="Actions refused" v={String(w?.actions?.action_refused ?? 0)} />
-            <Stat k="Rows failed / dead" v={`${w?.failed ?? 0} / ${w?.dead ?? 0}`} />
-          </dl>
-          <p className="mt-3 text-xs text-muted-foreground">Seen API instances: {(h.instances_seen ?? []).length ? (h.instances_seen as { instance: string; seen: string }[]).map((i) => <span key={i.instance} className="mr-2 font-mono">{i.instance} <BstTime iso={i.seen} className="text-muted-2" /></span>) : "none yet"}</p>
-        </section>
+        <div className="space-y-5">
+          <section aria-labelledby="wk-title" className="rounded-lg border border-line bg-surface p-4">
+            <h2 id="wk-title" className="mb-3 text-lg font-semibold">Worker</h2>
+            <dl className="grid grid-cols-2 gap-3 text-sm sm:grid-cols-3">
+              <Stat k="Heartbeat age" v={w?.heartbeat_age_s == null ? "none" : `${w.heartbeat_age_s} s`} bad={stale} />
+              <Stat k="Queue depth" v={String(w?.queue_depth ?? 0)} />
+              <Stat k="Oldest pending" v={w?.oldest_age_s == null ? "empty" : `${Math.round(w.oldest_age_s)} s`} />
+              <Stat k="Actions ok" v={String(w?.actions?.action_executed ?? 0)} />
+              <Stat k="Actions refused" v={String(w?.actions?.action_refused ?? 0)} />
+              <Stat k="Rows failed / dead" v={`${w?.failed ?? 0} / ${w?.dead ?? 0}`} />
+            </dl>
+            <p className="mt-3 text-xs text-muted-foreground">Seen API instances: {(h.instances_seen ?? []).length ? (h.instances_seen as { instance: string; seen: string }[]).map((i) => <span key={i.instance} className="mr-2 font-mono">{i.instance} <BstTime iso={i.seen} className="text-muted-2" /></span>) : "none yet"}</p>
+          </section>
+          <WorkerTiles />
+        </div>
       </div>
 
       <section aria-labelledby="al-title" className="rounded-lg border border-line bg-surface p-4">
