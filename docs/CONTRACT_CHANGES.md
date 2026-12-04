@@ -8,3 +8,4 @@ One line per request: `- [T<n>] <file> <what and why>`.
 - [T1→T4] backend/worker/handlers_pipeline.py run_pipeline now loads the fixture bundle (adapters.fixtures.loader), puts it in ctx.scratch['bundle'] for the pure Collect stage, and pins the FixtureClock. Keep these lines when you take the file over.
 - [T1] SliResult gains optional request_path_sli, metric_path_sli, path_diff_pp (all default None). Additive; lets S3 show both paths of the R1 dual-path check.
 - [T1] frontend/src/components/domain/EvidenceChip.tsx: the sheet now links to /telemetry?port=&q=&flash= (additive). Telemetry explorer reads those params.
+- [T1] New path GET /sli/{service}/advanced (Part II findings: latency, merchants, routes, sparkline data). Additive; the 72 h run has more to show than SliResult holds.

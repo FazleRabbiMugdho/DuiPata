@@ -173,7 +173,14 @@ def list_alerts(*, who: Annotated[Caller, Depends(caller)]) -> list[AlertStatus]
 
 @router.get("/export/openslo/{service}", response_class=PlainTextResponse, summary="OpenSLO YAML (R8)")
 def export_openslo(*, service: str, who: Annotated[Caller, Depends(caller)]) -> PlainTextResponse:
-    raise not_built(TRACK, "GET /export/openslo/{service}")
+    from fastapi.responses import Response
+
+    cfg = t1.active_config(wiring.get_app())
+    if service not in cfg.slo.services:
+        raise NotFound(f"no SLO is configured for '{service}'", kind="service", id=service)
+    from core.observe.export import openslo
+
+    return Response(openslo(service, cfg.slo.services[service]), media_type="application/yaml")
 
 
 @router.get(
@@ -182,4 +189,37 @@ def export_openslo(*, service: str, who: Annotated[Caller, Depends(caller)]) -> 
     summary="Prometheus rule YAML (R8)",
 )
 def export_prometheus_rules(*, service: str, who: Annotated[Caller, Depends(caller)]) -> PlainTextResponse:
-    raise not_built(TRACK, "GET /export/prometheus-rules/{service}")
+    from fastapi.responses import Response
+
+    cfg = t1.active_config(wiring.get_app())
+    if service not in cfg.slo.services:
+        raise NotFound(f"no SLO is configured for '{service}'", kind="service", id=service)
+    from core.observe.export import prometheus_rules
+
+    return Response(
+        prometheus_rules(service, cfg.slo.services[service], cfg.slo.burn_rate_ladder),
+        media_type="application/yaml",
+    )
+
+
+@router.get(
+    "/sli/{service}/advanced",
+    response_model=dict[str, Any],
+    summary="Part II findings for a 72 h run: latency SLI, merchants, routes, sparklines",
+)
+def get_sli_advanced(
+    *,
+    service: str,
+    run_id: str | None = None,
+    objective: float | None = None,
+    budgeting: Literal["occurrences", "timeslices"] | None = None,
+    who: Annotated[Caller, Depends(caller)],
+) -> dict[str, Any]:
+    """Added by Track 1 (docs/CONTRACT_CHANGES.md): the extras the SliResult has no room for."""
+    app = wiring.get_app()
+    cfg = t1.active_config(app)
+    if service not in cfg.slo.services:
+        raise NotFound(f"no SLO is configured for '{service}'", kind="service", id=service)
+    rid = t1.resolve_run(app.ports.audit_store, run_id, None)
+    obs, _ = t1.compute(app, rid, objective=objective, budgeting=budgeting)
+    return {"run_id": rid, "available": bool(obs.extras), **obs.extras}

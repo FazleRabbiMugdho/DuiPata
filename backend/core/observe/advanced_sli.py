@@ -336,6 +336,44 @@ def first_short_breach(
     return None
 
 
+def spark(
+    err: list[MetricSeries],
+    tot: list[MetricSeries],
+    window_points: int,
+    objective: float,
+    buckets: int = 144,
+    marks: list[MetricSeries] | None = None,
+) -> dict[str, Any]:
+    """A rolling burn line for the S3 sparkline, downsampled to `buckets` points, with scrape gaps and counter resets marked.
+
+    A gap is reported as a hatched band by index, never as a zero point; a reset is a marker, not a drop to zero."""
+    n = len(tot[0].points) if tot else 0
+    if not n:
+        return {"points": [], "gaps": [], "resets": [], "n": 0}
+    pe, pt = _prefix(err), _prefix(tot)
+    step = max(1, n // buckets)
+    pts = []
+    for i in range(window_points, n, step):
+        t, e = pt[i] - pt[i - window_points], pe[i] - pe[i - window_points]
+        pts.append([i, round(burn_of(e / t, objective), 2) if t > 0 else None])
+    gap_idx = sorted({i for s in [*err, *tot] for i, p in enumerate(s.points) if p.value is None})
+    bands: list[list[int]] = []
+    for i in gap_idx:
+        if bands and i == bands[-1][1] + 1:
+            bands[-1][1] = i
+        else:
+            bands.append([i, i])
+    resets = sorted(
+        {
+            i
+            for s in (marks if marks is not None else [*err, *tot])
+            for i, (a, b) in enumerate(zip(s.points, s.points[1:], strict=False), start=1)
+            if a.value is not None and b.value is not None and b.value < a.value
+        }
+    )
+    return {"points": pts, "gaps": bands, "resets": resets, "n": n}
+
+
 def bad_series(good: list[MetricSeries], total: list[MetricSeries]) -> list[MetricSeries]:
     """A histogram's 'slower than the threshold' count as a monotonic series: the running sum of per-minute (total - good).
 

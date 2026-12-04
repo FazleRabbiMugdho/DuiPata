@@ -67,6 +67,29 @@ def detect_advanced(
     return None
 
 
+def _spark(series, name, callees, lat, tiers, step, obj, svc):  # type: ignore[no-untyped-def]
+    """Rolling burn lines for the S3 sparkline: the shortest window, 1 h and 6 h where the ladder has them."""
+    names = [w for w in window_names(tiers) if w in ("5m", "1h", "6h")]
+    g = adv.edge_groups(series, name, callees)
+    out: dict = {
+        "availability": {
+            w: adv.spark(g["errors"], g["total"], adv.points_for(parse_duration(w), step), obj, marks=series)
+            for w in names
+        }
+    }
+    if lat is not None and lat.bucket and svc.latency_sli:
+        le = [s for s in series if s.name == adv.BUCKET and s.labels.get("destination_service") == name]
+        total = [s for s in le if s.labels.get("le") == "+Inf"]
+        bad = adv.bad_series([s for s in le if s.labels.get("le") == lat.bucket], total)
+        out["latency"] = {
+            w: adv.spark(
+                bad, total, adv.points_for(parse_duration(w), step), svc.latency_sli.objective, marks=series
+            )
+            for w in names
+        }
+    return out
+
+
 def observe_advanced_run(
     *,
     store: Any,
@@ -165,6 +188,7 @@ def observe_advanced_run(
         "join_note": adv.JOIN_NOTE,
         "budgeting": method,
         "windows_evaluated": window_names(tiers),
+        "spark": _spark(series, name, callees, lat, tiers, step, obj, svc),
         "latency": None
         if lat is None
         else {

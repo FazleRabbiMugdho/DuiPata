@@ -190,3 +190,60 @@ def test_a_query_printed_by_the_platform_runs_as_shown(env) -> None:
         assert [r["id"] for r in again.json()["rows"]] == [r["id"] for r in first["rows"]] and first[
             "count"
         ] > 0
+
+
+def test_exports_parse_and_describe_the_four_tiers(env) -> None:
+    import yaml
+
+    app, c = env
+    os_ = c.get("/export/openslo/payments-api")
+    assert os_.status_code == 200 and os_.headers["content-type"].startswith("application/yaml")
+    doc = yaml.safe_load(os_.text)
+    assert (
+        doc["apiVersion"] == "openslo/v1"
+        and doc["kind"] == "SLO"
+        and doc["spec"]["budgetingMethod"] == "Occurrences"
+    )
+    assert (
+        doc["spec"]["objectives"][0]["target"] == 0.999 and doc["spec"]["timeWindow"][0]["duration"] == "30d"
+    )
+    assert "ratioMetric" in doc["spec"]["indicator"]["spec"]
+    rules = yaml.safe_load(c.get("/export/prometheus-rules/payments-api").text)
+    alerts = [r for g in rules["groups"] for r in g["rules"] if "alert" in r]
+    recs = [r for g in rules["groups"] for r in g["rules"] if "record" in r]
+    assert (
+        len(alerts) == 4
+        and {r["labels"]["severity"] for r in alerts} == {"page", "ticket"}
+        and len(recs) == 7
+    )
+    assert " and " in alerts[0]["expr"] and "14.4" in alerts[0]["expr"]
+    assert c.get("/export/openslo/nope").status_code == 404
+
+
+def test_timeslices_export_names_the_slice_target(env) -> None:
+    import yaml
+
+    from core.config import with_slo
+
+    app, c = env
+    doc = yaml.safe_load(app.config.snapshots["slo"].yaml)
+    doc["services"]["payments-api"]["budgeting_method"] = "timeslices"
+    t1_service.save_slo(app, yaml.safe_dump(doc), "platform-demo", "platform-engineer")
+    o = yaml.safe_load(c.get("/export/openslo/payments-api").text)
+    assert (
+        o["spec"]["budgetingMethod"] == "Timeslices"
+        and o["spec"]["objectives"][0]["timeSliceTarget"] == 0.999
+    )
+    _ = with_slo
+
+
+def test_advanced_endpoint_serves_the_72h_findings(env) -> None:
+    app, c = env
+    ctx = replay(app, "I")
+    j = c.get("/sli/payments-api/advanced", params={"run_id": ctx.run_id}).json()
+    assert j["available"] and j["latency"]["bucket_le"] == "300" and j["merchants"][0]["breach"]
+    s = j["spark"]["availability"]["5m"]
+    assert len(s["points"]) >= 100 and s["gaps"] and s["resets"] and s["n"] == 4320
+    assert all(p[1] is None or p[1] >= 0 for p in s["points"])
+    part1 = replay(app, "A")
+    assert c.get("/sli/payments-api/advanced", params={"run_id": part1.run_id}).json()["available"] is False
