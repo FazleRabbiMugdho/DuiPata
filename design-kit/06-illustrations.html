@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Illustrations · CHA-BAGAN OPS AI design kit</title>
+<link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="shared/kit.css">
+<style>
+  .empty { display: grid; grid-template-columns: 160px 1fr; gap: 16px; align-items: center; padding: 16px; border-radius: var(--radius-md); background: var(--bg); border: 1px solid var(--line); }
+  .empty .art { color: var(--muted); }
+  .empty h4 { font-size: 1rem; margin-bottom: 4px; }
+  .empty p { font-size: .88rem; color: var(--muted); }
+  .empty .acts { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+  .pat { min-height: 170px; border-radius: var(--radius-md); border: 1px solid var(--line); background-color: var(--bg); padding: 16px; display: flex; flex-direction: column; justify-content: flex-end; gap: 6px; }
+  .pat .over { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-md); padding: 10px 12px; font-size: .85rem; max-width: 34ch; }
+  .css-src { font: .74rem/1.45 var(--font-mono); color: var(--muted); background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 8px; overflow-wrap: anywhere; }
+  @media (max-width: 520px) { .empty { grid-template-columns: 1fr; } .empty .art { max-width: 180px; } }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header id="kit-header"></header>
+<main id="main">
+  <div class="page-head">
+    <h1>Illustrations and patterns</h1>
+    <p>Six spot illustrations (A1–A6) for empty states, AI unavailable, read-only degraded mode, resolved, escalated and onboarding. Six CSS patterns (A7–A12) for the surfaces behind them. Pick one; it sets the illustration style for the whole app.</p>
+    <ul class="rules">
+      <li>Every empty or degraded state says what happened and what to do next, with a real button.</li>
+      <li>Refusals and escalations are outcomes, not errors: they get calm drawings, not warning signs.</li>
+      <li>Drawings use the palette's brand and accent through CSS variables, so they follow the palette pick.</li>
+    </ul>
+  </div>
+  <h2 class="section-title">Spot illustrations</h2>
+  <div class="grid wide" id="spots"></div>
+  <h2 class="section-title">CSS patterns <p>Pure CSS, no images. Text always sits on a solid surface above the pattern.</p></h2>
+  <div class="grid" id="pats"></div>
+</main>
+<script src="shared/kit-data.js"></script>
+<script src="shared/picks.js"></script>
+<script>
+(function () {
+  var K = window.KIT, U = window.KITUI;
+  var ACTS = {
+    A1: ["Open scenario replay", "View history"], A2: ["Review evidence manually", "Retry with rules adapter"], A3: ["See what is unreachable", "Export analysis"],
+    A4: ["Open closure record", "Start post-incident review"], A5: ["Resume ownership", "Open evidence bundle"], A6: ["Start with scenario A", "Skip tour"]
+  };
+  var TITLES = { A1: "Nothing user-visible is burning", A2: "AI unavailable: your input is kept", A3: "Read-only mode", A4: "INC-004 resolved", A5: "Escalated to a human", A6: "How the chain works" };
+  document.getElementById("spots").innerHTML = K.illustrations.filter(function (a) { return a.kind === "spot"; }).map(function (a) {
+    var preview = '<div class="empty"><div class="art">' + a.svg + "</div><div><h4>" + TITLES[a.id] + "</h4><p>" + U.esc(a.caption) + '</p><div class="acts"><button class="btn brand" type="button">' + ACTS[a.id][0] + '</button><button class="btn" type="button">' + ACTS[a.id][1] + "</button></div></div></div>";
+    return U.opt(a, preview, '<span><b>File:</b> <code>assets/illustrations/' + a.id + ".svg</code></span>");
+  }).join("");
+  document.getElementById("pats").innerHTML = K.illustrations.filter(function (a) { return a.kind === "pattern"; }).map(function (a) {
+    var preview = '<div class="pat" style="' + a.css + '"><div class="over">' + U.esc(a.use) + '</div></div><div class="css-src">' + U.esc(a.css) + "</div>";
+    return U.opt(a, preview, '<span><b>File:</b> <code>assets/patterns/' + a.id + ".css</code></span>");
+  }).join("");
+  U.syncButtons();
+})();
+</script>
+</body>
+</html>

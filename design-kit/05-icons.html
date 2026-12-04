@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Icons · CHA-BAGAN OPS AI design kit</title>
+<link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="shared/kit.css">
+<style>
+  .ico-row { display: flex; align-items: flex-end; gap: 16px; color: var(--ink); }
+  .ico-row svg { flex: none; }
+  .ico-row .s16 { width: 16px; height: 16px; } .ico-row .s20 { width: 20px; height: 20px; } .ico-row .s24 { width: 24px; height: 24px; } .ico-row .s40 { width: 40px; height: 40px; color: var(--brand); }
+  .in-use { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: .82rem; }
+  .in-use .tag { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px; border-radius: var(--radius-pill); border: 1px solid var(--line); background: var(--surface-2); }
+  .in-use .tag svg { width: 14px; height: 14px; }
+  .bulk { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  .opt-head h3 { font-size: .92rem; }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header id="kit-header"></header>
+<main id="main">
+  <div class="page-head">
+    <h1>Icons</h1>
+    <p>Thirty-two custom icons in one style: 24-unit grid, 1.75 stroke, round caps and joins, no fills except where a dot carries meaning. Each ships as <code>assets/icons/I&lt;n&gt;.svg</code> and as a symbol in <code>assets/sprite.svg</code>.</p>
+    <ul class="rules">
+      <li>An icon never appears alone for a decision: it sits beside its text label ("system refused", "AI proposed").</li>
+      <li>Shown at 16, 20, 24 and 40 px. 20 px is the default in tables and chips.</li>
+      <li>No sparkle or magic-wand "AI" icon. AI is a chip (I29), because the model is a component, not magic.</li>
+    </ul>
+    <div class="bulk"><button class="btn" type="button" id="all">Pick all 32</button><button class="btn" type="button" id="none">Remove all icons</button></div>
+  </div>
+  <div class="grid narrow" id="opts"></div>
+</main>
+<script src="shared/kit-data.js"></script>
+<script src="shared/picks.js"></script>
+<script>
+(function () {
+  var K = window.KIT, U = window.KITUI, host = document.getElementById("opts");
+  host.innerHTML = K.icons.map(function (i) {
+    var preview = '<div class="ico-row">' + U.icon(i.id, "s16") + U.icon(i.id, "s20") + U.icon(i.id, "s24") + U.icon(i.id, "s40") + "</div>" +
+      '<p class="meaning">' + U.esc(i.meaning) + "</p>" +
+      '<div class="in-use"><span class="tag">' + U.icon(i.id) + U.esc(i.name) + "</span></div>";
+    return U.opt({ id: i.id, name: i.name, best_for: i.meaning, user: "" }, preview, '<span><b>File:</b> <code>' + i.file + "</code></span>");
+  }).join("");
+  function bulk(on) {
+    K.icons.forEach(function (i) { var b = document.querySelector('[data-pick="' + i.id + '"]'); if (b && (b.getAttribute("aria-pressed") === "true") !== on) b.click(); });
+    U.toast(on ? "All 32 icons picked" : "All icons removed");
+  }
+  document.getElementById("all").addEventListener("click", function () { bulk(true); });
+  document.getElementById("none").addEventListener("click", function () { bulk(false); });
+  U.syncButtons();
+})();
+</script>
+</body>
+</html>

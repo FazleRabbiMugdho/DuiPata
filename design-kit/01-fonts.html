@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fonts · CHA-BAGAN OPS AI design kit</title>
+<link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="shared/kit.css">
+<style>
+  .spec { display: grid; gap: 14px; grid-template-columns: minmax(0, 1fr); min-width: 0; }
+  .spec .attr { font-size: 1rem; line-height: 1.45; overflow-wrap: anywhere; }
+  .spec .attr b { font-weight: 650; }
+  .yaml { margin: 0; padding: 10px 12px; border-radius: var(--radius-md); background: var(--surface-2); border: 1px solid var(--line); font-size: .86rem; line-height: 1.55; overflow-x: auto; white-space: pre; }
+  .yaml .del { color: var(--src-refused); } .yaml .add { color: var(--src-human); } .yaml .ctx { color: var(--muted); }
+  .burn { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+  .burn .big { font-size: 2.6rem; font-weight: 700; letter-spacing: -0.02em; line-height: 1; }
+  .burn .meaning { max-width: 30ch; }
+  .bn-line { font-size: 1.05rem; line-height: 1.7; padding: 10px 12px; border-radius: var(--radius-md); background: color-mix(in srgb, var(--brand) 8%, var(--surface)); }
+  .glyphs { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: .9rem; color: var(--muted); }
+  .glyphs span { color: var(--ink); }
+  .stack-names { display: grid; gap: 2px; font-size: .8rem; color: var(--muted); }
+  .stack-names b { color: var(--ink); font-weight: 600; }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header id="kit-header"></header>
+<main id="main">
+  <div class="page-head">
+    <h1>Font pairs</h1>
+    <p>Twelve pairs. Each has a UI face, a Bangla partner, and a monospace face for IDs, YAML, commit SHAs and tabular numbers. All are open-source Google Fonts; every family was checked to exist on 2026-12-04.</p>
+    <ul class="rules">
+      <li>The mono face appears only for code, data and identifiers (a41f9c2, REQ-00001, YAML). It is never decoration.</li>
+      <li>Numbers use tabular figures so a changing burn rate does not shift its neighbours.</li>
+      <li>Bangla is optional (statement §1). The Bangla partner is sized to match the UI face's x-height.</li>
+      <li>Picking a pair re-themes the whole kit with it.</li>
+    </ul>
+  </div>
+  <div class="grid wide" id="opts"></div>
+</main>
+<script src="shared/kit-data.js"></script>
+<script src="shared/picks.js"></script>
+<script>
+(function () {
+  var K = window.KIT, U = window.KITUI, host = document.getElementById("opts");
+  K.fonts.forEach(function (f) {
+    var l = document.createElement("link"); l.rel = "stylesheet"; l.href = f.href; document.head.appendChild(l);
+  });
+  host.innerHTML = K.fonts.map(function (f) {
+    var ui = "font-family:" + f.stack.ui, mono = "font-family:" + f.stack.mono, bn = "font-family:" + f.stack.bn;
+    var preview =
+      '<div class="spec" style="' + ui + '">' +
+        '<p class="attr"><b>Cause:</b> <span style="' + mono + '">DestinationRule/ledger-service</span> field <span style="' + mono + '">trafficPolicy.connectionPool.tcp.maxConnections</span> changed <span style="' + mono + '">200 → 20</span> in commit <span style="' + mono + '">a41f9c2</span> by farhana.akter, 02:01 BST.</p>' +
+        '<pre class="yaml" style="' + mono + '" aria-label="YAML diff"><span class="ctx">  trafficPolicy:\n    connectionPool:\n      tcp:</span>\n<span class="del">-       maxConnections: 200</span>\n<span class="add">+       maxConnections: 20</span></pre>' +
+        '<div class="burn"><span class="big" style="' + mono + '">142×</span><span class="meaning">Burn rate at the edge: the 30-day budget is going 142 times faster than a 99.9% objective allows (14.2% ÷ 0.1%).</span></div>' +
+        '<p class="bn-line bn" lang="bn" style="' + bn + '">ঘটনা INC-004 অনুমোদনের অপেক্ষায়: ২২ মিনিট আগে একজন মানুষ এই অবজেক্টটি বদলেছেন, তাই স্বয়ংক্রিয় রোলব্যাক বন্ধ।</p>' +
+        '<p class="meaning" style="' + ui + '">Bangla line reads: "Incident INC-004 is awaiting approval: a human changed this object 22 minutes ago, so automatic rollback is off."</p>' +
+        '<div class="glyphs" style="' + mono + '">Look-alikes: <span>0 O o</span> <span>1 l I</span> <span>5 S</span> <span>rn m</span> <span>REQ-00001</span></div>' +
+        '<div class="stack-names"><span>UI <b>' + U.esc(f.ui) + '</b></span><span>Bangla <b>' + U.esc(f.bn) + '</b></span><span>Mono <b>' + U.esc(f.mono) + '</b></span></div>' +
+      "</div>";
+    return U.opt(f, preview);
+  }).join("");
+  U.syncButtons();
+})();
+</script>
+</body>
+</html>
