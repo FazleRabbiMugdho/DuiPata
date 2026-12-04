@@ -77,3 +77,14 @@ export function useSources(refetchMs = 5000) {
     queryFn: async () => (await unwrap(api.GET("/sources"))).data as unknown as Source[],
   })
 }
+
+export type Health = components["schemas"]["HealthSnapshot"]
+
+export function useHealth() {
+  return useQuery({
+    queryKey: ["platform-health"],
+    retry: false,
+    refetchInterval: 2000,
+    queryFn: async () => (await unwrap(api.GET("/platform/health"))).data as Health,
+  })
+}

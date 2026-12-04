@@ -816,6 +816,22 @@ export interface components {
             state: "firing" | "ok" | "pending";
             /** Evidence */
             evidence?: string[];
+            /** Severity */
+            severity?: string | null;
+            /** Condition */
+            condition?: string | null;
+            /** Recovery */
+            recovery?: string | null;
+            /** Window */
+            window?: string | null;
+            /** Last Fired */
+            last_fired?: string | null;
+            /** Last Cleared */
+            last_cleared?: string | null;
+            /** Value */
+            value?: {
+                [key: string]: unknown;
+            } | null;
         };
         /** ApprovalIn */
         ApprovalIn: {
@@ -1186,6 +1202,30 @@ export interface components {
              * @default false
              */
             sample: boolean;
+            /** Services */
+            services?: {
+                [key: string]: unknown;
+            }[];
+            /** Worker */
+            worker?: {
+                [key: string]: unknown;
+            } | null;
+            /** Own */
+            own?: {
+                [key: string]: unknown;
+            } | null;
+            /** Llm */
+            llm?: {
+                [key: string]: unknown;
+            } | null;
+            /** Monitoring Blind */
+            monitoring_blind?: {
+                [key: string]: unknown;
+            } | null;
+            /** Instances Seen */
+            instances_seen?: {
+                [key: string]: unknown;
+            }[];
         };
         /** HistoryEntry */
         HistoryEntry: {

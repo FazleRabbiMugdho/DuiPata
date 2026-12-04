@@ -1,5 +1,5 @@
 {
-  "run_id": "RUN-6BKM4UGC",
+  "run_id": "RUN-JXFWF7CV",
   "available": true,
   "kind": "advanced",
   "join_note": "[A] Availability = destination 5xx + 5xx reported at the source by the edge service's own calls, over the destination total.",

@@ -238,3 +238,63 @@ test.describe("R7 banner", () => {
     await expect(page.getByText("A telemetry source is degraded")).toHaveCount(0)
   })
 })
+
+test.describe("S9 platform health", () => {
+  test("tiles, excluded-per-rule, worker, instances, alerts and the own-SLO and latency cards", async ({ page }) => {
+    await mockTrack1(page)
+    await page.goto("/health")
+    await expect(page.getByRole("region", { name: "Request rate" })).toContainText("6,000/min")
+    await expect(page.getByRole("region", { name: "User-visible error rate" })).toContainText("14.20%")
+    await expect(page.getByRole("region", { name: "Burn 5m" })).toContainText("142.0×")
+    await expect(page.getByRole("region", { name: "Budget remaining" })).toContainText("254,940")
+    await expect(page.getByRole("table", { name: "Requests removed from the SLI by each exclusion rule" })).toContainText("canary-route")
+    await expect(page.getByText("Heartbeat age", { exact: true })).toBeVisible()
+    await expect(page.getByText("api1").first()).toBeVisible()
+    await expect(page.getByTestId("own-slo")).toContainText("99.96%")
+    await expect(page.getByTestId("latency-card")).toContainText("18.4 ms p95")
+    await expect(page.getByTestId("latency-card")).toContainText("Method.")
+  })
+
+  test("every alert states its condition, window and recovery; the watchdog says always firing", async ({ page }) => {
+    await mockTrack1(page)
+    await page.goto("/health")
+    const rows = page.locator("[data-alert]")
+    await expect(rows).toHaveCount(4)
+    await expect(page.locator("[data-alert=DuiPataBurnPage]")).toHaveAttribute("data-state", "firing")
+    await expect(page.locator("[data-alert=DuiPataBurnPage]")).toContainText("burn(1h) >= 14.4x AND burn(5m) >= 14.4x")
+    await expect(page.locator("[data-alert=DuiPataBurnPage]")).toContainText("burn(5m) < 14.4x")
+    await expect(page.locator("[data-alert=DuiPataWorkerStalled]")).toContainText("heartbeat age < 15s")
+    await expect(page.locator("[data-alert=DuiPataWatchdog]")).toContainText("always firing")
+    await expect(page.locator("[data-alert=DuiPataSelfHealRevert]")).toContainText("never")
+    await expect(page.getByRole("link", { name: "Evidence query" }).first()).toHaveAttribute("href", /\/telemetry\?port=metrics&q=/)
+  })
+
+  test("a stale heartbeat reads as a problem, and a blind monitor gets its own state", async ({ page }) => {
+    await mockTrack1(page, { health: { worker: { instance: "w", heartbeat_age_s: 61, queue_depth: 4, oldest_age_s: 75, done: 1, failed: 0, dead: 0, actions: {} }, monitoring_blind: { since: new Date().toISOString(), reason: "Prometheus unreachable" } } })
+    await page.goto("/health")
+    await expect(page.getByTestId("blind")).toContainText("Monitoring is blind")
+    await expect(page.getByTestId("blind").getByRole("status")).toContainText("Prometheus unreachable")
+    await expect(page.getByText("61 s")).toBeVisible()
+  })
+
+  test("an unreachable API is a designed empty state", async ({ page }) => {
+    await page.route("http://localhost:8080/**", (r) => r.request().method() === "OPTIONS" ? r.fulfill({ status: 204, headers: { "access-control-allow-origin": "*", "access-control-allow-headers": "*" } }) : r.abort())
+    await page.goto("/health")
+    await expect(page.getByRole("heading", { name: "The API is not reachable" })).toBeVisible()
+  })
+
+  for (const vp of [{ width: 360, height: 800 }, { width: 1440, height: 900 }]) {
+    for (const theme of ["dark", "light"] as const) {
+      test(`${vp.width}px ${theme}: AA, no overflow`, async ({ page }) => {
+        await page.setViewportSize(vp)
+        await page.addInitScript((t) => localStorage.setItem("theme", t), theme)
+        await mockTrack1(page)
+        await page.goto("/health")
+        await expect(page.locator("[data-alert]").first()).toBeVisible()
+        expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0)
+        const res = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze()
+        expect(res.violations.map((v) => `${v.id} ${v.nodes[0]?.target.join(" ")}`)).toEqual([])
+      })
+    }
+  }
+})
