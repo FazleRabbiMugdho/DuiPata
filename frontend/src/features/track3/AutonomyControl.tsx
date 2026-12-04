@@ -42,7 +42,7 @@ const FALLBACK_AUTONOMY: AutonomyState = {
  * Autonomy level control (R5, L0-L3).
  * Preserves role="status" and aria-label matching /Autonomy level/ across every route.
  */
-export function AutonomyControl() {
+export function AutonomyControl({ embedded = false }: { embedded?: boolean } = {}) {
   const params = useParams<{ id?: string }>()
   const incidentId = typeof params?.id === "string" ? params.id : undefined
   const role = useStore((s) => s.role)
@@ -94,8 +94,12 @@ export function AutonomyControl() {
   return (
     <>
       <div
-        role="status"
-        aria-label={`Autonomy level ${effectiveLevel}${state.kill_switch ? " (kill switch active)" : ""}`}
+        role={embedded ? undefined : "status"}
+        aria-label={
+          embedded
+            ? `Scenario autonomy setting ${effectiveLevel}${state.kill_switch ? " (kill switch active)" : ""}`
+            : `Autonomy level ${effectiveLevel}${state.kill_switch ? " (kill switch active)" : ""}`
+        }
         className="flex items-center gap-1"
       >
         <Button

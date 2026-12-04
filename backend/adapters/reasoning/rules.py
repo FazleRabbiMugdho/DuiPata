@@ -262,7 +262,7 @@ class RulesReasoningAdapter:
         to_val = payload.get("to_value") or "200"
         ev = list(payload.get("evidence") or [])
         out = {
-            "incident_id": payload.get("incident_id", "INC-000"),
+            "incident_id": str(payload.get("incident_id") or ""),
             "ladder_level": "open_revert_pr",
             "action": "open_revert_pr",
             "target": target,

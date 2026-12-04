@@ -48,7 +48,7 @@ def reducers_for(event_type: str) -> list[Reducer]:
 
 
 def empty() -> Projections:
-    return {"incidents": {}, "plans": {}, "actions": {}}
+    return {"incidents": {}, "plans": {}, "actions": {}, "budgets": {}}
 
 
 def apply(events: list[EventBase], proj: Projections | None = None) -> Projections:

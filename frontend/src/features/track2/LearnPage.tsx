@@ -9,69 +9,47 @@ import {
   Ground,
   KitIcon,
   PageHeader,
-  SampleTag,
   TwoVoice,
 } from "@/components/domain"
 import { API_BASE } from "@/lib/api/client"
 import { LIVE_INTERVAL_MS } from "@/lib/api/query"
 import { cn } from "@/lib/utils"
-import { mocks } from "@/mocks"
 import { useStore } from "@/store"
 import { fetchTrack2Json, fetchTrack2Text, type LearningSummaryResponse } from "./api"
 
-function fallbackLearningSummary(): LearningSummaryResponse {
-  return {
-    report: {
-      precision: 1.0,
-      correct_abstention: 1.0,
-      evidence_path_validity: 1.0,
-      coverage: 1.0,
-      n_incidents: 1,
-      note: "computed against the public oracle; not organiser ground truth",
-    },
-    numerators_denominators: {
-      precision: "1/1",
-      correct_abstention: "0/0",
-      evidence_path_validity: "1/1",
-      coverage: "1/1",
-    },
-    oracle_label: "against public oracle (not organiser ground truth)",
-    corrections: [],
-    sample: true,
-  }
-}
-
 export function LearnPage({ embedded }: { embedded?: boolean }) {
   const pirIncidentId = useStore((s) => s.pirIncidentId)
-  const [inputIncidentId, setInputIncidentId] = useState(pirIncidentId || mocks.incident.id)
+  const [inputIncidentId, setInputIncidentId] = useState(pirIncidentId || "")
 
-  const { data: learningData } = useQuery<LearningSummaryResponse>({
+  const { data: summary, isLoading: learningLoading, isError: learningError } = useQuery<LearningSummaryResponse>({
     queryKey: ["track2", "learning-summary"],
-    queryFn: async () => {
-      try {
-        return await fetchTrack2Json<LearningSummaryResponse>("/learning/summary")
-      } catch {
-        return fallbackLearningSummary()
-      }
-    },
+    queryFn: () => fetchTrack2Json<LearningSummaryResponse>("/learning/summary"),
     refetchInterval: LIVE_INTERVAL_MS,
+    retry: false,
   })
-
-  const summary = learningData ?? fallbackLearningSummary()
-  const report = summary.report
-  const numDen = summary.numerators_denominators ?? {}
 
   const { data: pirText, isError: pirUnavailable } = useQuery<string>({
     queryKey: ["track2", "pir-markdown", pirIncidentId],
-    queryFn: async () => {
-      try {
-        return await fetchTrack2Text(`/incidents/${pirIncidentId}/pir`)
-      } catch {
-        return `# Post-Incident Review: ${pirIncidentId}\n\n_Offline sample preview — run a scenario on the backend to inspect live PIR history._\n\n## Root Cause\n- Object: DestinationRule/ledger-service\n- Field: http1MaxPendingRequests (1024 -> 10)\n\n## Timeline (BST / UTC+6)\n- 02:05:00 BST — Error budget burn alert fired.\n- 02:05:08 BST — Hypothesis Court attributed cause.\n`
-      }
-    },
+    queryFn: () => fetchTrack2Text(`/incidents/${pirIncidentId}/pir`),
+    enabled: Boolean(pirIncidentId),
+    retry: false,
   })
 
+  if (learningLoading && !summary) {
+    return <div className="h-64 animate-pulse rounded-lg bg-surface-2" role="status" aria-busy aria-label="Loading learning calibration" />
+  }
+
+  if (learningError || !summary) {
+    return (
+      <EmptyState
+        title="Calibration & learning summary unavailable"
+        next="Start the backend API and replay incidents to inspect calibration scores and stored corrections."
+      />
+    )
+  }
+
+  const report = summary.report
+  const numDen = summary.numerators_denominators ?? {}
   const precisionPct = `${Math.round((report.precision ?? 0) * 100)}%`
 
   const handleDownloadPir = () => {
@@ -96,7 +74,6 @@ export function LearnPage({ embedded }: { embedded?: boolean }) {
             eyebrow="R15 · R16 Learning, Calibration & Post-Incident Reviews"
             title={<TwoVoice machine="Corrections are kept." human="Patterns are reused." />}
             lead="Human corrections become permanent pattern rules; calibration reports raw numerators against the public oracle."
-            actions={summary.sample ? <SampleTag /> : undefined}
           />
         </>
       ) : null}
@@ -239,10 +216,10 @@ export function LearnPage({ embedded }: { embedded?: boolean }) {
                 Load PIR
               </button>
             </form>
-            <button type="button" onClick={handleDownloadPir} className="dp-btn min-h-11">
+            <button type="button" onClick={handleDownloadPir} disabled={!pirText} className="dp-btn min-h-11 disabled:opacity-40">
               Download .md
             </button>
-            {!summary.sample ? (
+            {pirIncidentId ? (
               <a
                 href={`${API_BASE}/incidents/${pirIncidentId}/pir?download=true`}
                 className="dp-btn dp-btn--ghost min-h-11"
@@ -254,11 +231,11 @@ export function LearnPage({ embedded }: { embedded?: boolean }) {
         </div>
 
         {pirUnavailable ? (
-          <p className="text-xs text-muted-foreground">Could not reach live PIR endpoint; showing fallback preview.</p>
+          <p className="text-xs text-sev-1">Could not reach live PIR endpoint for {pirIncidentId}.</p>
         ) : null}
 
         <pre className="max-h-96 overflow-auto rounded border border-line bg-surface-2 p-4 font-mono text-xs leading-relaxed whitespace-pre-wrap text-ink">
-          {pirText ?? "Loading PIR…"}
+          {pirIncidentId ? (pirText ?? "Loading PIR…") : "Enter an incident ID above (e.g. INC-...) and click Load PIR to inspect its Markdown report."}
         </pre>
       </section>
     </div>

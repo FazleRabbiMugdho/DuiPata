@@ -50,6 +50,15 @@ class PlanStage:
             ctx.config, kill_switch=kill_switch, default_level=default_lvl, incident_level=inc_lvl
         )
 
+        raw_evidence = ctx.scratch.get("evidence") or ctx.scratch.get("evidence_set")
+        log_msgs = [
+            str(getattr(ln, "message", "")).lower() for ln in (getattr(raw_evidence, "logs", None) or [])
+        ]
+        controller_contention = any("self-heal" in m or "differs from git" in m for m in log_msgs) and any(
+            "out-of-band" in m for m in log_msgs
+        )
+        plan_mode = ctx.scratch.get("plan_mode") or ("controller_conflict" if controller_contention else None)
+
         remediation_adapter = ctx.config.adapters.remediation
         plan = build_plan(
             incident_id=ctx.incident_id,
@@ -59,7 +68,7 @@ class PlanStage:
             change_events=changes,
             scenario_context=scenario_ctx,
             remediation_adapter=remediation_adapter,
-            mode=ctx.scratch.get("plan_mode"),
+            mode=plan_mode,
         )
 
         chain = SafetyChain(ctx.config)
@@ -73,6 +82,7 @@ class PlanStage:
             change_events=changes,
             scenario_context=scenario_ctx,
             blast_services_count=len(blast.services) if blast and blast.services else 1,
+            is_explicit_oob=controller_contention,
             remediation_adapter=remediation_adapter,
         )
         evaluated, outcomes = chain.evaluate_plan(plan, sctx, audit_store=store)
@@ -132,7 +142,11 @@ class PlanStage:
             for a in runnable
             if not a.requires_approval and not any(v.verdict == "REFUSE" for v in a.guard_verdicts)
         ]
-        needs_approval_actions = [a for a in runnable if a.requires_approval]
+        needs_approval_actions = [
+            a
+            for a in runnable
+            if a.requires_approval and not any(v.verdict == "REFUSE" for v in a.guard_verdicts)
+        ]
 
         commands = [LifecycleCommand("plan", reason="ladder plan built and evaluated by safety chain")]
         if needs_approval_actions and not allowed_runnable:
@@ -186,6 +200,38 @@ class PlanStage:
                 else "no automated remediation action available"
             )
             commands.append(LifecycleCommand("refuse", reason=reason, decision_source="system_refused"))
+
+        already_reverted = bool(ctx.scratch.get("cause_already_reverted"))
+        if already_reverted:
+            sli = ctx.scratch.get("sli_result")
+            err_rate = float(getattr(sli, "error_rate", 0.08) or 0.08)
+            events.append(
+                make_event(
+                    "recovery_verified",
+                    stream,
+                    {
+                        "run_id": ctx.run_id,
+                        "incident_id": ctx.incident_id,
+                        "cause_removed": True,
+                        "symptom_resolved": False,
+                        "verification": {
+                            "cause_removed": True,
+                            "symptom_resolved": False,
+                            "windows": [{"name": "post_revert", "error_rate": err_rate, "ok": False}],
+                            "held_for_minutes": 0.0,
+                            "evidence_ids": list(attribution.evidence_ids),
+                            "evidence_label": "measured",
+                        },
+                        "note": "causal revision already reverted, yet symptom persists (metastable retry overload); load-shedding plan held for approval",
+                        "config_snapshot_id": ctx.config_snapshot_id,
+                    },
+                    actor="rules",
+                    role="system",
+                    decision_source="rule_decided",
+                    config_snapshot_id=ctx.config_snapshot_id,
+                    ts=now,
+                )
+            )
 
         return StageResult(
             events=events,

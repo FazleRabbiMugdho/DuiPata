@@ -25,8 +25,8 @@ test.describe("A happy path", () => {
     await expect(page.getByText("ledger-service", { exact: false }).first()).toBeVisible()
 
     await page.getByRole("tab", { name: "Plan and safety" }).click()
-    await expect(page.getByText("human_recency", { exact: false })).toBeVisible()
-    await expect(page.getByText("REQUIRE_APPROVAL", { exact: false })).toBeVisible()
+    await expect(page.getByText("human_recency", { exact: false }).first()).toBeVisible()
+    await expect(page.getByText("REQUIRE_APPROVAL", { exact: false }).first()).toBeVisible()
 
     await page.getByRole("combobox", { name: /Role:/ }).click()
     await page.getByRole("option", { name: /Platform engineer/ }).click()

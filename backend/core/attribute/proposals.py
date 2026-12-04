@@ -212,6 +212,13 @@ def build_candidate_proposals(
                 field_mechs = ["genuine_upstream_error"]
             elif observed_mechs:
                 field_mechs = [observed_mechs[0]]
+        elif (
+            "outlier_full_ejection" in observed_mechs
+            and ch.source == "git"
+            and kind == "DestinationRule"
+            and "outlier_full_ejection" not in field_mechs
+        ):
+            field_mechs = ["outlier_full_ejection", *field_mechs]
 
         for mech in field_mechs:
             key = (ch.id, kind, name, ch.field, mech)

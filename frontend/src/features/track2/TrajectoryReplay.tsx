@@ -11,13 +11,11 @@ import {
   Ground,
   KitIcon,
   PageHeader,
-  SampleTag,
   TwoVoice,
 } from "@/components/domain"
 import { LIVE_INTERVAL_MS } from "@/lib/api/query"
 import type { components } from "@/lib/api/schema"
 import { cn } from "@/lib/utils"
-import { mocks } from "@/mocks"
 import { useStore } from "@/store"
 import { fetchTrack2Json } from "./api"
 
@@ -25,38 +23,26 @@ type TrajectoryStep = components["schemas"]["TrajectoryStep"]
 
 export function TrajectoryReplay({ embedded }: { embedded?: boolean }) {
   const params = useParams<{ id?: string }>()
-  const incidentId = params?.id ?? mocks.incident.id
+  const incidentId = params?.id ?? ""
   const queryClient = useQueryClient()
   const role = useStore((s) => s.role)
   const selectedSteps = useStore((s) => s.selectedTrajectoryStep)
   const replayPlaying = useStore((s) => s.replayPlaying)
 
-  const [sampleMode, setSampleMode] = useState(false)
   const [actionMessage, setActionMessage] = useState<string | null>(null)
   const [actionError, setActionError] = useState<string | null>(null)
 
   const canTakeOver = role === "sre-oncall" || role === "platform-engineer"
 
-  const { data } = useQuery<TrajectoryStep[]>({
+  const { data, isLoading, isError } = useQuery<TrajectoryStep[]>({
     queryKey: ["track2", "trajectory", incidentId],
-    queryFn: async () => {
-      try {
-        const res = await fetchTrack2Json<TrajectoryStep[]>(`/incidents/${incidentId}/trajectory`)
-        if (res.length > 0) {
-          setSampleMode(false)
-          return res
-        }
-        setSampleMode(true)
-        return mocks.trajectory
-      } catch {
-        setSampleMode(true)
-        return mocks.trajectory
-      }
-    },
+    queryFn: () => fetchTrack2Json<TrajectoryStep[]>(`/incidents/${incidentId}/trajectory`),
+    enabled: Boolean(incidentId),
     refetchInterval: LIVE_INTERVAL_MS,
+    retry: false,
   })
 
-  const steps = data ?? mocks.trajectory
+  const steps = data ?? []
   const rawIndex = selectedSteps[incidentId] ?? Math.max(0, steps.length - 1)
   const activeIndex = steps.length > 0 ? Math.min(Math.max(0, rawIndex), steps.length - 1) : 0
   const activeStep = steps[activeIndex] ?? null
@@ -126,6 +112,28 @@ export function TrajectoryReplay({ embedded }: { embedded?: boolean }) {
     ),
   )
 
+  if (!incidentId) {
+    return (
+      <EmptyState
+        title="No incident selected"
+        next="Open an incident from Scenarios or Command Center to inspect its agent trajectory."
+      />
+    )
+  }
+
+  if (isLoading && !data) {
+    return <div className="h-48 animate-pulse rounded-lg bg-surface-2" role="status" aria-busy aria-label="Loading agent trajectory" />
+  }
+
+  if (isError) {
+    return (
+      <EmptyState
+        title={`Agent trajectory unavailable for ${incidentId}`}
+        next="Ensure the backend API is running and this incident exists."
+      />
+    )
+  }
+
   return (
     <div
       className={cn("space-y-6", !embedded && "dp-wm-terrace")}
@@ -147,14 +155,8 @@ export function TrajectoryReplay({ embedded }: { embedded?: boolean }) {
             eyebrow={`S7 Agent Trajectory Replay · ${incidentId}`}
             title={<TwoVoice machine="Every step is kept." human="Any step can be replayed." />}
             lead="Bounded tool loop with five out-of-model guardrail layers, step budgets, and immediate human takeover."
-            actions={sampleMode ? <SampleTag /> : undefined}
           />
         </>
-      ) : sampleMode ? (
-        <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-          <SampleTag />
-          <span>Showing bundled sample trajectory for {incidentId}.</span>
-        </div>
       ) : null}
 
       {/* Controls bar: Replay transport (M26) + Run agent / Take over */}
@@ -199,7 +201,7 @@ export function TrajectoryReplay({ embedded }: { embedded?: boolean }) {
           <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
-              disabled={sampleMode || runMutation.isPending}
+              disabled={runMutation.isPending}
               onClick={() => runMutation.mutate()}
               className="dp-btn min-h-11 disabled:cursor-not-allowed disabled:opacity-50"
             >
@@ -208,7 +210,7 @@ export function TrajectoryReplay({ embedded }: { embedded?: boolean }) {
             </button>
             <button
               type="button"
-              disabled={!canTakeOver || sampleMode || takeoverMutation.isPending}
+              disabled={!canTakeOver || takeoverMutation.isPending}
               onClick={() => takeoverMutation.mutate()}
               className="dp-btn min-h-11 border-human text-human disabled:cursor-not-allowed disabled:opacity-50"
             >

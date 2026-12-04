@@ -188,23 +188,71 @@ class PostgresAuditStore:
 
     # ---- CQRS projections ------------------------------------------------------------------------
     def _project(self, cur: psycopg.Cursor[Any], events: list[EventBase], last_seq: int) -> None:
-        """Fold events into incidents_view inside the append transaction (rows stay rebuildable)."""
-        touched: dict[str, dict[str, Any]] = {}
+        """Fold events into *_view tables inside the append transaction (rows stay rebuildable)."""
+        from core.command.projections_t3 import register_track3_reducers
+
+        register_track3_reducers()
+        touched_inc: dict[str, dict[str, Any]] = {}
+        touched_plans: dict[str, dict[str, Any]] = {}
+        touched_actions: dict[str, dict[str, Any]] = {}
+        touched_budgets: dict[str, dict[str, Any]] = {}
         for ev in events:
-            iid = ev.payload.get("incident_id")
-            if not iid or not projections.reducers_for(ev.type):  # type: ignore[attr-defined]
+            if not projections.reducers_for(ev.type):  # type: ignore[attr-defined]
                 continue
-            if iid not in touched:
+            iid = ev.payload.get("incident_id")
+            if iid and iid not in touched_inc:
                 cur.execute("SELECT * FROM incidents_view WHERE id = %s FOR UPDATE", (iid,))
-                touched[iid] = cur.fetchone() or {}
-            proj = {"incidents": {iid: touched[iid]} if touched[iid] else {}, "plans": {}, "actions": {}}
+                touched_inc[iid] = cur.fetchone() or {}
+            pid = ev.payload.get("plan_id") or (ev.payload.get("plan") or {}).get("id")
+            if pid and pid not in touched_plans:
+                cur.execute("SELECT * FROM plans_view WHERE id = %s FOR UPDATE", (pid,))
+                touched_plans[pid] = cur.fetchone() or {}
+            aid = ev.payload.get("action_id")
+            if aid and aid not in touched_actions:
+                cur.execute("SELECT * FROM actions_view WHERE id = %s FOR UPDATE", (aid,))
+                touched_actions[aid] = cur.fetchone() or {}
+            if ev.type in ("indicator_computed", "incident_resolved"):
+                service = (
+                    ev.payload.get("service") or (touched_inc.get(iid) or {}).get("service") or "payments-api"
+                )
+                snap = ev.payload.get("config_snapshot_id") or ev.config_snapshot_id or "default"
+                bkey = f"{service}|{snap}"
+                if bkey not in touched_budgets:
+                    cur.execute(
+                        "SELECT * FROM budgets_view WHERE service = %s AND config_snapshot_id = %s FOR UPDATE",
+                        (service, snap),
+                    )
+                    touched_budgets[bkey] = cur.fetchone() or {}
+            proj = {
+                "incidents": {k: dict(v) for k, v in touched_inc.items() if v},
+                "plans": {k: dict(v) for k, v in touched_plans.items() if v},
+                "actions": {k: dict(v) for k, v in touched_actions.items() if v},
+                "budgets": {k: dict(v) for k, v in touched_budgets.items() if v},
+            }
             projections.apply([ev], proj)
-            if iid in proj["incidents"]:
-                touched[iid] = proj["incidents"][iid]
-        for row in touched.values():
+            for k, v in proj["incidents"].items():
+                touched_inc[k] = v
+            for k, v in proj["plans"].items():
+                touched_plans[k] = v
+            for k, v in proj["actions"].items():
+                touched_actions[k] = v
+            for k, v in proj.get("budgets", {}).items():
+                touched_budgets[k] = v
+        for row in touched_inc.values():
             if row:
                 row["last_seq"] = last_seq
                 self.projection_upsert("incidents", row, cur=cur)
+        for row in touched_plans.values():
+            if row:
+                row["last_seq"] = last_seq
+                self.projection_upsert("plans", row, cur=cur)
+        for row in touched_actions.values():
+            if row:
+                row["last_seq"] = last_seq
+                self.projection_upsert("actions", row, cur=cur)
+        for row in touched_budgets.values():
+            if row:
+                self.projection_upsert("budgets", row, cur=cur)
 
     def projection(self, name: str) -> list[dict[str, Any]]:
         table, _ = VIEWS[name]
@@ -232,6 +280,9 @@ class PostgresAuditStore:
 
     def rebuild_projections(self) -> int:
         """Truncate every *_view table and replay the whole event stream through the reducers."""
+        from core.command.projections_t3 import register_track3_reducers
+
+        register_track3_reducers()
         with self._tx() as cur:
             cur.execute("TRUNCATE incidents_view, plans_view, actions_view, budgets_view")
         events = self.read_all()
@@ -244,6 +295,14 @@ class PostgresAuditStore:
         for iid, row in proj["incidents"].items():
             row["last_seq"] = last.get(iid, 0)
             self.projection_upsert("incidents", row)
+        for row in proj["plans"].values():
+            row["last_seq"] = last.get(row.get("incident_id", ""), 0)
+            self.projection_upsert("plans", row)
+        for row in proj["actions"].values():
+            row["last_seq"] = last.get(row.get("incident_id", ""), 0)
+            self.projection_upsert("actions", row)
+        for row in proj.get("budgets", {}).values():
+            self.projection_upsert("budgets", row)
         return len(proj["incidents"])
 
     def _seq_of(self, ev: EventBase) -> int:

@@ -6,7 +6,6 @@ import { BstTime } from "@/components/domain/BstTime"
 import { EmptyState } from "@/components/domain/EmptyState"
 import { EvidenceLabel } from "@/components/domain/EvidenceLabel"
 import { PageHeader } from "@/components/domain/PageHeader"
-import { SampleTag } from "@/components/domain/SampleTag"
 import { SeverityBadge } from "@/components/domain/SeverityBadge"
 import { StateChip, type IncidentState } from "@/components/domain/StateChip"
 import { Term } from "@/components/domain/Term"
@@ -14,7 +13,6 @@ import { TwoVoice } from "@/components/domain/Voice"
 import { api, unwrap } from "@/lib/api/client"
 import type { components } from "@/lib/api/schema"
 import { minutesAgo } from "@/lib/time"
-import { mocks } from "@/mocks"
 import { useLive } from "./useLive"
 
 type Incident = components["schemas"]["Incident"]
@@ -39,7 +37,7 @@ const NEXT: Record<string, string> = {
 
 const pct = (v?: number | null) => `${((v ?? 0) * 100).toFixed(1)}%`
 const num = (v?: number | null) => new Intl.NumberFormat("en-GB").format(v ?? 0)
-function Answer({ question, children, kind }: { question: string; children: ReactNode; kind: "simulated" | "measured" }) {
+function Answer({ question, children, kind }: { question: string; children: ReactNode; kind: "simulated" | "measured" | "proposed" | "implemented" }) {
   return (
     <section aria-label={question} className="min-w-0 rounded-lg border border-line bg-surface p-4">
       <div className="mb-2 flex items-start justify-between gap-2">
@@ -52,47 +50,75 @@ function Answer({ question, children, kind }: { question: string; children: Reac
 }
 
 export function CommandCenter() {
-  const incidents = useLive<Incident[]>(["incidents"], () => unwrap(api.GET("/incidents")), [mocks.incident])
-  const top = incidents.data[0] ?? mocks.incident
-  const service = top.service ?? mocks.incident.service ?? ""
+  const incidents = useLive<Incident[]>(["incidents"], () => unwrap(api.GET("/incidents")))
+  const [sort, setSort] = useState<{ key: "severity" | "age"; dir: 1 | -1 }>({ key: "severity", dir: 1 })
+  const rows = useMemo(() => {
+    const list = incidents.data ?? []
+    return [...list].sort((a, b) => {
+      if (sort.key === "severity") {
+        const diff = (SEVERITY_ORDER.indexOf(a.severity) - SEVERITY_ORDER.indexOf(b.severity)) * sort.dir
+        if (diff !== 0) return diff
+        return Date.parse(b.updated_at ?? "") - Date.parse(a.updated_at ?? "")
+      }
+      return (Date.parse(a.updated_at ?? "") - Date.parse(b.updated_at ?? "")) * sort.dir
+    })
+  }, [incidents.data, sort])
+
+  const top = rows[0]
+  const service = top?.service ?? ""
   const sli = useLive<Sli>(
     ["sli", service],
     () => unwrap(api.GET("/sli/{service}", { params: { path: { service } } })),
-    mocks.sliSustained,
+    { enabled: Boolean(service) },
   )
-  // shortcut: attribution is POST-only until Track 2 adds a read route, so the typed sample is shown and labelled.
-  const attribution = mocks.attribution
   const detail = useLive(
-    ["incident", top.id],
-    () => unwrap(api.GET("/incidents/{incident_id}", { params: { path: { incident_id: top.id } } })),
-    mocks.incidentDetail,
+    ["incident", top?.id ?? ""],
+    () => unwrap(api.GET("/incidents/{incident_id}", { params: { path: { incident_id: top!.id } } })),
+    { enabled: Boolean(top?.id) },
   )
-  const [sort, setSort] = useState<{ key: "severity" | "age"; dir: 1 | -1 }>({ key: "severity", dir: 1 })
-  const rows = useMemo(() => {
-    return [...incidents.data].sort((a, b) => sort.key === "severity"
-      ? (SEVERITY_ORDER.indexOf(a.severity) - SEVERITY_ORDER.indexOf(b.severity)) * sort.dir
-      : (Date.parse(a.updated_at ?? "") - Date.parse(b.updated_at ?? "")) * sort.dir)
-  }, [incidents.data, sort])
 
-  const sample = incidents.sample || sli.sample
-  const kind = sample ? "simulated" : "measured"
-  const long = sli.data.windows?.find((w) => w.window === "1h")
-  const short = sli.data.windows?.find((w) => w.window === "5m")
-  const field = attribution.fields?.[0]
-  const commit = attribution.change_event
-  const handled = (detail.data.history ?? []).filter((h) => HANDLED.test(h.type))
-  const budgetTotal = (top.error_budget_consumed ?? 0) + (top.error_budget_remaining ?? 0)
+  const attribution = detail.data?.attribution ?? null
+  const kind = sli.data ? "measured" : "proposed"
+  const brokenKind = detail.data?.history?.some(
+    (h) => h.type === "cause_attributed" && h.decision_source === "ai_proposed",
+  )
+    ? "proposed"
+    : "measured"
+  const long = sli.data?.windows?.find((w) => w.window === "1h")
+  const short = sli.data?.windows?.find((w) => w.window === "5m")
+  const field = attribution?.fields?.[0]
+  const commit = attribution?.change_event
+  const handled = (detail.data?.history ?? []).filter((h) => HANDLED.test(h.type))
+  const budgetTotal = top ? (top.error_budget_consumed ?? 0) + (top.error_budget_remaining ?? 0) : 0
 
   const header = (
     <PageHeader
       eyebrow="S1 Command center · /"
       title={<TwoVoice machine="What is burning, what is broken." human="What to do, what is handled." />}
-      lead={sample ? "Live routes are still stubs in this branch; the four answers below are labelled sample until Tracks 1–3 land." : "Every number is computed from the stored run; every claim names its evidence."}
-      actions={sample ? <SampleTag /> : <EvidenceLabel kind="measured" />}
+      lead="Every number is computed from the stored run; every claim names its evidence."
+      actions={<EvidenceLabel kind="measured" />}
     />
   )
 
-  if (!rows.length) {
+  if (incidents.isLoading && !incidents.data) {
+    return (
+      <div className="m1-enter">
+        {header}
+        <div className="h-64 animate-pulse rounded-lg bg-surface-2" role="status" aria-busy aria-label="Loading incidents" />
+      </div>
+    )
+  }
+
+  if (incidents.isError && !incidents.data) {
+    return (
+      <div className="m1-enter">
+        {header}
+        <EmptyState title="The API is not reachable" next="Start the stack (make up-core) to view live incidents and burn rates." />
+      </div>
+    )
+  }
+
+  if (!rows.length || !top) {
     return (
       <div className="m1-enter">
         {header}
@@ -111,20 +137,32 @@ export function CommandCenter() {
         <Answer question="What is burning" kind={kind}>
           <div className="flex flex-wrap items-center gap-2">
             <SeverityBadge level={top.severity as "SEV-1"} reason={top.severity_reason} />
-            <span className="font-mono text-2xl font-semibold tabular-nums">{sli.data.single_window_burn.toFixed(0)}×</span>
+            <span className="font-mono text-2xl font-semibold tabular-nums">
+              {sli.data ? `${sli.data.single_window_burn.toFixed(0)}×` : "—"}
+            </span>
             <Term id="burn-rate">burn</Term>
           </div>
           <p className="text-muted-foreground">{top.severity_reason}</p>
           <p className="font-mono text-xs text-muted-2">
-            1h {long ? `${long.burn.toFixed(0)}× · ${pct(long.error_rate)}` : "—"} · 5m {short ? `${short.burn.toFixed(0)}× · ${pct(short.error_rate)}` : "—"} · SLI {pct(sli.data.sli)}
+            1h {long ? `${long.burn.toFixed(0)}× · ${pct(long.error_rate)}` : "—"} · 5m {short ? `${short.burn.toFixed(0)}× · ${pct(short.error_rate)}` : "—"} · SLI {sli.data ? pct(sli.data.sli) : "—"}
           </p>
         </Answer>
 
-        <Answer question="What is broken" kind="simulated">
-          <p className="font-mono">{attribution.object_kind}/{attribution.object_name}</p>
-          {field ? <p className="break-words font-mono text-xs">{field.field}: {String(field.previous_value)} → {String(field.current_value)}</p> : null}
-          {commit ? <p className="text-muted-foreground">commit <span className="font-mono">{commit.commit_sha}</span> · {commit.message}</p> : null}
-          <p className="text-muted-foreground">mechanism: <span className="font-mono">{attribution.mechanism}</span> · {attribution.support_text}</p>
+        <Answer question="What is broken" kind={brokenKind}>
+          {detail.isLoading && !detail.data ? (
+            <p className="text-muted-foreground">Loading attribution…</p>
+          ) : attribution ? (
+            <>
+              <p className="font-mono">{attribution.object_kind}/{attribution.object_name}</p>
+              {field ? <p className="break-words font-mono text-xs">{field.field}: {String(field.previous_value)} → {String(field.current_value)}</p> : null}
+              {commit ? <p className="text-muted-foreground">commit <span className="font-mono">{commit.commit_sha ?? commit.id}</span> · {commit.message}</p> : null}
+              <p className="text-muted-foreground">mechanism: <span className="font-mono">{attribution.mechanism}</span> · {attribution.support_text}</p>
+            </>
+          ) : (
+            <p className="text-muted-foreground">
+              {detail.data?.needs_review?.question ?? "Attribution declined or pending manual review — inspect the Attribution tab."}
+            </p>
+          )}
         </Answer>
 
         <Answer question="What to do next" kind={kind}>
@@ -143,7 +181,7 @@ export function CommandCenter() {
       </div>
 
       <section aria-label="Incident queue" className="mb-6 min-w-0 rounded-lg border border-line bg-surface">
-        <h2 className="dp-caps border-b border-line px-4 py-3 text-muted-2">Incident queue {sample ? <SampleTag className="ml-1" /> : null}</h2>
+        <h2 className="dp-caps border-b border-line px-4 py-3 text-muted-2">Incident queue</h2>
         <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Incident queue table">
           <table className="w-full min-w-[760px] text-sm">
             <caption className="sr-only">Open incidents, newest run first</caption>

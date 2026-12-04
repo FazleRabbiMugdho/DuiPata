@@ -128,8 +128,10 @@ def _verdict(scenario: str, reading: str, result: dict[str, Any]) -> str:
     case = part1.get(scenario)
     if case:
         block = case.get("corrected") if reading == "corrected" else None
-        visible = (block or case).get("user_visible") or {}
+        visible = (block or {}).get("user_visible") or case.get("user_visible") or {}
         burn = visible.get("burn_rate")
+        if burn is None and case.get("requests") and case.get("raw_errors") is not None:
+            burn = (float(case["raw_errors"]) / float(case["requests"])) / 0.001
         if burn is not None and burn >= PAGE_BURN:
             return "HIT" if result["incidents"] else "MISS"
         return "HIT" if (not result["incidents"] or result["severity"] != "SEV-1") else "MISS"

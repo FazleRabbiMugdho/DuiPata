@@ -1,15 +1,14 @@
 "use client"
 
 import { useState } from "react"
+import { EmptyState } from "@/components/domain/EmptyState"
 import { EvidenceLabel } from "@/components/domain/EvidenceLabel"
 import { PageHeader } from "@/components/domain/PageHeader"
-import { SampleTag } from "@/components/domain/SampleTag"
 import { TwoVoice } from "@/components/domain/Voice"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { api, unwrap } from "@/lib/api/client"
 import type { components } from "@/lib/api/schema"
 import { useStore } from "@/store"
-import { mocks } from "@/mocks"
 import { toast } from "sonner"
 import { useMutation } from "@tanstack/react-query"
 import { useLive } from "./useLive"
@@ -19,7 +18,7 @@ type Matrix = components["schemas"]["AdapterMatrix"]
 export function AdapterSwap() {
   const role = useStore((s) => s.role)
   const canSwap = role === "platform-engineer"
-  const { data: matrix, sample } = useLive<Matrix>(["adapters"], () => unwrap(api.GET("/adapters")), mocks.adapters)
+  const { data: matrix, isLoading, isError } = useLive<Matrix>(["adapters"], () => unwrap(api.GET("/adapters")))
   const [changes, setChanges] = useState<Record<string, string>>({})
 
   const apply = useMutation({
@@ -30,7 +29,7 @@ export function AdapterSwap() {
     onSuccess: (_reloaded, applied) => {
       setChanges({})
       const summary = Object.entries(applied).map(([port, to]) => {
-        const from = matrix.ports.find((p) => p.port === port)?.current ?? "?"
+        const from = matrix?.ports.find((p) => p.port === port)?.current ?? "?"
         return `${port}: ${from} → ${to}`
       }).join("; ")
       toast.success(`${summary} (adapter_swapped recorded)`, { description: "Ports rebuilt from config/adapters.yaml; no code change." })
@@ -40,14 +39,36 @@ export function AdapterSwap() {
 
   const dirty = Object.keys(changes).length > 0
 
+  const header = (
+    <PageHeader
+      eyebrow="Adapter swap · /adapters"
+      title={<TwoVoice machine="Swap a port with config." human="No code change." />}
+      lead="Every port is built from config/adapters.yaml by the one composition root. A swap writes the file, reloads the ports and records an adapter_swapped event."
+      actions={<EvidenceLabel kind="implemented" />}
+    />
+  )
+
+  if (isLoading && !matrix) {
+    return (
+      <div className="m1-enter">
+        {header}
+        <div className="h-48 animate-pulse rounded-lg bg-surface-2" role="status" aria-busy aria-label="Loading adapters" />
+      </div>
+    )
+  }
+
+  if (isError || !matrix) {
+    return (
+      <div className="m1-enter">
+        {header}
+        <EmptyState title="Adapters matrix unavailable" next="Ensure the backend API is running to inspect and reload config/adapters.yaml." />
+      </div>
+    )
+  }
+
   return (
     <div className="m1-enter">
-      <PageHeader
-        eyebrow="Adapter swap · /adapters"
-        title={<TwoVoice machine="Swap a port with config." human="No code change." />}
-        lead="Every port is built from config/adapters.yaml by the one composition root. A swap writes the file, reloads the ports and records an adapter_swapped event."
-        actions={<>{sample ? <SampleTag /> : <EvidenceLabel kind="implemented" />}</>}
-      />
+      {header}
 
       <div className="overflow-x-auto rounded-lg border border-line bg-surface" tabIndex={0} role="region" aria-label="Adapters matrix">
         <table className="w-full min-w-[640px] text-sm">

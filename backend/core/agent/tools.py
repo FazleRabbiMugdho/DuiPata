@@ -89,6 +89,7 @@ def _tool_list_changes(args: dict[str, Any], ctx: ToolContext) -> dict[str, Any]
         _parse_dt(args["end"]),
         sources=args.get("sources"),
         object=args.get("object"),
+        run_id=ctx.run_id,
     )
     return {"count": len(changes), "ids": [c.id for c in changes]}
 
@@ -96,7 +97,7 @@ def _tool_list_changes(args: dict[str, Any], ctx: ToolContext) -> dict[str, Any]
 def _tool_get_revision(args: dict[str, Any], ctx: ToolContext) -> dict[str, Any]:
     if ctx.ports.changes is None:
         return {"revision": None}
-    rev = ctx.ports.changes.get_revision(args["change_id"])
+    rev = ctx.ports.changes.get_revision(args["change_id"], run_id=ctx.run_id)
     return {"revision": rev.model_dump(mode="json") if rev else None}
 
 

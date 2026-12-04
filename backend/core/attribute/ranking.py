@@ -78,18 +78,27 @@ def build_ruled_out_alternatives(
     by_hid = {p.hypothesis.id: p for p in proposals}
 
     # 1. Non-winning candidates evaluated by the Court
+    win_prop = by_hid.get(winner_entry.hypothesis.id)
+    win_ts = win_prop.change_event.last_touch() if (win_prop and win_prop.change_event) else None
     for e in ranked_entries:
         if e.hypothesis.id == winner_entry.hypothesis.id:
             continue
         if e.verdict == "RULED_OUT":
             prop = by_hid.get(e.hypothesis.id)
+            ch = prop.change_event if prop else None
             ev_ids = [c.evidence_id for c in e.checks if c.evidence_id]
-            if prop and prop.change_event and prop.change_event.id not in ev_ids:
-                ev_ids.append(prop.change_event.id)
+            if ch and ch.id not in ev_ids:
+                ev_ids.append(ch.id)
+            c_ts = ch.last_touch() if ch else None
+            is_more_recent = bool(c_ts and (win_ts is None or c_ts > win_ts))
+            prefix = "recent change " if is_more_recent else ""
+            why = e.note or "predicted signals contradicted by telemetry"
+            if is_more_recent and "mechanism" not in why.lower():
+                why = f"recent commit ruled out by mechanism ({e.hypothesis.mechanism}): {why}"
             out.append(
                 RuledOut(
-                    what=f"{e.hypothesis.object_kind}/{e.hypothesis.object_name} ({e.hypothesis.field or e.hypothesis.mechanism})",
-                    why=e.note or "predicted signals contradicted by telemetry",
+                    what=f"{prefix}{e.hypothesis.object_kind}/{e.hypothesis.object_name} ({e.hypothesis.field or e.hypothesis.mechanism})",
+                    why=why,
                     evidence_ids=ev_ids[:4],
                 )
             )
@@ -172,6 +181,7 @@ def group_winner_attribution(
     *,
     reading: str = "corrected",
     unknowns: list[str] | None = None,
+    sources_searched: list[str] | None = None,
 ) -> Attribution:
     """Group multiple fields from the same commit SHA (e.g. A: maxConnections + http1MaxPendingRequests)."""
     by_hid = {p.hypothesis.id: p for p in proposals}
@@ -215,8 +225,9 @@ def group_winner_attribution(
                 )
                 seen_fields.add(ch.field)
 
-    # Sort fields deterministically so http1MaxPendingRequests & maxConnections are both visible cleanly
-    fields.sort(key=lambda f: f.field)
+    # Keep the primary winning field first; sort sibling fields from the same commit deterministically
+    if len(fields) > 1:
+        fields = [fields[0], *sorted(fields[1:], key=lambda f: f.field)]
 
     # Collect evidence IDs (metric + log + span + change)
     ev_ids: list[str] = []
@@ -272,4 +283,6 @@ def group_winner_attribution(
         support_text=support_text,
         unknowns=unk,
         intent=mapped_intent,  # type: ignore[arg-type]
+        candidates=list(ranked_entries),
+        sources_searched=list(sources_searched or []),
     )

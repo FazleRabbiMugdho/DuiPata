@@ -5,9 +5,11 @@ from __future__ import annotations
 import copy
 import threading
 from datetime import UTC, datetime
+from pathlib import Path
 from typing import Any
 
 from core import projections
+from core.command.projections_t3 import register_track3_reducers
 from core.events import EventBase
 from core.ports.types import BucketCount, OutboxStats
 
@@ -103,19 +105,36 @@ class SqliteTestAuditStore:
                     )
                     self._outbox_id += 1
                 out.extend(ids)
-            for iid, row in self._fold(b["events"] for b in batches).items():
-                self.views["incidents"][iid] = row
+            for table, rows in self._fold(b["events"] for b in batches).items():
+                self.views[table].update(rows)
             return out
 
-    def _fold(self, groups: Any) -> dict[str, dict[str, Any]]:
-        proj = {
+    def _fold(self, groups: Any) -> dict[str, dict[str, dict[str, Any]]]:
+        register_track3_reducers()
+        proj: dict[str, dict[str, dict[str, Any]]] = {
             "incidents": {k: copy.deepcopy(v) for k, v in self.views["incidents"].items()},
-            "plans": {},
-            "actions": {},
+            "plans": {k: copy.deepcopy(v) for k, v in self.views["plans"].items()},
+            "actions": {k: copy.deepcopy(v) for k, v in self.views["actions"].items()},
+            "budgets": {
+                f"{v['service']}|{v.get('config_snapshot_id', 'default')}": copy.deepcopy(v)
+                for v in self.views["budgets"].values()
+            },
         }
         for evs in groups:
             projections.apply(list(evs), proj)
-        return {k: v for k, v in proj["incidents"].items() if v != self.views["incidents"].get(k)}
+        changed: dict[str, dict[str, dict[str, Any]]] = {}
+        for view in ("incidents", "plans", "actions"):
+            diff = {k: v for k, v in proj[view].items() if v != self.views[view].get(k)}
+            if diff:
+                changed[view] = diff
+        b_diff = {
+            v["service"]: v
+            for v in proj.get("budgets", {}).values()
+            if v != self.views["budgets"].get(v["service"])
+        }
+        if b_diff:
+            changed["budgets"] = b_diff
+        return changed
 
     def read(self, stream_id: str) -> list[EventBase]:
         with self._lock:
@@ -142,9 +161,14 @@ class SqliteTestAuditStore:
         self.views[name][row[pk]] = dict(row)
 
     def rebuild_projections(self) -> int:
-        self.views["incidents"].clear()
+        register_track3_reducers()
+        for v in self.views.values():
+            v.clear()
         proj = projections.apply(self.read_all())
-        self.views["incidents"].update(proj["incidents"])
+        for view in ("incidents", "plans", "actions"):
+            self.views[view].update(proj.get(view, {}))
+        for brow in proj.get("budgets", {}).values():
+            self.views["budgets"][brow["service"]] = dict(brow)
         return len(proj["incidents"])
 
     def idempotency_get(self, key: str) -> dict[str, Any] | None:
@@ -298,4 +322,9 @@ class SqliteTestAuditStore:
         return None
 
     def applied_migrations(self) -> list[str]:
+        mig_dir = Path(__file__).resolve().parents[2] / "migrations"
+        if mig_dir.is_dir():
+            files = sorted(p.name for p in mig_dir.glob("*.sql"))
+            if files:
+                return files
         return ["001_init.sql"]

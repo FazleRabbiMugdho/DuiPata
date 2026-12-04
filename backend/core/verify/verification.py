@@ -31,20 +31,39 @@ def _try_core_observe_sli(
     observations: list[dict[str, Any]],
     config: ConfigBundle,
 ) -> SliResult | None:
-    """Use Track 1 core.observe if merged; otherwise return None and use config-driven fallback."""
+    """Evaluate post-action request observations through Track 1's pure core.observe evaluator."""
     try:
-        import core.observe as obs_mod
-    except Exception:
+        from core.observe.exclusions import Bucket, build_rules, count_buckets
+        from core.observe.slo import compute_sli
+    except Exception:  # noqa: BLE001
         return None
-    fn = getattr(obs_mod, "compute_sli", None) or getattr(obs_mod, "evaluate_sli", None)
-    if callable(fn):
-        try:
-            res = fn(service=service, observations=observations, config=config)
-            if isinstance(res, SliResult):
-                return res
-        except Exception:
-            return None
-    return None
+    svc = config.slo.services.get(service)
+    if svc is None or not observations:
+        return None
+    grouped: dict[tuple[bool, bool, bool, int], int] = {}
+    for row in observations:
+        err = str(row.get("outcome", "")).lower() != "success"
+        canary = bool(row.get("is_canary", False))
+        mesh = bool(row.get("mesh_rejected", False))
+        att = int(row.get("attempt_number", 1) or 1)
+        key = (err, canary, mesh, att)
+        grouped[key] = grouped.get(key, 0) + 1
+    buckets = [
+        Bucket(error=e, is_canary=c, mesh_rejected=m, attempt=a, count=n)
+        for (e, c, m, a), n in grouped.items()
+    ]
+    counts = count_buckets(buckets, build_rules(config.slo.exclusions))
+    return compute_sli(
+        service_name=service,
+        service=svc,
+        exclusion_specs=config.slo.exclusions,
+        tiers=config.slo.burn_rate_ladder,
+        counts=counts,
+        data_seconds=300,
+        snapshot_id=config.snapshot_id,
+        reading=config.slo.reading_default,
+        history_assumption=config.slo.history_assumption,
+    )
 
 
 def _compute_post_action_sli(
@@ -179,6 +198,8 @@ def evaluate_verification(
                 {
                     "run_id": run_id,
                     "incident_id": incident_id,
+                    "cause_removed": cause_removed,
+                    "symptom_resolved": symptom_resolved,
                     "verification": verification.model_dump(mode="json"),
                     "note": reason,
                     "config_snapshot_id": config.snapshot_id,
@@ -226,6 +247,8 @@ def evaluate_verification(
                 "run_id": run_id,
                 "incident_id": incident_id,
                 "attempt": attempt_num,
+                "cause_removed": cause_removed,
+                "symptom_resolved": symptom_resolved,
                 "verification": verification.model_dump(mode="json"),
                 "evidence_ids": ev_ids,
                 "note": fail_reason,

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from datetime import datetime
+from typing import Any
 
 from core.events import incident_stream, make_event
 from core.pipeline import ChainEnded, PipelineContext, StageResult
@@ -54,15 +55,18 @@ class CorrelateStage:
             config_snapshot_id=ctx.config_snapshot_id,
             decision_source="rule_decided",
         )
-        return StageResult(
-            events=[event],
-            scratch={
-                "evidence": ev,
-                "evidence_refs": res.refs,
-                "evidence_joins": res.joins,
-                "callee_missing": res.callee_missing_spans,
-            },
-        )
+        ctx_dict = meta.get("context") or {}
+        scratch_out: dict[str, Any] = {
+            "evidence": ev,
+            "evidence_set": ev,
+            "evidence_refs": res.refs,
+            "evidence_joins": res.joins,
+            "callee_missing": res.callee_missing_spans,
+            "change_events": list(ev.changes),
+            "context": ctx.scratch.get("context") or ctx_dict,
+            "scenario_context": ctx.scratch.get("scenario_context") or ctx_dict,
+        }
+        return StageResult(events=[event], scratch=scratch_out)
 
 
 STAGE = CorrelateStage()

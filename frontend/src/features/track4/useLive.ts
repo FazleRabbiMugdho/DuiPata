@@ -4,24 +4,25 @@ import { useQuery } from "@tanstack/react-query"
 import type { Result } from "@/lib/api/client"
 
 /**
- * Poll a route and fall back to a typed sample while Tracks 1-3 still answer 501.
- * `sample` stays true whenever the rendered data is not live, so the screen can say so.
+ * Poll a live route and expose React Query loading / error state without mock fallbacks.
  */
 export function useLive<T>(
   key: readonly unknown[],
   call: () => Promise<Result<T>>,
-  fallback: T,
-  interval = 2000,
+  options?: { interval?: number; enabled?: boolean } | number,
 ) {
+  const opts = typeof options === "number" ? { interval: options } : options
   const query = useQuery({
     queryKey: key as unknown[],
     queryFn: async () => (await call()).data,
-    refetchInterval: interval,
+    refetchInterval: opts?.interval ?? 2000,
+    enabled: opts?.enabled ?? true,
     retry: 1,
   })
   return {
-    data: query.data ?? fallback,
-    sample: query.isError || query.isPlaceholderData || query.data === undefined,
+    data: query.data,
+    isLoading: query.isLoading,
+    isError: query.isError,
     error: query.error as Error | null,
   }
 }

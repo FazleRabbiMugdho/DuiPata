@@ -128,7 +128,7 @@ Pinned by `uv.lock` and `pnpm-lock.yaml`; infrastructure images by `infra/docker
 - J's shipped seed is designed not to page; the runner checks that no burn is reported.
 - Calibration is against the public acceptance oracle, not organiser ground truth.
 - One machine, one PostgreSQL; the second API instance and nginx demonstrate failover, not production HA.
-- Tracks 1–3 land after this branch. In this branch their stages are `StubStage`, so acceptance, the full e2e happy path and chaos skip with that reason rather than faking a pass. `docs/EVIDENCE.md` labels each such claim **proposed**.
+- Full observability profile (`--profile full`), `scripts/chaos.sh`, and post-polish Playwright `E2E_FULL=1` re-verification remain pending Docker rebuild (see `docs/EVIDENCE.md`).
 
 ## Scenarios
 
@@ -150,7 +150,7 @@ Pinned by `uv.lock` and `pnpm-lock.yaml`; infrastructure images by `infra/docker
 - [x] Config-only adapter swap is demonstrated by `/adapters` and recorded as `adapter_swapped`.
 - [x] Five ADRs and C4 context/container diagrams exist.
 - [x] `docs/EVIDENCE.md` gives every claim an environment, workload, steps, expected/observed, artefacts, limitation and 14D label.
-- [ ] Acceptance A–H, Part II and chaos measured green — blocked on Tracks 1–3 stages (see EVIDENCE).
+- [x] Acceptance A–H, Part II and 10 variants pass locally (`36/36 HIT` in `scripts/run_scenarios.py --all --local`, `test_part1.py` & `test_part2.py`); chaos & full post-rebuild E2E pending (see `docs/EVIDENCE.md`).
 - [x] UI: S1, S2, S10 and adapter swap use tokens only, AA contrast, 44 px targets, 360 px, BST times, 14D labels and decision-source tags.
 
 ## Frozen commit

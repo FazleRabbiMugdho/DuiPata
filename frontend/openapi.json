@@ -1259,6 +1259,79 @@
         }
       }
     },
+    "/incidents/{incident_id}/attribution/detail": {
+      "get": {
+        "summary": "Full Track 2 CourtBoard context: court, flags table, authorship, narrative, sources, ai_unavailable",
+        "operationId": "get_attribution_detail_incidents__incident_id__attribution_detail_get",
+        "parameters": [
+          {
+            "name": "incident_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Incident Id"
+            }
+          },
+          {
+            "name": "x-duipata-role",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Duipata-Role"
+            }
+          },
+          {
+            "name": "x-duipata-actor",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Duipata-Actor"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "title": "Response Get Attribution Detail Incidents  Incident Id  Attribution Detail Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/incidents/{incident_id}/attribution": {
       "post": {
         "summary": "Confirm, correct or decline an attribution; a correction stores a Correction",
@@ -1396,6 +1469,79 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/BlastRadius"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/incidents/{incident_id}/blast-radius/detail": {
+      "get": {
+        "summary": "Blast radius + both amplification readings + severity reason",
+        "operationId": "get_blast_detail_incidents__incident_id__blast_radius_detail_get",
+        "parameters": [
+          {
+            "name": "incident_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Incident Id"
+            }
+          },
+          {
+            "name": "x-duipata-role",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Duipata-Role"
+            }
+          },
+          {
+            "name": "x-duipata-actor",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Duipata-Actor"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "title": "Response Get Blast Detail Incidents  Incident Id  Blast Radius Detail Get"
                 }
               }
             }
@@ -1608,6 +1754,23 @@
             }
           }
         ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/ReasonIn"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Body"
+              }
+            }
+          }
+        },
         "responses": {
           "200": {
             "description": "Successful Response",
@@ -1926,6 +2089,70 @@
         }
       }
     },
+    "/learning/summary": {
+      "get": {
+        "summary": "Calibration report with numerators/denominators plus stored corrections list",
+        "operationId": "get_learning_summary_learning_summary_get",
+        "parameters": [
+          {
+            "name": "x-duipata-role",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Duipata-Role"
+            }
+          },
+          {
+            "name": "x-duipata-actor",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Duipata-Actor"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "title": "Response Get Learning Summary Learning Summary Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/incidents/{incident_id}/pir": {
       "get": {
         "summary": "Post-incident review (markdown) built from history",
@@ -1938,6 +2165,16 @@
             "schema": {
               "type": "string",
               "title": "Incident Id"
+            }
+          },
+          {
+            "name": "download",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false,
+              "title": "Download"
             }
           },
           {
@@ -4028,6 +4265,20 @@
             ],
             "title": "Intent",
             "default": "unknown"
+          },
+          "candidates": {
+            "items": {
+              "$ref": "#/components/schemas/CourtEntry"
+            },
+            "type": "array",
+            "title": "Candidates"
+          },
+          "sources_searched": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Sources Searched"
           }
         },
         "additionalProperties": false,

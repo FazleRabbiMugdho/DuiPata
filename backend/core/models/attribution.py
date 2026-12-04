@@ -64,6 +64,8 @@ class Attribution(DModel):
     support_text: str  # "k of n predicted signals observed", never a percentage
     unknowns: list[str] = Field(default_factory=list)
     intent: Literal["deliberate_mitigation", "accidental", "unknown"] = "unknown"
+    candidates: list[CourtEntry] = Field(default_factory=list)
+    sources_searched: list[str] = Field(default_factory=list)
 
 
 class NeedsReview(DModel):

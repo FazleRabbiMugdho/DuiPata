@@ -8,6 +8,7 @@ RUN uv sync --frozen --no-dev --no-install-project
 COPY backend/ /app/backend/
 COPY config/ /app/config/
 COPY prompts/ /app/prompts/
+COPY scripts/ /app/scripts/
 COPY hackathon-materials/ /app/hackathon-materials/
 ENV DUIPATA_CONFIG_DIR=/app/config FIXTURES_DIR=/app/hackathon-materials/fixtures
 EXPOSE 8000

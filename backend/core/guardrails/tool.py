@@ -167,7 +167,7 @@ def validate_tool_call(
         return GuardrailDecision(
             layer="tool",
             verdict="reject",
-            reason=f"tool '{tool_name}' is not in allowlist",
+            reason=f"tool safety allowlist rejected '{tool_name}': not in allowlist",
         )
 
     # Also check nested 'action' inside propose_plan / apply_simulated_action against allowlisted actions

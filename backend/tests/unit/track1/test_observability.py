@@ -356,10 +356,13 @@ def test_blind_is_not_evaluated_unless_prometheus_is_expected(api) -> None:
 
 
 def test_a_chain_that_ends_marks_the_stage_and_the_run_with_the_reason(config, spans) -> None:
+    from core.pipeline import StubStage
+
     app = wiring.build_app(config, overrides={"audit_store": "sqlite_test", "clock": "fixture"})
     ctx = PipelineContext(run_id=new_run_id(), ports=app.ports, config=app.config)
     ctx.scratch["bundle"] = load_bundle("A")
-    runner = otel.instrument_runner(PipelineRunner(wiring.build_stages()))
+    stages = {**wiring.build_stages(), "attribute": StubStage("attribute")}
+    runner = otel.instrument_runner(PipelineRunner(stages))
     runner.run(ctx)
     got = {s.name: s for s in spans.get_finished_spans()}
     assert (
