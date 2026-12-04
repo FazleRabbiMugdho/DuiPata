@@ -2,15 +2,17 @@
 
 import { usePathname, useRouter, useSearchParams } from "next/navigation"
 import { Suspense } from "react"
+import { BstTime } from "@/components/domain/BstTime"
+import { DecisionSourceTag, sourceOf } from "@/components/domain/DecisionSourceTag"
+import { EvidenceLabel } from "@/components/domain/EvidenceLabel"
 import { KitIcon } from "@/components/domain/KitIcon"
-import { Ground } from "@/components/domain/Ground"
 import { PageHeader } from "@/components/domain/PageHeader"
 import { SampleTag } from "@/components/domain/SampleTag"
 import { StateChip, type IncidentState } from "@/components/domain/StateChip"
 import { SeverityBadge } from "@/components/domain/SeverityBadge"
-import { DecisionSourceTag } from "@/components/domain/DecisionSourceTag"
 import { TwoVoice } from "@/components/domain/Voice"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { api, unwrap } from "@/lib/api/client"
 import type { IconName } from "@/lib/icon-names"
 import { cn } from "@/lib/utils"
 import { mocks } from "@/mocks"
@@ -20,6 +22,7 @@ import { CourtBoard } from "../track2/CourtBoard"
 import { TrajectoryReplay } from "../track2/TrajectoryReplay"
 import { AuditHistory } from "../track3/AuditHistory"
 import { PlanSafety } from "../track3/PlanSafety"
+import { useLive } from "./useLive"
 
 const TABS = [
   { key: "sli", label: "SLI and burn" },
@@ -37,16 +40,31 @@ const STAGES: { key: string; label: string; glyph: IconName }[] = [
   { key: "verify", label: "Verify", glyph: "dg-verify" }, { key: "learn", label: "Learn", glyph: "dg-learn" },
 ]
 
-function Stepper({ done }: { done: number }) {
+/** Where each incident state sits on the chain. The server owns the transition; this only draws it. */
+const STEP: Record<string, number> = {
+  DETECTED: 0, ATTRIBUTING: 2, ATTRIBUTED: 3, NEEDS_REVIEW: 3, PLANNING: 4,
+  AWAITING_APPROVAL: 4, EXECUTING: 5, VERIFYING: 6, RESOLVED: 7, ESCALATED: 7,
+}
+const HUMAN_ROLES = new Set(["sre-oncall", "platform-engineer", "service-owner", "eng-manager"])
+
+function Stepper({ done, stopped }: { done: number; stopped: string | null }) {
   return (
     <ol className="grid grid-cols-4 gap-2 sm:grid-cols-8" aria-label="Pipeline stages">
-      {STAGES.map((s, i) => (
-        <li key={s.key} aria-current={i === done ? "step" : undefined}
-          className={cn("flex min-h-16 min-w-0 flex-col items-center justify-center gap-1 rounded-md border px-0.5 py-2 text-center text-[11px] leading-tight break-words", i < done ? "border-brand/50 bg-surface-2 text-ink" : i === done ? "border-human bg-surface-2 text-ink" : "border-line text-muted-2")}>
-          <KitIcon name={s.glyph} size={24} className="text-brand [--dp-icon-2:var(--accent)]" />
-          {s.label}
-        </li>
-      ))}
+      {STAGES.map((s, i) => {
+        const state = stopped === s.key ? "stopped" : i < done ? "done" : i === done ? "current" : "pending"
+        return (
+          <li key={s.key} aria-current={state === "current" ? "step" : undefined} data-outcome={state}
+            className={cn("flex min-h-16 min-w-0 flex-col items-center justify-center gap-1 rounded-md border px-0.5 py-2 text-center text-[11px] leading-tight break-words",
+              state === "done" && "border-brand/50 bg-surface-2 text-ink",
+              state === "current" && "border-human bg-surface-2 text-ink",
+              state === "stopped" && "border-sev-1 bg-sev-1-bg text-sev-1",
+              state === "pending" && "border-line text-muted-2")}>
+            <KitIcon name={s.glyph} size={24} className="text-brand [--dp-icon-2:var(--accent)]" />
+            {s.label}
+            <span className="font-mono text-[10px] uppercase">{state}</span>
+          </li>
+        )
+      })}
     </ol>
   )
 }
@@ -56,32 +74,71 @@ function Shell({ id }: { id: string }) {
   const path = usePathname()
   const params = useSearchParams()
   const tab = TABS.some((t) => t.key === params.get("tab")) ? (params.get("tab") as string) : "sli"
-  const inc = mocks.incident
+  const { data: detail, sample } = useLive(
+    ["incident", id],
+    () => unwrap(api.GET("/incidents/{incident_id}", { params: { path: { incident_id: id } } })),
+    mocks.incidentDetail,
+  )
+  const inc = detail.incident
+  const history = detail.history ?? []
+  const human = history.filter((h) => HUMAN_ROLES.has(h.role))
+  const chain = history.find((h) => h.type.includes("chain_ended"))
+  const stopped = chain ? String(chain.payload?.stage ?? "").toLowerCase() : null
+  const reason = chain ? String(chain.payload?.reason ?? chain.note ?? "the chain ended") : null
+  const done = STEP[inc.status] ?? 0
+
   return (
     <div className="m1-enter">
-      <Ground name="terrace" />
       <PageHeader
-        eyebrow={`S2 Incident detail · ${id}`}
+        eyebrow={`S2 Incident detail · ${inc.scenario ?? "run"} · ${id}`}
         title={<TwoVoice machine="The chain ran." human="You decide what happens next." />}
         lead={inc.summary}
         actions={<><StateChip state={inc.status as IncidentState} /><SeverityBadge level={inc.severity as "SEV-1"} reason={inc.severity_reason} /></>}
       />
-      <p className="mb-3 flex flex-wrap items-center gap-2 text-sm text-muted-foreground">Showing sample data <SampleTag /> until Track 4 wires <code>GET /incidents/{"{id}"}</code>.</p>
+      <p className="mb-4 flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
+        {sample ? <>Showing sample data <SampleTag /> until <code>GET /incidents/{"{id}"}</code> is live.</> : <>Live record <EvidenceLabel kind="measured" /></>}
+        <span>autonomy <b className="font-mono">{inc.autonomy_level}</b></span>
+        <span>updated {inc.updated_at ? <BstTime iso={inc.updated_at} /> : "—"}</span>
+      </p>
+
       <div className="mb-6 grid gap-3 md:grid-cols-2">
         <section aria-label="Processing state" className="rounded-md border border-line bg-surface p-3">
           <h2 className="dp-caps mb-2 text-muted-2">Processing: what the pipeline did</h2>
-          <Stepper done={5} />
+          <Stepper done={done} stopped={stopped} />
+          <p className="mt-2 font-mono text-xs text-muted-2">pipeline_status: {inc.pipeline_status}</p>
+          <ol className="mt-2 space-y-1 text-xs">
+            {history.filter((h) => !HUMAN_ROLES.has(h.role)).map((h) => (
+              <li key={h.seq} className="flex flex-wrap items-baseline gap-2">
+                <BstTime iso={h.ts} className="text-muted-2" /><b className="font-mono">{h.type}</b>
+                {sourceOf(h.decision_source) ? <DecisionSourceTag source={sourceOf(h.decision_source)!} /> : null}
+                {h.note}
+              </li>
+            ))}
+          </ol>
         </section>
         <section aria-label="Decision state" className="rounded-md border border-line bg-surface p-3">
           <h2 className="dp-caps mb-2 text-muted-2">Decision: what a person decided</h2>
-          <div className="flex flex-wrap items-center gap-2"><DecisionSourceTag source="ai_proposed" /><DecisionSourceTag source="rule_decided" /><StateChip state="AWAITING_APPROVAL" /></div>
-          <p className="mt-2 text-sm text-muted-foreground">Nobody has approved the plan yet. The approval timeout escalates; it never approves.</p>
+          <p className="mb-2 font-mono text-xs text-muted-2">decision_status: {inc.decision_status}</p>
+          {human.length ? (
+            <ul className="space-y-1 text-xs">{human.map((h) => (
+              <li key={h.seq}><BstTime iso={h.ts} className="text-muted-2" /> <b>{h.actor}</b> ({h.role}) {h.type}: {h.note}</li>
+            ))}</ul>
+          ) : (
+            <p className="text-sm text-muted-foreground">No human decision yet. The approval timeout escalates; it never approves.</p>
+          )}
         </section>
       </div>
+
+      {chain ? (
+        <div role="alert" className="mb-6 rounded-md border border-sev-1 bg-sev-1-bg p-3 text-sm text-sev-1">
+          <b>Chain ended{stopped ? ` at ${stopped}` : ""}.</b> {reason}. Observations are kept; replay after the cause is fixed.
+        </div>
+      ) : null}
+
       <Tabs value={tab} onValueChange={(v) => router.replace(`${path}?tab=${v}`, { scroll: false })}>
-        <TabsList className="h-auto w-full flex-wrap justify-start gap-1 bg-transparent p-0">
+        <TabsList className="w-full flex-wrap justify-start gap-1 bg-transparent p-0 group-data-horizontal/tabs:h-auto">
           {TABS.map((t) => (
-            <TabsTrigger key={t.key} value={t.key} className="min-h-11 flex-none border border-line px-4 data-[state=active]:border-human data-[state=active]:bg-surface-2">{t.label}</TabsTrigger>
+            <TabsTrigger key={t.key} value={t.key} className="min-h-11 flex-none border border-line px-4 text-ink data-[state=active]:border-human data-[state=active]:bg-surface-2">{t.label}</TabsTrigger>
           ))}
         </TabsList>
         <TabsContent value="sli" className="mt-4"><SliPanel embedded /></TabsContent>

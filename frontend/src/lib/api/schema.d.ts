@@ -3256,7 +3256,7 @@ export interface operations {
                 "x-duipata-actor"?: string | null;
             };
             path: {
-                name: "collector_outage" | "kill_worker" | "kill_api1" | "llm_outage" | "split_sampler";
+                name: "collector_outage" | "kill_worker" | "kill_api1" | "llm_outage" | "split_sampler" | "exemplars_off" | "exemplars_on";
             };
             cookie?: never;
         };
