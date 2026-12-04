@@ -42,7 +42,14 @@ function Links({ onNavigate }: { onNavigate?: () => void }) {
 /** Desktop rail: logo, the §1.11 routes, an active marker in amber (where the human is looking). */
 export function SideNav() {
   return (
-    <aside className="sticky top-0 hidden h-dvh w-64 shrink-0 flex-col gap-6 border-r border-line bg-surface px-3 py-5 md:flex" aria-label="Primary">
+    <aside
+      className="sticky top-0 hidden h-dvh w-64 shrink-0 flex-col gap-6 overflow-y-auto border-r border-line bg-surface px-3 py-5 md:flex"
+      style={{
+        paddingTop: "max(1.25rem, env(safe-area-inset-top))",
+        paddingBottom: "max(1.25rem, env(safe-area-inset-bottom))",
+      }}
+      aria-label="Primary"
+    >
       <Link href="/" className="px-2 no-underline" aria-label="DuiPata, command center"><Logo /></Link>
       <nav aria-label="Console"><Links /></nav>
       <p className="mt-auto px-2 text-xs text-muted-2">Green is the machine. Amber is the human.</p>
@@ -58,7 +65,15 @@ export function MobileNav() {
       <SheetTrigger asChild>
         <Button variant="outline" size="icon" className="size-11 md:hidden" aria-label="Open the menu"><Menu className="size-5" aria-hidden /></Button>
       </SheetTrigger>
-      <SheetContent side="left" className="w-72 gap-0 bg-surface p-0">
+      <SheetContent
+        side="left"
+        className="w-72 gap-0 overflow-y-auto bg-surface p-0"
+        style={{
+          paddingTop: "env(safe-area-inset-top, 0px)",
+          paddingBottom: "env(safe-area-inset-bottom, 0px)",
+          paddingLeft: "env(safe-area-inset-left, 0px)",
+        }}
+      >
         <SheetHeader className="border-b border-line p-4">
           <SheetTitle><Logo /></SheetTitle>
           <SheetDescription className="sr-only">Console navigation</SheetDescription>
