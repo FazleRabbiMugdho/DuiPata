@@ -59,6 +59,13 @@ def run_pipeline(row: dict[str, Any], app: wiring.App) -> None:
     ctx.scratch.update(
         scenario=payload.get("scenario"), reading=payload.get("reading"), variant=payload.get("variant")
     )
+    # adapter side: read the fixture files once and hand the typed bundle to the (pure) Collect stage; pin the clock
+    from adapters.fixtures.loader import load_bundle
+
+    bundle = load_bundle(payload["scenario"], payload.get("reading") or "corrected", payload.get("variant"))
+    ctx.scratch.update(bundle=bundle, kind=bundle.kind)
+    if hasattr(app.ports.clock, "set"):
+        app.ports.clock.set(bundle.clock_time())
     app.runner().run(ctx)
 
 
