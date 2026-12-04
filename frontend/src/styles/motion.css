@@ -10,7 +10,7 @@
 @keyframes m23-flash { 0% { background: color-mix(in oklab, var(--accent) 38%, transparent); } 100% { background: transparent; } }
 .m23-flash { animation: m23-flash var(--dur-slowest) var(--ease-out) both; }
 /* ---- M24 refusal-stamp 260 ms ---- */
-@keyframes m24-stamp { 0% { transform: scale(1.5) rotate(-12deg); opacity: 0; } 70% { transform: scale(.96) rotate(-8deg); opacity: 1; } 100% { transform: scale(1) rotate(-8deg); } }
+@keyframes m24-stamp { 0% { transform: scale(1.04); opacity: 0; } 70% { transform: scale(.99); opacity: 1; } 100% { transform: none; } }
 .m24-stamp { animation: m24-stamp 260ms var(--ease-out) both; }
 /* ---- M26 replay-step 220 ms ---- */
 @keyframes m26-step { from { background: color-mix(in oklab, var(--brand) 22%, transparent); } to { background: transparent; } }

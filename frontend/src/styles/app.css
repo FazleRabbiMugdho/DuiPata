@@ -35,6 +35,8 @@ code, kbd, samp, pre, .mono { font-family: var(--font-mono); font-variant-numeri
 :focus-visible { outline: var(--focus-ring); outline-offset: 2px; }   /* M30: 150 ms ring, amber so it never hides on green */
 a { color: var(--brand); text-underline-offset: 3px; text-decoration-thickness: 1px; }
 button, [role="button"], a.btn, summary { min-height: var(--target-min); }
+/* switch keeps its own 18px track; its ::after already widens the hit area */
+button[role="switch"] { min-height: 0; }
 button, a, [role="button"], summary { touch-action: manipulation; }
 button, [role="button"], [role="tab"] {
   user-select: none;

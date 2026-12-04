@@ -37,6 +37,22 @@ make migrate seed
 
 Stop everything with `make down`.
 
+No `make` (for example Windows without Git Bash tools)? Run the compose command directly:
+
+```bash
+docker compose --env-file .env -f infra/docker-compose.yml --profile full up -d --build   # make up
+docker compose --env-file .env -f infra/docker-compose.yml --profile full down            # make down
+```
+
+| URL | What |
+|---|---|
+| http://localhost:3001 | Web console (Next.js) |
+| http://localhost:8080 | API through the nginx load balancer (`/healthz`, `/ready`, `/docs`) |
+| http://localhost:8001 / :8002 | `api1` / `api2` directly |
+| http://localhost:3000 | Grafana (`--profile full`) |
+| http://localhost:9090 | Prometheus |
+| localhost:5432 | PostgreSQL |
+
 ## Configuration — what judges can change
 
 Every threshold lives in `config/`, never in code. `core/config.py` hashes the set into a snapshot id that every incident records.
@@ -76,15 +92,49 @@ python scripts/reseed_and_rename.py --seed 424242
 
 ## AI approach
 
-The model is `qwen3:8b` through Ollama with structured outputs (`reasoning: llm`). It receives the incident window, the normalised observations, candidate changes and the allowed action ladder. It returns a ranked attribution and, later, a plan selected from the ladder.
+Reasoning is one port (`reasoning`) with three adapters: `llm`, `rules`, `fault`. The `llm` adapter is a provider chain:
 
-The rules engine still decides when the model cannot: schema-invalid output, invented evidence IDs, out-of-policy actions, repeated identical plans, a breaker-open state, or budget exhaustion. Those paths fall back to deterministic rules and are recorded as such. A prompt is not a guardrail: model output passes five code layers (schema, evidence existence, policy, safety chain, budget) before an action exists, and every refusal names its layer.
+```mermaid
+flowchart LR
+  P[Groq llama-3.3-70b-versatile] -->|error / breaker open / fault| F[Ollama qwen3:8b local]
+  F -->|unavailable| R[Deterministic rules engine]
+```
 
-One observed limitation: the model may read `hotfix:` as intent to mitigate. DuiPata records that intent but still applies `human_recency`, so a change made minutes ago requires a human approval rather than an automatic revert. A model citing an ID that does not exist in the store is rejected by the evidence layer before a plan is shown.
+- **Primary:** Groq (`GROQ_API_KEY`), model `llama-3.3-70b-versatile`. **Fallback:** local Ollama (`OLLAMA_HOST`, default `qwen3:8b`). **Last resort:** the rules engine. Providers, models and the circuit breaker (2 failures in 60 s opens it for 120 s) are set in `config/agent.yaml`. Any Ollama model works, for example `llama3.3` after `ollama pull llama3.3` (about 43 GB; use `llama3.1:8b` on a laptop).
+- `POST /faults/llm_outage` (needs `DUIPATA_DEMO=1`) forces the primary open for 120 s to show the fallback.
+- The model receives the incident window, normalised observations, candidate changes and the allowed action ladder. It returns a ranked attribution and, later, a plan selected from the ladder.
+- The rules engine decides when the model cannot: schema-invalid output, invented evidence IDs, out-of-policy actions, repeated identical plans, breaker-open state, or budget exhaustion. Those paths are recorded as such. A prompt is not a guardrail: model output passes five code layers (schema, evidence existence, policy, safety chain, budget) before an action exists, and every refusal names its layer.
+- Where AI is load-bearing: mapping log lines to mesh failure modes, reading config diffs for intent, correlating a trace to the owning service, and writing the operator narrative with stated uncertainty.
 
-## Architecture
+One observed limitation: the model may read `hotfix:` as intent to mitigate. DuiPata records that intent but still applies `human_recency`, so a change made minutes ago requires human approval rather than an automatic revert.
 
-Hexagonal, one composition root:
+## System architecture
+
+### Runtime view
+
+```mermaid
+flowchart TB
+  U[Operator browser] --> WEB[web: Next.js console :3001]
+  WEB -->|REST + role headers| LB[nginx LB :8080]
+  LB --> A1[api1 FastAPI]
+  LB --> A2[api2 FastAPI]
+  A1 & A2 --> CORE[core: pipeline, lifecycle, guardrails, saga]
+  W[worker: outbox consumer + timers] --> CORE
+  CORE --> PG[(PostgreSQL: events, outbox, projections, platform_state)]
+  CORE --> PORTS{{Ports}}
+  PORTS --> TEL[telemetry: fixtures or Prometheus/Loki/Tempo]
+  PORTS --> CHG[changes: fixtures or local git]
+  PORTS --> LLM[reasoning: Groq / Ollama / rules]
+  PORTS --> REM[remediation: simulated or git PR]
+  PORTS --> NOT[notification: log or webhook]
+  OTEL[OTel Collector] --> TEL
+```
+
+- **Two API instances behind nginx** demonstrate failover. A deliberate `503` (`READ_ONLY_MODE`, `NOT_READY`) is passed through as JSON, not retried.
+- **The worker** consumes the transactional outbox: it executes actions, runs verify-after hold timers, sends notifications and fires approval timeouts. Killing it mid-action yields one effect, because actions carry idempotency keys.
+- **PostgreSQL** is the single source of truth. If it is down, the API serves cached reads and refuses writes with `503 READ_ONLY_MODE`.
+
+### Layers
 
 ```
 api/ worker/        driving adapters (FastAPI, outbox consumer)
@@ -96,6 +146,68 @@ adapters/           telemetry, changes, reasoning, remediation, store, clock, no
   wiring.py         the only place that reads config/adapters.yaml and builds a port
 ```
 
+`import-linter` (`backend/importlinter.ini`) enforces that `core/` never imports `adapters/`.
+
+### Incident lifecycle
+
+```mermaid
+stateDiagram-v2
+  [*] --> DETECTED
+  DETECTED --> ATTRIBUTING
+  ATTRIBUTING --> ATTRIBUTED
+  ATTRIBUTING --> NEEDS_REVIEW: abstain
+  ATTRIBUTED --> PLANNING
+  PLANNING --> AWAITING_APPROVAL: guard requires a human
+  PLANNING --> EXECUTING: auto-allowed at this autonomy level
+  AWAITING_APPROVAL --> EXECUTING: approve
+  AWAITING_APPROVAL --> ESCALATED: reject, escalate or timeout
+  EXECUTING --> VERIFYING
+  VERIFYING --> RESOLVED: indicator recovered
+  VERIFYING --> ESCALATED: remediation failed again
+  RESOLVED --> [*]
+```
+
+Closure is refused (`409 VERIFICATION_REQUIRED`) until the indicator has recovered. A second failed remediation escalates with the evidence bundle; it never loops.
+
+### Approval sequence
+
+```mermaid
+sequenceDiagram
+  participant Op as Operator
+  participant API
+  participant Guards as Safety chain
+  participant Store as PostgreSQL
+  participant Wk as Worker
+  Op->>API: POST /incidents/{id}/approvals (role + rationale)
+  API->>Guards: re-run chain on exact args (hash)
+  Guards-->>API: PASS / REQUIRE_APPROVAL / REFUSE
+  API->>Store: append event + outbox row
+  Wk->>Store: claim outbox row
+  Wk->>Wk: execute action, hold, verify indicator
+  Wk->>Store: append verified / failed event
+  Op->>API: POST /incidents/{id}/closure
+```
+
+### Safety chain (code, not prompt)
+
+Guards run in the order in `config/safety_chain.yaml` and stop at the first refusal: human recency, controller conflict, approval, blast radius, idempotency, kill switch, reversibility, budget. The kill switch drops every incident to L0 within one agent step.
+
+### Ports and adapters
+
+| Port | Adapters | Default |
+|---|---|---|
+| metrics / logs / traces | `fixture`, `prometheus` / `loki` / `tempo` | fixture |
+| changes | `fixture`, `git_local` | fixture |
+| reasoning | `llm`, `rules`, `fault` | llm |
+| remediation | `simulated`, `git_pr` | simulated |
+| notification | `log`, `webhook_local` | log |
+| audit_store | `postgres`, `sqlite_test` | postgres |
+| clock | `fixture`, `system` | fixture |
+
+Swap one from S10 or `PUT /adapters`; it is recorded as an `adapter_swapped` event.
+
+### Patterns
+
 | Pattern | Where |
 |---|---|
 | Hexagonal ports and adapters | `backend/core/ports/`, `backend/adapters/`, `backend/wiring.py` |
@@ -103,9 +215,47 @@ adapters/           telemetry, changes, reasoning, remediation, store, clock, no
 | Saga with compensating steps | `backend/core/saga/`, `backend/adapters/remediation/` |
 | Guardrails outside the model | `backend/core/plan/`, `backend/core/safety/`, `config/safety_chain.yaml` |
 | SLI from raw series | `backend/core/collect/`, `backend/core/observe/`, `config/slo.yaml` |
+| Resilience (circuit breaker, bulkhead, retry budget) | `backend/adapters/resilience.py` |
 | Projections rebuilt from events | `backend/core/projections.py` |
 
 C4 context and container diagrams: [`docs/c4/context.md`](docs/c4/context.md), [`docs/c4/container.md`](docs/c4/container.md). Decisions and rejected alternatives: [`docs/adr/`](docs/adr/).
+
+## Repository layout
+
+| Path | Contents |
+|---|---|
+| `backend/` | FastAPI app (`api/`), worker, `core/` domain, `adapters/`, migrations, tests |
+| `frontend/` | Next.js console, Playwright e2e (`frontend/e2e/`) |
+| `config/` | YAML thresholds, ladder, safety chain, adapters |
+| `infra/` | Compose file, Dockerfiles, nginx, Grafana, fault scripts (`infra/faults/`) |
+| `scripts/` | `run_scenarios.py`, `demo_reset.py`, `reseed_and_rename.py`, `chaos.sh` |
+| `data/` | Fixtures, seeded reseed roots, run reports |
+| `docs/` | ADRs, C4, evidence, audit, research notes |
+| `hackathon-materials/` | Organiser pack: statement, fixtures, acceptance cases |
+
+## Testing and verification
+
+```bash
+make check      # ruff, pytest, import-linter, eslint, tsc, fixture and case checks
+make e2e        # Playwright (set E2E_FULL=1 for the live-stack specs)
+uv --directory backend run python ../scripts/run_scenarios.py --all   # 36 scenario rows against the live stack
+```
+
+[`docs/AUDIT.md`](docs/AUDIT.md) lists every edge case (E1–E30) and step test (HP, BD, CH, GR) with live evidence. [`docs/EVIDENCE.md`](docs/EVIDENCE.md) labels each claim implemented, simulated, measured or proposed.
+
+## Troubleshooting
+
+| Symptom | Fix |
+|---|---|
+| `make: command not found` | Use the `docker compose` commands in Quick start |
+| UI change not showing | `web` is a built image: rebuild with `docker compose ... up -d --build web`, then hard-refresh |
+| Approve says `VALIDATION_FAILED` | The rationale box is mandatory for approve, reject and escalate |
+| Buttons disabled with "requires platform-engineer" | Switch role in the top bar |
+| LLM calls fail | Check `GROQ_API_KEY` and that Ollama is reachable at `OLLAMA_HOST`; the system falls back to rules and still works |
+| `POST /faults/*` forbidden | Set `DUIPATA_DEMO=1`; only `llm_outage` works inside containers, run the others from `infra/faults/` on the host |
+| Port 3001 refuses | Another process holds it; stop it or change the web port mapping |
+
+Never commit `.env`; it holds `GROQ_API_KEY`. `.env.example` has placeholders only.
 
 ## External dependencies and versions
 
@@ -128,6 +278,8 @@ Pinned by `uv.lock` and `pnpm-lock.yaml`; infrastructure images by `infra/docker
 - J's shipped seed is designed not to page; the runner checks that no burn is reported.
 - Calibration is against the public acceptance oracle, not organiser ground truth.
 - One machine, one PostgreSQL; the second API instance and nginx demonstrate failover, not production HA.
+- `PUT /adapters` changes only the API instance that handled it; `config/` is baked into the image, not shared.
+- Fault scripts other than `llm_outage` need the host (the API image has no docker or `infra/`).
 - Full observability profile (`--profile full`), `scripts/chaos.sh`, and post-polish Playwright `E2E_FULL=1` re-verification remain pending Docker rebuild (see `docs/EVIDENCE.md`).
 
 ## Scenarios

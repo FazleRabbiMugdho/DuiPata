@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from datetime import UTC, datetime
 from typing import Any
 
 from adapters.resilience import CircuitBreaker
@@ -20,7 +21,18 @@ def _build_provider(name: str, cfg: ConfigBundle) -> Any:
     return OllamaReasoningAdapter(cfg)
 
 
-def _build_llm(cfg: ConfigBundle, **_: Any) -> Any:
+def _forced_open_probe(audit_store: Any) -> Any:
+    if audit_store is None:
+        return None
+
+    def probe() -> bool:
+        st = audit_store.platform_state_get("reasoning_forced_open")
+        return bool(st) and datetime.fromisoformat(str(st["until"])) > datetime.now(UTC)
+
+    return probe
+
+
+def _build_llm(cfg: ConfigBundle, audit_store: Any = None, **_: Any) -> Any:
     llm_cfg = cfg.agent.reasoning.llm
     provider = str(llm_cfg.get("provider", "ollama")).lower()
     fallback_provider = str(llm_cfg.get("fallback_provider", "")).lower()
@@ -39,6 +51,7 @@ def _build_llm(cfg: ConfigBundle, **_: Any) -> Any:
             primary_breaker=primary_breaker,
             primary_provider=provider,
             fallback_provider=fallback_provider,
+            forced_open=_forced_open_probe(audit_store),
         )
     return primary
 

@@ -92,7 +92,7 @@
   /* evidence label (14D): emerald / royal violet / cobalt / warm bronze */
   --ev-implemented: #156F43; --ev-implemented-bg: #E2F3EA;
   --ev-simulated: #632DBB; --ev-simulated-bg: #EFE8FB;
-  --ev-measured: #1361A3; --ev-measured-bg: #E3EFFB;
+  --ev-measured: #0E4F87; --ev-measured-bg: #E3EFFB;
   --ev-proposed: #75561D; --ev-proposed-bg: #F7EFE0;
   /* decision source: violet AI / cobalt rule / ochre human / vermilion refused */
   --src-ai: #632DBB; --src-ai-bg: #EFE8FB;

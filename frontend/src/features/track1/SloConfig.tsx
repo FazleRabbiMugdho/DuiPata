@@ -96,7 +96,7 @@ export function SloConfig() {
               <button
                 type="submit"
                 disabled={!canSave || !dirty || !objValid || save.isPending}
-                className="inline-flex min-h-11 w-full items-center justify-center rounded-md bg-human px-4 text-sm font-semibold text-on-accent disabled:cursor-not-allowed disabled:opacity-50"
+                className="inline-flex min-h-11 w-full items-center justify-center rounded-md bg-human px-4 text-sm font-semibold text-on-accent disabled:cursor-not-allowed disabled:bg-surface-2 disabled:text-muted-foreground disabled:ring-1 disabled:ring-inset disabled:ring-[var(--line)]"
               >
                 {save.isPending ? "Saving…" : "Save as new snapshot"}
               </button>
