@@ -1,7 +1,7 @@
 /* Inline copy of kit.json so pages work over file:// (fetch is blocked there). Regenerate both together. */
 window.KIT = {
  "meta": {
-  "product": "CHA-BAGAN OPS AI",
+  "product": "DuiPata",
   "version": "1.0.0",
   "generated": "2026-12-04",
   "recommended": {

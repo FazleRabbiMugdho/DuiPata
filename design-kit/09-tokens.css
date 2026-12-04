@@ -1,4 +1,4 @@
-/* CHA-BAGAN OPS AI design tokens: recommended picks P1 Night Estate + F2 Hyperlegible Night.
+/* DuiPata design tokens: recommended picks P1 Night Estate + F2 Hyperlegible Night.
    Token NAMES are stable across every option in kit.json: to switch palette or fonts, copy that
    option's values from kit.json into the same names. No renaming in the app.
    Contrast: every text token passes WCAG AA (>= 4.5:1) on --surface and on its own -bg tint, both themes.

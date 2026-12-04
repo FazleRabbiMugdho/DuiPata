@@ -1,4 +1,4 @@
-# Brief: CHA-BAGAN OPS AI console
+# Brief: DuiPata console
 
 ## Problem and concept
 
