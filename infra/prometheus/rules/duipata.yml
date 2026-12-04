@@ -44,9 +44,9 @@ groups:
   - name: duipata-own-slo
     rules:
       - record: duipata:api_error_ratio:rate5m
-        expr: sum(rate(duipata_http_requests_total{code=~"5.."}[5m])) / sum(rate(duipata_http_requests_total[5m]))
+        expr: sum(rate(duipata_http_requests_total{code=~"5..",code!="501"}[5m])) / sum(rate(duipata_http_requests_total[5m]))
       - record: duipata:api_error_ratio:rate1h
-        expr: sum(rate(duipata_http_requests_total{code=~"5.."}[1h])) / sum(rate(duipata_http_requests_total[1h]))
+        expr: sum(rate(duipata_http_requests_total{code=~"5..",code!="501"}[1h])) / sum(rate(duipata_http_requests_total[1h]))
       - alert: DuiPataOwnSloBurn
         expr: duipata:api_error_ratio:rate1h > (14.4 * 0.01) and duipata:api_error_ratio:rate5m > (14.4 * 0.01)
         for: 0m

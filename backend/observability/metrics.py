@@ -77,7 +77,7 @@ class OwnStats:
         q = lambda p: round(d[min(len(d) - 1, int(p * len(d)))] * 1000, 2)  # noqa: E731
         return {
             "requests": len(d),
-            "errors_5xx": sum(1 for x in c if x >= 500),
+            "errors_5xx": sum(1 for x in c if x >= 500 and x != 501)  # 501 NOT_BUILT is an honest answer, not a failure,
             "p50_ms": q(0.50),
             "p95_ms": q(0.95),
             "p99_ms": q(0.99),

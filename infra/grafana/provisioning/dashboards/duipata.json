@@ -56,7 +56,7 @@
       },
       "targets": [
         {
-          "expr": "sum(rate(duipata_http_requests_total{code=~\"5..\"}[5m])) / sum(rate(duipata_http_requests_total[5m]))",
+          "expr": "sum(rate(duipata_http_requests_total{code=~\"5..\",code!=\"501\"}[5m])) / sum(rate(duipata_http_requests_total[5m]))",
           "legendFormat": "5xx share",
           "refId": "A"
         }

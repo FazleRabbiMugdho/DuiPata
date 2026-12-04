@@ -367,3 +367,12 @@ def test_a_chain_that_ends_marks_the_stage_and_the_run_with_the_reason(config, s
         and got["stage.attribute"].attributes["chain_ended_reason"] == "stage not built yet"
     )
     assert got["pipeline.run"].attributes["chain_ended_stage"] == "attribute"
+
+
+def test_a_501_not_built_is_not_an_own_slo_failure_but_a_500_is() -> None:
+    from observability.metrics import OwnStats
+
+    o = OwnStats()
+    for code in (200, 200, 501, 501, 500, 503):
+        o.add(0.01, code)
+    assert o.summary()["errors_5xx"] == 2
