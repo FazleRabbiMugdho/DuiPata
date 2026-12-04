@@ -1,6 +1,6 @@
 "use client"
 
-import { useMemo, useState, type CSSProperties } from "react"
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react"
 import { useParams } from "next/navigation"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import {
@@ -92,6 +92,10 @@ export function PlanSafety({
   const [verifyRationale, setVerifyRationale] = useState("")
   const [lifecycleReason, setLifecycleReason] = useState("")
   const [apiError, setApiError] = useState<NormalizedApiError | null>(null)
+  const errorRef = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (apiError) errorRef.current?.scrollIntoView({ block: "center", behavior: "smooth" })
+  }, [apiError])
   const [lastOutcomeMsg, setLastOutcomeMsg] = useState<string | null>(null)
 
   const { data: autonomy } = useQuery({
@@ -403,8 +407,9 @@ export function PlanSafety({
 
       {apiError ? (
         <Card
+          ref={errorRef}
           role="alert"
-          className="m24-stamp border-[var(--danger)] bg-[var(--surface-2)]"
+          className="m24-stamp scroll-mt-24 border-[var(--danger)] bg-[var(--surface-2)]"
         >
           <CardHeader className="pb-2">
             <CardTitle className="flex flex-wrap items-center justify-between gap-2 text-sm">
@@ -824,6 +829,7 @@ export function PlanSafety({
                     rows={3}
                     value={rationale}
                     onChange={(e) => setRationale(e.target.value)}
+                    aria-invalid={apiError?.detail?.field === "rationale" && !rationale.trim()}
                     placeholder="Record why you approve, reject, or escalate these exact args..."
                   />
                 </div>

@@ -30,7 +30,9 @@ test.describe("A happy path", () => {
 
     await page.getByRole("combobox", { name: /Role:/ }).click()
     await page.getByRole("option", { name: /Platform engineer/ }).click()
+    await page.getByLabel(/Operator rationale/).fill("e2e: exact args reviewed")
     await page.getByRole("button", { name: /^Approve/ }).click()
+    await page.getByRole("button", { name: /^Execute/ }).click()
     await expect(page.getByText("VERIFYING", { exact: false }).first()).toBeVisible({ timeout: 30_000 })
 
     await page.getByRole("combobox", { name: /Role:/ }).click()

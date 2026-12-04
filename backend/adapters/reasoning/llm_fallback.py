@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import logging
+from collections.abc import Callable
 from typing import Any
 
 from adapters.resilience import CircuitBreaker
@@ -22,16 +23,20 @@ class FallbackReasoningAdapter:
         primary_breaker: CircuitBreaker | None = None,
         primary_provider: str = "groq",
         fallback_provider: str = "ollama",
+        forced_open: Callable[[], bool] | None = None,
     ) -> None:
         self.primary = primary
         self.fallback = fallback
         self.primary_breaker = primary_breaker
         self.primary_provider = primary_provider
         self.fallback_provider = fallback_provider
+        self.forced_open = forced_open  # POST /faults/llm_outage: skip the primary while True
         self._last_used: str = "primary"
 
     def _call(self, method: str, arg: dict[str, Any]) -> RawModelOutput:
         try:
+            if self.forced_open is not None and self.forced_open():
+                raise RuntimeError("reasoning forced open by fault injection")
             fn = getattr(self.primary, method)
             if self.primary_breaker is not None:
                 out = self.primary_breaker.call(fn, arg)
@@ -49,6 +54,8 @@ class FallbackReasoningAdapter:
 
     def status(self) -> dict[str, Any]:
         pb_state = self.primary_breaker.state if self.primary_breaker is not None else "closed"
+        if self.forced_open is not None and self.forced_open():
+            pb_state = "open"
         using_fallback = pb_state == "open" or self._last_used == "fallback"
         active_adapter = self.fallback if using_fallback else self.primary
         return {

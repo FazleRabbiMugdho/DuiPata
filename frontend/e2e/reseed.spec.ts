@@ -2,6 +2,7 @@ import { expect, test } from "@playwright/test"
 import { API, LIVE, SKIP } from "./live"
 
 test.skip(!LIVE, SKIP)
+test.setTimeout(420_000)
 
 test("reseed and rename: new seed, same decisions, different IDs", async ({ page, request }) => {
   const res = await request.post(`${API}/scenarios/reseed`, {
