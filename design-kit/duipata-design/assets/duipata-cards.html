@@ -1,0 +1,64 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>DuiPata · Cards</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0B1210;--s:#121C18;--s2:#182520;--l:#263A32;--ink:#E7EFE9;--m:#8DA59A;--g:#5FD48A;--a:#F2B544;--r:#E5624A;--lf:#2F7A55;--sf:Fraunces,Georgia,serif;--mo:"IBM Plex Mono",ui-monospace,monospace;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:light){:root{--bg:#F4F1E6;--s:#FFFDF5;--s2:#EDE9D7;--l:#D2CDB4;--ink:#17241E;--m:#5B6F64;--g:#1F8F54;--a:#B97A06;--r:#C2432D}}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,sans-serif}
+.wrap{max-width:1100px;margin:auto;padding:24px 16px 80px}
+h1,h3{font-family:var(--sf);margin:0}h1{font-size:clamp(32px,6vw,52px);line-height:1}h3{font-size:18px}
+.k,figcaption{font:500 11px var(--mo);letter-spacing:.12em;text-transform:uppercase;color:var(--m)}
+.g{display:grid;gap:22px 16px;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));margin-top:26px}
+figure{margin:0}figcaption{margin-top:8px}
+.c{position:relative;padding:22px 20px 18px;border:1px solid var(--l);background:linear-gradient(160deg,var(--s2),var(--s));overflow:hidden}
+.mo{font:400 12px var(--mo);color:var(--m)}
+.big{font:700 50px/1 var(--sf)}.big small{font:500 12px var(--mo);color:var(--m)}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.leaf{border-radius:6px 42px 6px 42px}
+.leaf::after{content:"";position:absolute;right:0;top:0;width:100px;height:100px;opacity:.5;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' fill='none' stroke='%2373c99a' stroke-opacity='.4'%3E%3Cpath d='M100 0L25 75M84 16v26M68 32v24M52 48v20M84 16H60M68 32H46'/%3E%3C/svg%3E")}
+.tag{display:inline-block;font:500 11px var(--mo);letter-spacing:.1em;padding:3px 16px 3px 20px;margin:-22px 0 10px -20px;background:var(--r);color:#fff;clip-path:polygon(0 0,100% 0,calc(100% - 8px) 50%,100% 100%,0 100%)}
+.tag.a{background:var(--a);color:#1b1405}.tag.g{background:var(--g);color:#06150c}
+.btn{font:500 13px var(--mo);border-radius:99px;padding:9px 16px;border:1px solid var(--l);background:none;color:var(--ink)}.btn.p{background:var(--a);border-color:var(--a);color:#1b1405}
+/* 1 */.ring{position:relative;width:92px;height:92px}.ring svg{transform:rotate(-90deg)}.ring b{position:absolute;inset:0;display:grid;place-items:center;font:700 14px var(--mo)}
+.ring i{position:absolute;inset:0;border:2px solid var(--r);border-radius:50%;opacity:0;animation:rp 2.4s infinite}.ring i+i{animation-delay:1.2s}@keyframes rp{0%{transform:scale(.6);opacity:.7}100%{transform:scale(1.45);opacity:0}}
+/* 2 */.am{border-color:var(--a)}.stamp{position:absolute;right:12px;bottom:64px;transform:rotate(-9deg);border:2px solid var(--a);color:var(--a);font:700 12px var(--mo);letter-spacing:.14em;padding:3px 9px;border-radius:4px}
+.pill{display:block;font:12px var(--mo);background:var(--s);border:1px dashed var(--l);border-radius:6px;padding:8px;margin:10px 0}.pill s{color:var(--r)}.pill em{color:var(--g);font-style:normal}
+/* 3 */.lv{display:grid;grid-template-columns:repeat(25,1fr);gap:3px;margin:14px 0 8px}.lv i{aspect-ratio:1/1.5;border-radius:0 100% 0 100%;background:var(--l)}.lv i:first-child{background:linear-gradient(to top,var(--a) 32%,var(--l) 32%)}
+/* 4 */.st{display:flex;align-items:flex-end;gap:6px;height:74px;margin:10px 0}.st div{flex:1;background:var(--l);border-radius:3px 3px 0 0;font:500 11px var(--mo);color:var(--m);padding:4px}.st div:nth-child(1){height:25%}.st div:nth-child(2){height:50%;background:var(--g);color:#06150c}.st div:nth-child(3){height:75%}.st div:nth-child(4){height:100%}
+/* 5 */.led{list-style:none;margin:8px 0 0;padding:0;font:12px var(--mo)}.led li{display:flex;gap:8px;padding:7px 0;border-top:1px dotted var(--l)}.led li:before{content:"✓";color:var(--g)}
+/* 6 ticket */.tk{border-radius:10px;padding-bottom:0}.tk:before,.tk:after{content:"";position:absolute;top:56%;width:20px;height:20px;border-radius:50%;background:var(--bg);border:1px solid var(--l)}.tk:before{left:-11px}.tk:after{right:-11px}
+.tk .stub{margin:16px -20px 0;border-top:2px dashed var(--l);padding:12px 20px;font:12px var(--mo);display:flex;justify-content:space-between;color:var(--m)}
+/* 7 ledger */.lb{border-radius:3px 12px 12px 3px;font-family:var(--sf);font-style:italic;padding-left:52px;background:repeating-linear-gradient(var(--s) 0 27px,var(--l) 27px 28px);border-left:6px solid var(--lf)}
+.lb:before{content:"";position:absolute;left:38px;top:0;bottom:0;border-left:1.5px solid var(--r);opacity:.7}.lb p{margin:0;line-height:28px}
+/* 8 chest */.ch{text-align:center;border-radius:4px;outline:1.5px solid var(--l);outline-offset:-8px;padding:28px 20px;background:var(--s2)}.ch b{display:block;font:700 22px var(--mo);letter-spacing:.18em;color:var(--g)}.ch span{font:11px var(--mo);letter-spacing:.2em;color:var(--m)}
+/* 9 contour */.ct{border-radius:18px}.ct svg{position:absolute;inset:0;width:100%;height:100%;color:var(--g);opacity:.2}.ct>*:not(svg){position:relative}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--r);box-shadow:0 0 0 5px color-mix(in srgb,var(--r) 25%,transparent)}
+/* 10 lantern */.ln{border-radius:26px;border-color:var(--a);box-shadow:0 0 0 1px var(--a),0 0 44px -6px color-mix(in srgb,var(--a) 55%,transparent);background:radial-gradient(circle at 50% 0,color-mix(in srgb,var(--a) 26%,var(--s2)),var(--s) 70%);text-align:center}
+.ln:before{content:"";display:block;width:2px;height:22px;background:var(--a);margin:-22px auto 12px}
+/* 11 chips */.chip{display:flex;align-items:center;gap:10px;border:1px solid var(--l);border-left:5px solid var(--r);background:var(--s);border-radius:4px 16px 4px 16px;padding:10px 14px;margin-bottom:8px;font:12px var(--mo)}.chip.a{border-left-color:var(--a)}.chip.g{border-left-color:var(--g)}.chip b{margin-left:auto;color:var(--m);font-weight:400}
+/* 12 stack */.sk{height:150px;position:relative}.sk div{position:absolute;inset:0;border:1px solid var(--l);border-radius:6px 30px 6px 30px;background:var(--s2);padding:16px;font:12px var(--mo)}.sk div:nth-child(1){transform:translateY(-14px) scale(.9);opacity:.5}.sk div:nth-child(2){transform:translateY(-7px) scale(.95);opacity:.8}.sk div:nth-child(3){border-color:var(--g)}
+/* 13 kill */.kl{border-radius:14px;border:2px solid var(--r);background:repeating-linear-gradient(45deg,var(--s) 0 14px,color-mix(in srgb,var(--r) 12%,var(--s)) 14px 28px);text-align:center}
+.kl .sw{width:84px;height:40px;margin:12px auto;border-radius:99px;background:var(--l);position:relative;border:2px solid var(--m)}.kl .sw:after{content:"";position:absolute;left:3px;top:3px;width:30px;height:30px;border-radius:50%;background:var(--m)}
+/* 14 vine */.vn{border-radius:6px 36px 6px 36px;padding-left:44px}.vn:before{content:"";position:absolute;left:21px;top:20px;bottom:20px;border-left:2px solid var(--lf)}.vn li{list-style:none;position:relative;margin:0 0 14px;font:12px var(--mo)}.vn ul{margin:0;padding:0}
+.vn li:before{content:"";position:absolute;left:-30px;top:3px;width:12px;height:12px;border-radius:0 100% 0 100%;background:var(--g)}.vn li.a:before{background:var(--a)}.vn li.n:before{background:var(--l)}
+</style></head><body><div class="wrap">
+<div class="k">DuiPata · design kit 1 of 4</div><h1 style="margin-top:8px">Cards</h1>
+<p class="mo" style="max-width:60ch">Fourteen cards, one family. The leaf cut is the signature; each job adds one more garden object (ticket, ledger, tea-chest label, lantern, vine). Green = machine, amber = human, red = fire only.</p>
+<div class="g">
+<figure><div class="c leaf"><span class="tag">SEV-1 · BURNING</span><div class="row"><div><div class="big">142×<small> burn</small></div><div class="mo">threshold 14.4× · SLI 85.8%</div></div><div class="ring"><i></i><i></i><svg viewBox="0 0 92 92" width="92"><circle cx="46" cy="46" r="36" fill="none" stroke="var(--l)" stroke-width="8"/><circle cx="46" cy="46" r="36" fill="none" stroke="var(--r)" stroke-width="8" stroke-linecap="round" stroke-dasharray="226" stroke-dashoffset="32"/></svg><b>85.8%</b></div></div></div><figcaption>01 Leaf · incident</figcaption></figure>
+<figure><div class="c leaf am"><span class="tag a">OWNER DECIDES</span><h3>Roll back ledger-service cap</h3><code class="pill">maxPending <s>1024</s> → <em>10</em></code><div class="mo">commit a41f9c2 · 4 of 5 signals</div><div class="stamp">AWAITING</div><div class="row" style="justify-content:flex-start;margin-top:14px"><button class="btn p">Approve</button><button class="btn">Hold</button></div></div><figcaption>02 Leaf · approval</figcaption></figure>
+<figure><div class="c leaf"><span class="tag g">ERROR BUDGET</span><div class="big">1.6%<small> used</small></div><div class="lv"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="mo">a basket of 25 leaves</div></div><figcaption>03 Basket · budget</figcaption></figure>
+<figure><div class="c leaf"><span class="tag g">AUTONOMY</span><h3>Terrace L1</h3><div class="st"><div>L0</div><div>L1</div><div>L2</div><div>L3</div></div><div class="mo">Proposes, never acts.</div></div><figcaption>04 Terrace · autonomy</figcaption></figure>
+<figure><div class="c leaf"><span class="tag g">HANDLED</span><ul class="led"><li>Refused scale-up in freeze</li><li>Held second deploy</li><li>Paged platform engineer</li></ul></div><figcaption>05 Leaf · handled</figcaption></figure>
+<figure><div class="c tk"><div class="k">Pluck ticket · INC-A4F3XQ</div><h3 style="margin-top:6px">payments-api 503s</h3><div class="mo" style="margin-top:6px">Awaiting approval · L1</div><div class="stub"><span>№ A4F3XQ</span><span>02:05 BST</span></div></div><figcaption>06 Ticket · perforated</figcaption></figure>
+<figure><div class="c lb"><p>02:05 Burn crossed 14.4×</p><p>02:07 Sardar named the cause</p><p>02:08 Plan sent to owner</p></div><figcaption>07 Ledger book · audit</figcaption></figure>
+<figure><div class="c ch"><span>CHA-BAGAN · GRADE</span><b>SEV-1</b><span>PAYMENTS-API · LOT 142</span></div><figcaption>08 Tea-chest label</figcaption></figure>
+<figure><div class="c ct"><svg><defs><pattern id="p" width="160" height="40" patternUnits="userSpaceOnUse"><path d="M0 20q40-18 80 0t80 0" fill="none" stroke="currentColor"/></pattern></defs><rect width="100%" height="100%" fill="url(#p)"/></svg><div class="k">Service map</div><h3 style="margin:6px 0">ledger-service</h3><span class="dot"></span> <span class="mo">pool exhausted</span></div><figcaption>09 Contour · service</figcaption></figure>
+<figure><div class="c ln"><div class="k" style="color:var(--a)">Human needed</div><h3 style="margin:8px 0">Your call, owner</h3><div class="mo">The sardar has done what it may.</div><button class="btn p" style="margin-top:14px">Open plan</button></div><figcaption>10 Lantern · handoff</figcaption></figure>
+<figure><div><div class="chip"><span>SEV-1</span> payments-api 503s <b>2515m</b></div><div class="chip a"><span>SEV-3</span> queue lag <b>40m</b></div><div class="chip g"><span>OK</span> auth-service <b>—</b></div></div><figcaption>11 Chips · queue rows</figcaption></figure>
+<figure><div class="sk"><div>older incident</div><div>INC-A31 · resolved</div><div>INC-A4F3XQ · swipe for plan →</div></div><figcaption>12 Stack · mobile</figcaption></figure>
+<figure><div class="c kl"><div class="k" style="color:var(--r)">Kill switch</div><div class="sw"></div><div class="mo">Hold to stop the sardar</div></div><figcaption>13 Hazard · kill switch</figcaption></figure>
+<figure><div class="c vn"><ul><li>Alert fired</li><li>Cause named</li><li class="a">Owner approves</li><li class="n">Verify recovery</li></ul></div><figcaption>14 Vine · timeline</figcaption></figure>
+</div></div></body></html>

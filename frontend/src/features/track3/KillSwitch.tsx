@@ -2,7 +2,7 @@
 
 import { useState } from "react"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
-import { KitIcon } from "@/components/domain"
+import { KitIcon, Sprite } from "@/components/domain"
 import { Button } from "@/components/ui/button"
 import {
   Dialog,
@@ -98,10 +98,10 @@ export function KillSwitch({ embedded = false }: { embedded?: boolean } = {}) {
       </Button>
 
       <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent className="sm:max-w-md">
+        <DialogContent className="dp-kill-hazard sm:max-w-md">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
-              <KitIcon name="dp-kill" size={20} className="voice-h" />
+              <Sprite name="lever" size={22} play="once" />
               {killSwitchOn ? "Disable Global Kill Switch" : "Engage Global Kill Switch"}
             </DialogTitle>
             <DialogDescription>

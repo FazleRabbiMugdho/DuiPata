@@ -1,0 +1,53 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>DuiPata · Marks</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0B1210;--s:#121C18;--s2:#182520;--l:#263A32;--ink:#E7EFE9;--m:#8DA59A;--g:#5FD48A;--a:#F2B544;--r:#E5624A;--sf:Fraunces,Georgia,serif;--mo:"IBM Plex Mono",ui-monospace,monospace;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:light){:root{--bg:#F4F1E6;--s:#FFFDF5;--s2:#EDE9D7;--l:#D2CDB4;--ink:#17241E;--m:#5B6F64;--g:#1F8F54;--a:#B97A06;--r:#C2432D}}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,sans-serif}
+.wrap{max-width:1100px;margin:auto;padding:24px 16px 80px}
+h1{font:700 clamp(32px,6vw,52px)/1 var(--sf);margin:8px 0}
+.k,figcaption{font:500 11px var(--mo);letter-spacing:.12em;text-transform:uppercase;color:var(--m)}
+.mo{font:12px var(--mo);color:var(--m)}
+.rule{border:1px solid var(--l);border-left:4px solid var(--a);border-radius:4px 14px 4px 14px;padding:10px 14px;margin:16px 0;font:12px var(--mo);color:var(--m);max-width:70ch}
+.g{display:grid;gap:22px 16px;grid-template-columns:repeat(auto-fill,minmax(290px,1fr))}
+figure{margin:0}figcaption{margin-top:8px}
+.p{position:relative;height:200px;border:1px solid var(--l);border-radius:12px;background:var(--s);padding:16px;overflow:hidden}
+.p h3{font:700 16px var(--sf);margin:0 0 10px}.p i{display:block;height:7px;border-radius:4px;background:var(--l);margin:8px 0;width:90%}.p i+i{width:70%}.p i+i+i{width:80%}
+svg.mk{width:1em;height:1em;vertical-align:-.15em}
+/* 1 seal */.w1 .seal{position:absolute;right:12px;bottom:12px;width:62px;color:var(--a);transform:rotate(-12deg);opacity:.9}
+/* 2 footer */.w2 .ft{position:absolute;left:16px;right:16px;bottom:0;height:34px;border-top:1px dotted var(--l);display:flex;align-items:center;gap:8px;font:11px var(--mo);color:var(--m)}
+/* 3 edge */.w3 .tab{position:absolute;right:0;top:36px;padding:14px 5px;background:var(--lf,#2F7A55);color:#fff;writing-mode:vertical-rl;font:500 10px var(--mo);letter-spacing:.2em;border-radius:8px 0 0 8px}
+/* 4 ribbon */.w4 .rb{position:absolute;left:0;top:0;width:84px;height:84px;overflow:hidden}.w4 .rb span{position:absolute;left:-30px;top:16px;width:120px;text-align:center;transform:rotate(-45deg);background:var(--a);color:#1b1405;font:700 9px var(--mo);letter-spacing:.16em;padding:3px 0}.w4 h3{margin-left:50px}
+/* 5 chip */.chip{display:inline-flex;gap:5px;align-items:center;font:500 10px var(--mo);letter-spacing:.1em;border:1px dashed var(--a);color:var(--a);border-radius:99px;padding:2px 9px;vertical-align:3px;margin-left:8px}
+/* 6 emboss */.w6 .em{position:absolute;right:10px;bottom:6px;width:70px;color:var(--g);opacity:.14}
+/* 7 chart */.w7 svg.ch{width:100%;height:120px}.w7 .cs{position:absolute;right:22px;top:46px;border:1.5px solid var(--a);color:var(--a);font:700 9px var(--mo);letter-spacing:.14em;padding:2px 6px;border-radius:3px;transform:rotate(-6deg)}
+/* 8 letterhead */.w8 .lh{margin:-16px -16px 12px;padding:8px 16px;border-bottom:2px solid var(--g);background:var(--s2);display:flex;justify-content:space-between;align-items:center;font:500 11px var(--mo);color:var(--m)}.w8 .lh b{color:var(--g)}
+/* 9 caption */.w9 .cb{position:absolute;left:0;right:0;bottom:0;padding:5px 12px;background:color-mix(in srgb,var(--bg) 85%,transparent);border-top:1px solid var(--l);font:10px var(--mo);color:var(--m);display:flex;justify-content:space-between}
+/* 10 stub */.w10 .sb{position:absolute;right:0;top:0;bottom:0;width:46px;border-left:2px dashed var(--l);display:grid;place-items:center;background:var(--s2)}.w10 .sb span{writing-mode:vertical-rl;transform:rotate(180deg);font:500 10px var(--mo);letter-spacing:.18em;color:var(--m)}
+/* 11 hover */.w11 .hv{position:absolute;right:12px;bottom:10px;display:flex;gap:6px;align-items:center;font:10px var(--mo);color:var(--g);opacity:0;transform:translateY(6px);transition:.35s cubic-bezier(.2,.8,.2,1)}.w11:hover .hv,.w11:focus-within .hv{opacity:1;transform:none}
+@media print{.w11 .hv{opacity:1;transform:none}}
+/* 12 lockups */.lk{display:flex;gap:22px;align-items:center;flex-wrap:wrap;justify-content:center;height:100%}.lk div{display:flex;align-items:center;gap:8px;color:var(--g)}.lk b{font:700 20px var(--sf);color:var(--ink)}.lk .v{flex-direction:column;gap:2px}.lk .v b{font-size:15px}
+/* 13 dual */.w13 .sg{position:absolute;left:16px;right:16px;bottom:12px;display:flex;gap:10px}.w13 .sg div{flex:1;border-top:1.5px solid var(--g);padding-top:4px;font:10px var(--mo);color:var(--m)}.w13 .sg div+div{border-color:var(--a)}.w13 .sg svg{width:18px;vertical-align:middle}
+</style></head><body><div class="wrap">
+<svg width="0" height="0" style="position:absolute"><defs><symbol id="mk" viewBox="0 0 32 32"><path d="M16 28C6 26 4 14 6 8c8 1 12 8 10 20z" fill="currentColor"/><path d="M16 28c10-2 12-14 10-20-8 1-12 8-10 20z" fill="currentColor" opacity=".7"/><path d="M16 14c-4-4-2-10 0-12 2 2 4 8 0 12z" fill="var(--a)"/></symbol>
+<symbol id="sl" viewBox="0 0 120 120"><defs><path id="rg" d="M60 60m-46 0a46 46 0 1 1 92 0a46 46 0 1 1-92 0"/></defs><circle cx="60" cy="60" r="56" fill="none" stroke="currentColor" stroke-width="4"/><circle cx="60" cy="60" r="33" fill="none" stroke="currentColor"/><text font-family="monospace" font-size="11" font-weight="700" letter-spacing="3" fill="currentColor"><textPath href="#rg">SIMULATED · SAMPLE DATA ·</textPath></text><use href="#mk" x="42" y="42" width="36" height="36"/></symbol></defs></svg>
+<div class="k">DuiPata · design kit 3 of 4</div><h1>Marks</h1>
+<div class="rule">New rules: no full-screen or tiled watermarks. One mark per surface, anchored to a corner or edge, covering under 6% of the area, never behind text. Thirteen options below; pick one or two.</div>
+<div class="g">
+<figure><div class="p w1"><h3>Incident report</h3><i></i><i></i><i></i><svg class="seal"><use href="#sl"/></svg></div><figcaption>01 Corner seal · sample data</figcaption></figure>
+<figure><div class="p w2"><h3>Post-incident</h3><i></i><i></i><i></i><div class="ft"><svg class="mk" style="color:var(--g)"><use href="#mk"/></svg>Proposed by sardar · approved by owner</div></div><figcaption>02 Footer signature</figcaption></figure>
+<figure><div class="p w3"><h3>Command center</h3><i></i><i></i><i></i><div class="tab">DUIPATA · SAMPLE</div></div><figcaption>03 Edge tab</figcaption></figure>
+<figure><div class="p w4"><div class="rb"><span>SAMPLE</span></div><h3>Error budget</h3><i></i><i></i><i></i></div><figcaption>04 Corner ribbon</figcaption></figure>
+<figure><div class="p"><h3>payments-api<span class="chip"><svg class="mk"><use href="#mk"/></svg>SIMULATED</span></h3><i></i><i></i><i></i></div><figcaption>05 Title chip</figcaption></figure>
+<figure><div class="p w6"><h3>Telemetry</h3><i></i><i></i><i></i><svg class="em" viewBox="0 0 32 32"><use href="#mk"/></svg></div><figcaption>06 Embossed leaf · 14%</figcaption></figure>
+<figure><div class="p w7"><h3>Burn rate</h3><svg class="ch" viewBox="0 0 260 120"><path d="M0 100q40-6 80-30t60-4 60-50 60-14" fill="none" stroke="var(--r)" stroke-width="2.5"/><path d="M0 110h260" stroke="var(--l)"/></svg><div class="cs">SIMULATED</div></div><figcaption>07 Chart stamp</figcaption></figure>
+<figure><div class="p w8"><div class="lh"><span><svg class="mk" style="color:var(--g)"><use href="#mk"/></svg> <b>DuiPata</b></span><span>INC-A4F3XQ</span></div><h3>Incident summary</h3><i></i><i></i></div><figcaption>08 Letterhead strip</figcaption></figure>
+<figure><div class="p w9"><h3>Plan and guards</h3><i></i><i></i><i></i><div class="cb"><span>DuiPata · captured 04 Dec 2026</span><span>dui-pata.vercel.app</span></div></div><figcaption>09 Screenshot caption bar</figcaption></figure>
+<figure><div class="p w10"><h3>Approval record</h3><i></i><i></i><i></i><div class="sb"><span>№ A4F3XQ · DUIPATA</span></div></div><figcaption>10 Tear-off stub</figcaption></figure>
+<figure><div class="p w11" tabindex="0"><h3>Hover or print</h3><i></i><i></i><i></i><div class="hv"><svg class="mk"><use href="#mk"/></svg>DuiPata · exported</div></div><figcaption>11 Reveal on hover / print</figcaption></figure>
+<figure><div class="p"><div class="lk"><div><svg class="mk" style="font-size:34px"><use href="#mk"/></svg><b>DuiPata</b></div><div class="v"><svg class="mk" style="font-size:34px"><use href="#mk"/></svg><b>DuiPata</b></div><div><svg class="mk" style="font-size:44px"><use href="#mk"/></svg></div></div></div><figcaption>12 Lockups</figcaption></figure>
+<figure><div class="p w13"><h3>Decision record</h3><i></i><i></i><div class="sg"><div><svg viewBox="0 0 32 32" style="color:var(--g)"><use href="#mk"/></svg> Reviewed by sardar</div><div>Approved by owner</div></div></div><figcaption>13 Dual signature</figcaption></figure>
+</div></div></body></html>

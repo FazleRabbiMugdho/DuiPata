@@ -1,4 +1,5 @@
 import { EvidenceLabel } from "@/components/domain/EvidenceLabel"
+import { Sprite } from "@/components/domain/Sprite"
 import { Term } from "@/components/domain/Term"
 import { count, pct } from "@/lib/format"
 import type { SliResult } from "./hooks"
@@ -10,9 +11,12 @@ export function Waterfall({ sli }: { sli: SliResult }) {
   const max = Math.max(raw.rate, 1e-9)
   let prev = 1
   return (
-    <section aria-labelledby="c1-title" className="rounded-lg border border-line bg-surface p-4">
+    <section aria-labelledby="c1-title" className="dp-slip dp-wm-corner-leaf dp-steep-in">
       <header className="mb-3 flex flex-wrap items-center justify-between gap-2">
-        <h2 id="c1-title" className="text-lg font-semibold">What users saw, not what the dashboard said</h2>
+        <h2 id="c1-title" className="flex items-center gap-2 text-base font-semibold">
+          <Sprite name="scales" size={18} play="once" className="text-brand" />
+          What users saw, not what the dashboard said
+        </h2>
         <EvidenceLabel kind={sli.evidence_label} />
       </header>
       <ol className="space-y-3">

@@ -23,7 +23,7 @@
 .dp-narr li.will::before { content: "→"; border-color: var(--dp-human); color: var(--dp-human); }
 .dp-narr li.unk { font-style: italic; color: var(--dp-text-2); background: repeating-linear-gradient(135deg, transparent 0 7px, var(--dp-hatch-ink) 7px 8px); border-left: 3px dashed var(--dp-unavailable); padding-left: 40px; margin-left: -3px; }
 .dp-narr li.unk::before { content: "?"; border-style: dashed; left: 4px; }
-.dp-narr:lang(bn) { font-family: var(--dp-font-bn); line-height: 1.8; font-size: 16px; }
+.dp-narr:lang(bn) { font-family: var(--dp-font-bn); line-height: 1.82; font-size: 1.02rem; letter-spacing: 0; }
 
 /* ---- error-budget teacup ---- */
 .dp-cup { display: block; width: 100%; max-width: 250px; height: auto; margin: 0 auto; overflow: visible; }

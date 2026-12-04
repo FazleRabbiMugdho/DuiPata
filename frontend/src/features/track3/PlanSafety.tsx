@@ -11,6 +11,7 @@ import {
   Ground,
   KitIcon,
   PageHeader,
+  Sprite,
   StateChip,
   TwoVoice,
   type IncidentState,
@@ -540,7 +541,7 @@ export function PlanSafety({
         </Card>
 
         {/* C7: Config-Ordered 8-Guard Safety Chain */}
-        <Card className="lg:col-span-7">
+        <Card className="dp-wm-corner-leaf lg:col-span-7">
           <CardHeader>
             <div className="flex flex-wrap items-center justify-between gap-2">
               <CardTitle className="flex items-center gap-2 text-base">
@@ -761,11 +762,11 @@ export function PlanSafety({
       ) : null}
 
       {/* C9: Exact-Args Approval & Escalation Gate */}
-      <Card>
+      <Card className="dp-lantern dp-wm-corner-leaf">
         <CardHeader>
           <div className="flex flex-wrap items-center justify-between gap-2">
             <CardTitle className="flex items-center gap-2 text-base">
-              <KitIcon name="dp-approve" size={20} className="voice-h" />
+              <Sprite name="steam" size={20} play="loop" />
               Approval & Exact Args Gate
             </CardTitle>
             <div className="flex flex-wrap items-center gap-2 text-xs">
@@ -794,7 +795,7 @@ export function PlanSafety({
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
                   <span className="dp-caps text-muted-2">Target & exact args</span>
-                  <Button type="button" variant="ghost" size="sm" onClick={editingArgs ? () => setEditingArgs(false) : startEditArgs}>
+                  <Button type="button" variant="ghost" size="sm" className="min-h-11 px-3" onClick={editingArgs ? () => setEditingArgs(false) : startEditArgs}>
                     {editingArgs ? "Cancel edit" : "Edit args"}
                   </Button>
                 </div>
@@ -925,14 +926,23 @@ export function PlanSafety({
       </Card>
 
       {/* Verification & Incident Closure / Reopen / Resume */}
-      <Card>
+      <Card className="dp-wm-corner-leaf">
         <CardHeader>
           <div className="flex flex-wrap items-center justify-between gap-2">
             <CardTitle className="flex items-center gap-2 text-base">
-              <KitIcon name="dp-guard" size={20} className="text-brand" />
+              <Sprite name="verify" size={20} play="once" />
               Verification & Incident Closure
             </CardTitle>
-            <StateChip state={incident.status as IncidentState} />
+            <div className="flex items-center gap-2">
+              {latestVerification?.cause_removed && latestVerification?.symptom_resolved ? (
+                /* eslint-disable-next-line @next/next/no-img-element */
+                <img src="/illustrations/A4.svg" alt="" width={40} height={28} className="h-7 w-auto text-brand" />
+              ) : incident.status === "AWAITING_APPROVAL" || incident.status === "ESCALATED" ? (
+                /* eslint-disable-next-line @next/next/no-img-element */
+                <img src="/illustrations/A5.svg" alt="" width={40} height={28} className="h-7 w-auto text-human" />
+              ) : null}
+              <StateChip state={incident.status as IncidentState} />
+            </div>
           </div>
           <CardDescription>
             Both cause removal and symptom resolution are required before closure. Reopen and Resume preserve audit history.

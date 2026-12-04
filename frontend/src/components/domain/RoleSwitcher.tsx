@@ -30,7 +30,7 @@ export function RoleSwitcher() {
   const roles = data?.length ? data.map((r) => ({ role: r.role as RoleId, label: r.label })) : FALLBACK
   return (
     <Select value={role} onValueChange={(v) => setRole(v as RoleId)}>
-      <SelectTrigger className="h-11 min-w-0 gap-2" aria-label={`Role: ${roles.find((r) => r.role === role)?.label ?? role}. Acting as ${SEEDED_ACTORS[role]}`}>
+      <SelectTrigger className="h-11 min-w-0 gap-2 border-line bg-surface hover:bg-surface-2" aria-label={`Role: ${roles.find((r) => r.role === role)?.label ?? role}. Acting as ${SEEDED_ACTORS[role]}`}>
         <KitIcon name={ICON[role]} size={20} className="text-brand" />
         <SelectValue>{roles.find((r) => r.role === role)?.label ?? role}</SelectValue>
       </SelectTrigger>

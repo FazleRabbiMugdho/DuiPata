@@ -11,6 +11,7 @@ import {
   Ground,
   KitIcon,
   PageHeader,
+  Sprite,
   sourceOf,
 } from "@/components/domain"
 import { Badge } from "@/components/ui/badge"
@@ -111,11 +112,11 @@ export function AuditHistory({
         />
       ) : null}
 
-      <Card>
+      <Card className="dp-wm-corner-leaf">
         <CardHeader className="pb-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <CardTitle className="flex items-center gap-2 text-base">
-              <KitIcon name="dp-history" size={20} className="text-brand" />
+              <Sprite name="daybook" size={18} play="once" className="text-brand" />
               Audit Ledger ({filtered.length} / {entries.length})
             </CardTitle>
             <EvidenceLabel kind="measured" />
@@ -166,14 +167,16 @@ export function AuditHistory({
           </div>
 
           {isLoading && !data ? (
-            <div className="h-32 animate-pulse rounded-lg bg-surface-2" role="status" aria-busy aria-label="Loading history" />
+            <div className="dp-skel h-32 rounded-lg" role="status" aria-busy aria-label="Loading history" />
           ) : isError ? (
             <EmptyState
+              illustration="A6"
               title="Audit history unavailable"
               next="Start the backend API and ensure the entity ID exists to inspect immutable events."
             />
           ) : filtered.length === 0 ? (
             <EmptyState
+              illustration="A6"
               title="No matching ledger entries"
               next="Adjust the category, source, or search filter to see recorded events."
             />

@@ -8,10 +8,29 @@ import { PwaManager } from "@/components/domain/PwaManager"
 import { QueryProvider } from "@/lib/api/query"
 import "@/styles/globals.css"
 
-/** F6 Public Record, committed as woff2 in ./fonts (scripts/fetch-fonts.mjs refreshes them): the build and the demo need no network. */
-const ui = localFont({ src: [{ path: "./fonts/public-sans-latin.woff2", weight: "100 900", style: "normal" }], variable: "--nf-ui", display: "swap" })
-const bn = localFont({ src: [{ path: "./fonts/noto-sans-bengali-bengali.woff2", weight: "100 900", style: "normal" }], variable: "--nf-bn", display: "swap" })
-const mono = localFont({ src: [{ path: "./fonts/jetbrains-mono-latin.woff2", weight: "100 800", style: "normal" }], variable: "--nf-mono", display: "swap" })
+/** KendraFi F-pairing (Plus Jakarta Sans / Hind Siliguri + Tiro Bangla / IBM Plex Mono), self-hosted in ./fonts: zero external network requests. */
+const ui = localFont({ src: [{ path: "./fonts/plus-jakarta-sans-latin.woff2", weight: "400 800", style: "normal" }], variable: "--nf-ui", display: "swap" })
+const bn = localFont({
+  src: [
+    { path: "./fonts/hind-siliguri-400.woff2", weight: "400", style: "normal" },
+    { path: "./fonts/hind-siliguri-500.woff2", weight: "500", style: "normal" },
+    { path: "./fonts/hind-siliguri-600.woff2", weight: "600", style: "normal" },
+    { path: "./fonts/hind-siliguri-700.woff2", weight: "700", style: "normal" },
+  ],
+  variable: "--nf-bn",
+  display: "swap",
+})
+const bnSerif = localFont({ src: [{ path: "./fonts/tiro-bangla-400.woff2", weight: "400", style: "normal" }], variable: "--nf-bn-serif", display: "swap" })
+const mono = localFont({
+  src: [
+    { path: "./fonts/ibm-plex-mono-400.woff2", weight: "400", style: "normal" },
+    { path: "./fonts/ibm-plex-mono-500.woff2", weight: "500", style: "normal" },
+    { path: "./fonts/ibm-plex-mono-600.woff2", weight: "600", style: "normal" },
+    { path: "./fonts/ibm-plex-mono-700.woff2", weight: "700", style: "normal" },
+  ],
+  variable: "--nf-mono",
+  display: "swap",
+})
 
 export const metadata: Metadata = {
   title: { default: "DuiPata", template: "%s · DuiPata" },
@@ -42,13 +61,13 @@ export const viewport: Viewport = {
   interactiveWidget: "resizes-content",
   themeColor: [
     { media: "(prefers-color-scheme: dark)", color: "#0B1210" },
-    { media: "(prefers-color-scheme: light)", color: "#F4F6F2" },
+    { media: "(prefers-color-scheme: light)", color: "#EFF3F0" },
   ],
 }
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" data-theme="dark" suppressHydrationWarning className={`${ui.variable} ${bn.variable} ${mono.variable}`}>
+    <html lang="en" data-theme="dark" suppressHydrationWarning className={`${ui.variable} ${bn.variable} ${bnSerif.variable} ${mono.variable}`}>
       <body>
         <ThemeProvider attribute="data-theme" defaultTheme="dark" enableSystem={false} disableTransitionOnChange>
           <QueryProvider>

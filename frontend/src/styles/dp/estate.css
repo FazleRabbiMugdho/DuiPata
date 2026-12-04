@@ -9,7 +9,7 @@
 .dp-w-u { color: var(--dp-text-2); font-style: italic; background: repeating-linear-gradient(135deg, transparent 0 5px, var(--dp-hatch-ink) 5px 6px); padding: 0 .2em; }
 .dp-wordmark { font: 600 1em/1 var(--dp-font-verdict); letter-spacing: -.012em; white-space: nowrap; }
 .dp-wordmark i { font-style: normal; } .dp-wordmark .d, .dp-wordmark i:first-child { color: var(--dp-machine); } .dp-wordmark .p, .dp-wordmark i:last-child { color: var(--dp-human); }
-.dp-wordmark:lang(bn) { font-family: var(--dp-font-bn); font-weight: 600; letter-spacing: 0; }
+.dp-wordmark:lang(bn) { font-family: var(--dp-font-bn); font-weight: 600; font-size: 1.05em; line-height: 1.38; letter-spacing: 0; -webkit-text-stroke: 0.012em currentColor; }
 .dp-w-m, .dp-w-h { transition: color var(--dp-dur-step); }
 [data-agent="halted"] .dp-w-m { color: var(--dp-text-3); }
 
@@ -25,19 +25,20 @@
    sprite lab            frames       one 48px frame per cell
    print / export        register     registration marks */
 body[data-ground] { position: relative; isolation: isolate; }
-body[data-ground]::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: var(--dp-watermark);
-  -webkit-mask: var(--g-src) 0 0 / var(--g-w) var(--g-h) repeat; mask: var(--g-src) 0 0 / var(--g-w) var(--g-h) repeat; }
-body[data-ground="terrace"]  { --g-src: url("/dp/watermarks/terrace.svg");         --g-w: 480px; --g-h: 240px; }
-body[data-ground="venation"] { --g-src: url("/dp/watermarks/venation.svg");        --g-w: 120px; --g-h: 160px; }
-body[data-ground="type"]     { --g-src: url("/dp/watermarks/ground-type.svg");     --g-w: 260px; --g-h: 150px; }
-body[data-ground="timing"]   { --g-src: url("/dp/watermarks/ground-timing.svg");   --g-w: 400px; --g-h: 100px; }
-body[data-ground="keyline"]  { --g-src: url("/dp/watermarks/ground-keyline.svg");  --g-w: 96px;  --g-h: 96px; }
-body[data-ground="register"] { --g-src: url("/dp/watermarks/ground-register.svg"); --g-w: 220px; --g-h: 220px; }
-body[data-ground="frames"]   { --g-src: url("/dp/watermarks/ground-frames.svg");   --g-w: 288px; --g-h: 72px; }
-body[data-ground="chit"]     { --g-src: url("/dp/watermarks/ground-chit.svg");     --g-w: 160px; --g-h: 160px; }
+body[data-ground]::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background: color-mix(in oklab, var(--dp-brand) 4%, transparent); opacity: .45;
+  -webkit-mask: var(--g-src) 100% 0 / var(--g-w) var(--g-h) no-repeat; mask: var(--g-src) 100% 0 / var(--g-w) var(--g-h) no-repeat; }
+body[data-ground="terrace"]  { --g-src: url("/dp/watermarks/terrace.svg");         --g-w: 560px; --g-h: 280px; }
+body[data-ground="venation"] { --g-src: url("/dp/watermarks/venation.svg");        --g-w: 240px; --g-h: 320px; }
+body[data-ground="type"]     { --g-src: url("/dp/watermarks/ground-type.svg");     --g-w: 320px; --g-h: 180px; }
+body[data-ground="timing"]   { --g-src: url("/dp/watermarks/ground-timing.svg");   --g-w: 440px; --g-h: 120px; }
+body[data-ground="keyline"]  { --g-src: url("/dp/watermarks/ground-keyline.svg");  --g-w: 180px; --g-h: 180px; }
+body[data-ground="register"] { --g-src: url("/dp/watermarks/ground-register.svg"); --g-w: 260px; --g-h: 260px; }
+body[data-ground="frames"]   { --g-src: url("/dp/watermarks/ground-frames.svg");   --g-w: 320px; --g-h: 88px; }
+body[data-ground="chit"]     { --g-src: url("/dp/watermarks/ground-chit.svg");     --g-w: 220px; --g-h: 220px; }
 body[data-ground="ledger"]   { background-image:
-    linear-gradient(90deg, transparent 57px, color-mix(in oklab, var(--dp-danger) 22%, transparent) 57px 58px, transparent 58px 61px, color-mix(in oklab, var(--dp-danger) 22%, transparent) 61px 62px, transparent 62px),
-    repeating-linear-gradient(180deg, transparent 0 31px, color-mix(in oklab, var(--dp-text) 5%, transparent) 31px 32px); }
+    linear-gradient(90deg, transparent 58px, color-mix(in oklab, var(--dp-line-strong) 32%, transparent) 58px 59px, transparent 59px),
+    repeating-linear-gradient(180deg, transparent 0 31px, color-mix(in oklab, var(--dp-text) 2.2%, transparent) 31px 32px); }
 body[data-ground="ledger"]::before { display: none; }
 .dp-folio { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; margin-top: 64px; padding-top: 14px; border-top: 1px solid var(--dp-line); font: 400 11px var(--dp-font-data); color: var(--dp-text-3); letter-spacing: .04em; }
 .dp-folio b { color: var(--dp-text-2); font-weight: 500; } .dp-folio .dp-wordmark { font-size: 15px; margin-right: auto; }

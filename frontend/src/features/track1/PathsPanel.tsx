@@ -1,4 +1,5 @@
 import { EvidenceLabel } from "@/components/domain/EvidenceLabel"
+import { Sprite } from "@/components/domain/Sprite"
 import { Term } from "@/components/domain/Term"
 import { pct } from "@/lib/format"
 import { cn } from "@/lib/utils"
@@ -13,9 +14,12 @@ export function PathsPanel({ sli }: { sli: SliResult }) {
     </div>
   )
   return (
-    <section aria-labelledby="paths-title" className="rounded-lg border border-line bg-surface p-4">
+    <section aria-labelledby="paths-title" className="dp-card dp-card--machine dp-wm-corner-leaf dp-steep-in">
       <header className="mb-3 flex flex-wrap items-center justify-between gap-2">
-        <h2 id="paths-title" className="text-lg font-semibold">Two <Term id="sli">SLI</Term> paths</h2>
+        <h2 id="paths-title" className="flex items-center gap-2 text-base font-semibold">
+          <Sprite name="ripple" size={18} play="once" className="text-brand" />
+          Two <Term id="sli">SLI</Term> paths
+        </h2>
         <EvidenceLabel kind={sli.evidence_label} />
       </header>
       <div className="grid gap-2 sm:grid-cols-2">

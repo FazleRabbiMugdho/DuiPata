@@ -1,7 +1,7 @@
 "use client"
 
 import { useQuery } from "@tanstack/react-query"
-import { EvidenceLabel, KitIcon } from "@/components/domain"
+import { EvidenceLabel, KitIcon, Sprite } from "@/components/domain"
 import { Badge } from "@/components/ui/badge"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { TRACK3_KEYS, fetchWorkerStatus, type WorkerStatus } from "@/store/slices/track3"
@@ -19,7 +19,7 @@ export function WorkerTiles() {
   })
 
   if (isLoading && !data) {
-    return <div className="h-36 animate-pulse rounded-lg bg-surface-2" role="status" aria-busy aria-label="Loading worker tiles" />
+    return <div className="dp-skel h-36 rounded-lg" role="status" aria-busy aria-label="Loading worker tiles" />
   }
 
   if (isError || !data) {
@@ -42,11 +42,11 @@ export function WorkerTiles() {
   const hbHealthy = status.heartbeat_age_s !== null && status.heartbeat_age_s !== undefined && status.heartbeat_age_s < 15
 
   return (
-    <Card>
+    <Card className="dp-wm-corner-leaf">
       <CardHeader className="pb-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <CardTitle className="flex items-center gap-2 text-base">
-            <KitIcon name="dp-outbox" size={20} className="text-brand" />
+            <Sprite name="pulse" size={18} play={hbHealthy ? "loop" : "once"} className="text-brand" />
             Worker & Outbox HA Health
           </CardTitle>
           <div className="flex items-center gap-2">

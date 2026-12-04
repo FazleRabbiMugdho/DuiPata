@@ -10,6 +10,7 @@ import { KitIcon } from "@/components/domain/KitIcon"
 import { PageHeader } from "@/components/domain/PageHeader"
 import { StateChip, type IncidentState } from "@/components/domain/StateChip"
 import { SeverityBadge } from "@/components/domain/SeverityBadge"
+import { Sprite } from "@/components/domain/Sprite"
 import { TwoVoice } from "@/components/domain/Voice"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { api, unwrap } from "@/lib/api/client"
@@ -77,13 +78,34 @@ function Shell({ id }: { id: string }) {
     ["incident", id],
     () => unwrap(api.GET("/incidents/{incident_id}", { params: { path: { incident_id: id } } })),
   )
+  const inc = detail?.incident
+  const pageHeader = (
+    <PageHeader
+      eyebrow={`S2 Incident detail · ${inc?.scenario ?? "run"} · ${id}`}
+      title={<TwoVoice machine="The chain ran." human="You decide what happens next." />}
+      lead={inc?.summary ?? "Loading incident record and safety evidence."}
+      actions={inc ? <><StateChip state={inc.status as IncidentState} /><SeverityBadge level={inc.severity as "SEV-1"} reason={inc.severity_reason} /></> : undefined}
+    />
+  )
   if (isLoading && !detail) {
-    return <div className="h-64 animate-pulse rounded-lg bg-surface-2" role="status" aria-busy aria-label="Loading incident" />
+    return (
+      <div className="m1-enter">
+        {pageHeader}
+        <div className="grid gap-4 md:grid-cols-2" role="status" aria-busy aria-label="Loading incident">
+          <div className="dp-skel h-48 rounded-lg" />
+          <div className="dp-skel h-48 rounded-lg" />
+        </div>
+      </div>
+    )
   }
-  if (isError || !detail) {
-    return <EmptyState title={`Incident ${id} unavailable`} next="Check that the backend stack is running and this incident ID exists." />
+  if (isError || !detail || !inc) {
+    return (
+      <div className="m1-enter">
+        {pageHeader}
+        <EmptyState title={`Incident ${id} unavailable`} next="Check that the backend stack is running and this incident ID exists." />
+      </div>
+    )
   }
-  const inc = detail.incident
   const history = detail.history ?? []
   const human = history.filter((h) => HUMAN_ROLES.has(h.role))
   const chain = history.find((h) => h.type.includes("chain_ended"))
@@ -93,42 +115,47 @@ function Shell({ id }: { id: string }) {
 
   return (
     <div className="m1-enter">
-      <PageHeader
-        eyebrow={`S2 Incident detail · ${inc.scenario ?? "run"} · ${id}`}
-        title={<TwoVoice machine="The chain ran." human="You decide what happens next." />}
-        lead={inc.summary}
-        actions={<><StateChip state={inc.status as IncidentState} /><SeverityBadge level={inc.severity as "SEV-1"} reason={inc.severity_reason} /></>}
-      />
+      {pageHeader}
       <p className="mb-4 flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
         <EvidenceLabel kind="measured" />
         <span>autonomy <b className="font-mono">{inc.autonomy_level}</b></span>
         <span>updated {inc.updated_at ? <BstTime iso={inc.updated_at} /> : "—"}</span>
       </p>
 
-      <div className="mb-6 grid gap-3 md:grid-cols-2">
-        <section aria-label="Processing state" className="rounded-md border border-line bg-surface p-3">
-          <h2 className="dp-caps mb-2 text-muted-2">Processing: what the pipeline did</h2>
+      <div className="mb-6 grid gap-4 md:grid-cols-2">
+        <section aria-label="Processing state" className="dp-card dp-card--machine dp-wm-corner-leaf dp-steep-in">
+          <div className="dp-card__head justify-between">
+            <h2 className="dp-caps text-muted-2">Processing: what the pipeline did</h2>
+            <Sprite name="sardar" size={20} play="once" />
+          </div>
           <Stepper done={done} stopped={stopped} />
-          <p className="mt-2 font-mono text-xs text-muted-2">pipeline_status: {inc.pipeline_status}</p>
-          <ol className="mt-2 space-y-1 text-xs">
+          <p className="mt-2.5 font-mono text-xs text-muted-2">pipeline_status: {inc.pipeline_status}</p>
+          <ol className="dp-vine mt-3 space-y-1.5 text-xs">
             {history.filter((h) => !HUMAN_ROLES.has(h.role)).map((h) => (
               <li key={h.seq} className="flex flex-wrap items-baseline gap-2">
                 <BstTime iso={h.ts} className="text-muted-2" /><b className="font-mono">{h.type}</b>
                 {sourceOf(h.decision_source) ? <DecisionSourceTag source={sourceOf(h.decision_source)!} /> : null}
-                {h.note}
+                <span>{h.note}</span>
               </li>
             ))}
           </ol>
         </section>
-        <section aria-label="Decision state" className="rounded-md border border-line bg-surface p-3">
-          <h2 className="dp-caps mb-2 text-muted-2">Decision: what a person decided</h2>
+        <section aria-label="Decision state" className="dp-lantern dp-wm-corner-leaf dp-pluck-in">
+          <div className="dp-card__head justify-between">
+            <h2 className="dp-caps text-muted-2">Decision: what a person decided</h2>
+            <Sprite name="handoff" size={20} play="once" />
+          </div>
           <p className="mb-2 font-mono text-xs text-muted-2">decision_status: {inc.decision_status}</p>
           {human.length ? (
-            <ul className="space-y-1 text-xs">{human.map((h) => (
-              <li key={h.seq}><BstTime iso={h.ts} className="text-muted-2" /> <b>{h.actor}</b> ({h.role}) {h.type}: {h.note}</li>
+            <ul className="dp-vine space-y-1.5 text-xs">{human.map((h) => (
+              <li key={h.seq} data-tone="human"><BstTime iso={h.ts} className="text-muted-2" /> <b>{h.actor}</b> ({h.role}) {h.type}: {h.note}</li>
             ))}</ul>
           ) : (
-            <p className="text-sm text-muted-foreground">No human decision yet. The approval timeout escalates; it never approves.</p>
+            <div className="flex items-center gap-3">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/illustrations/A5.svg" alt="" width={64} height={44} className="h-11 w-auto shrink-0 text-human" />
+              <p className="text-sm text-muted-foreground">No human decision yet. The approval timeout escalates; it never approves.</p>
+            </div>
           )}
         </section>
       </div>
@@ -158,7 +185,7 @@ function Shell({ id }: { id: string }) {
 /** S2. Owns the tabs; each track's tab component is mounted by key. */
 export function IncidentShell({ id }: { id: string }) {
   return (
-    <Suspense fallback={<div className="h-64 animate-pulse rounded-lg bg-surface-2" role="status" aria-busy aria-label="Loading incident" />}>
+    <Suspense fallback={<div className="dp-skel h-64 rounded-lg" role="status" aria-busy aria-label="Loading incident" />}>
       <Shell id={id} />
     </Suspense>
   )

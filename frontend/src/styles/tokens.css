@@ -12,20 +12,20 @@
   /* brand */
   --bg: #0B1210;
   --surface: #111A17;
-  --surface-2: #18241F;
-  --line: #2A3A33;
+  --surface-2: #17241F;
+  --line: #283A33;
   --ink: #E7EFEA;
-  --muted: #9FB2A8;
+  --muted: #9EB3A8;
   --brand: #6FBF8E;
   --on-brand: #08130D;
   --accent: #E3A44A;
   --on-accent: #1A1206;
   --focus: #E3A44A;
   /* neutrals the cards use */
-  --inset: #0E1613;
-  --line-strong: #33463E;
-  --muted-2: #7D9188;
-  --danger: #E5806E;
+  --inset: #0E1714;
+  --line-strong: #354A41;
+  --muted-2: #83988E;
+  --danger: #F08A78;
   /* severity: text colour, then 14% tint for chip backgrounds */
   --sev-1: #EA6753; --sev-1-bg: #2F251F;
   --sev-2: #EE932B; --sev-2-bg: #302B1A;
@@ -56,59 +56,59 @@
 
 [data-theme="light"] {
   color-scheme: light;
-  /* brand */
-  --bg: #F4F6F2;
+  /* brand: Cool Mist-Sage Canvas + Pure Card White + Mint-Slate Elevated + Deep Forest Ink */
+  --bg: #EFF3F0;
   --surface: #FFFFFF;
-  --surface-2: #EBF0EA;
-  --line: #C9D5CC;
-  --ink: #14201A;
-  --muted: #4D6157;
-  --brand: #1F6B43;
+  --surface-2: #E4ECE6;
+  --line: #CBD8CF;
+  --ink: #0E2017;
+  --muted: #3A5347;
+  --brand: #156F43;
   --on-brand: #FFFFFF;
-  --accent: #8A5A0E;
+  --accent: #A25506;
   --on-accent: #FFFFFF;
-  --focus: #8A5A0E;
-  /* neutrals the cards use */
-  --inset: #EEF2EC;
-  --line-strong: #C3CFC4;
-  --muted-2: #4C5D54;
-  --danger: #A3392A;
-  /* severity: text colour, then 14% tint for chip backgrounds */
-  --sev-1: #BF2E18; --sev-1-bg: #F6E2DF;
-  --sev-2: #97560C; --sev-2-bg: #F0E7DD;
-  --sev-3: #1B6E98; --sev-3-bg: #DFEBF1;
-  --sev-un: #7F5A8C; --sev-un-bg: #EDE8EF;
-  /* lifecycle state: text colour, then 14% tint for chip backgrounds */
-  --st-detected: #2265C3; --st-detected-bg: #E0E9F7;
-  --st-attributing: #176F8C; --st-attributing-bg: #DFEBEF;
-  --st-attributed: #1D7261; --st-attributed-bg: #DFEBE9;
-  --st-needs-review: #6B5204; --st-needs-review-bg: #EDE9DC;
-  --st-planning: #176F8C; --st-planning-bg: #DFEBEF;
-  --st-awaiting-approval: #6B5204; --st-awaiting-approval-bg: #EDE9DC;
-  --st-executing: #176F8C; --st-executing-bg: #DFEBEF;
-  --st-verifying: #176F8C; --st-verifying-bg: #DFEBEF;
-  --st-resolved: #21734A; --st-resolved-bg: #E0EBE6;
-  --st-escalated: #852985; --st-escalated-bg: #F2E4F2;
-  /* evidence label (14D): text colour, then 14% tint for chip backgrounds */
-  --ev-implemented: #21734A; --ev-implemented-bg: #E0EBE6;
-  --ev-simulated: #6837BE; --ev-simulated-bg: #EAE3F6;
-  --ev-measured: #195E91; --ev-measured-bg: #DFEAF2;
-  --ev-proposed: #6D5526; --ev-proposed-bg: #EDE9E2;
-  /* decision source: text colour, then 14% tint for chip backgrounds */
-  --src-ai: #6731C4; --src-ai-bg: #EAE2F7;
-  --src-rule: #195E91; --src-rule-bg: #DFEAF2;
-  --src-human: #8A5A0E; --src-human-bg: #F0E7DD;
-  --src-refused: #BF2E18; --src-refused-bg: #F6E2DF;
+  --focus: #A25506;
+  /* neutrals & crisp cool-sage inset */
+  --inset: #EAEFEA;
+  --line-strong: #9BB2A3;
+  --muted-2: #496356;
+  --danger: #BE2419;
+  /* severity: vibrant complementary pairs (WCAG AA >= 4.5:1) */
+  --sev-1: #BE2419; --sev-1-bg: #FDECEB;
+  --sev-2: #A84E06; --sev-2-bg: #FDF0E1;
+  --sev-3: #1367A0; --sev-3-bg: #E5F2FB;
+  --sev-un: #6C458F; --sev-un-bg: #F1EBF8;
+  /* lifecycle state: sapphire / peacock teal / jadestone / marigold / emerald / mulberry */
+  --st-detected: #195BBF; --st-detected-bg: #E6EFFC;
+  --st-attributing: #0E6A8C; --st-attributing-bg: #E2F3F9;
+  --st-attributed: #0E6D68; --st-attributed-bg: #E1F4F2;
+  --st-needs-review: #7A5804; --st-needs-review-bg: #FBF1D7;
+  --st-planning: #0E6A8C; --st-planning-bg: #E2F3F9;
+  --st-awaiting-approval: #7A5804; --st-awaiting-approval-bg: #FBF1D7;
+  --st-executing: #0E6A8C; --st-executing-bg: #E2F3F9;
+  --st-verifying: #0E6D68; --st-verifying-bg: #E1F4F2;
+  --st-resolved: #156F43; --st-resolved-bg: #E2F3EA;
+  --st-escalated: #88266E; --st-escalated-bg: #F8E7F3;
+  /* evidence label (14D): emerald / royal violet / cobalt / warm bronze */
+  --ev-implemented: #156F43; --ev-implemented-bg: #E2F3EA;
+  --ev-simulated: #632DBB; --ev-simulated-bg: #EFE8FB;
+  --ev-measured: #1361A3; --ev-measured-bg: #E3EFFB;
+  --ev-proposed: #75561D; --ev-proposed-bg: #F7EFE0;
+  /* decision source: violet AI / cobalt rule / ochre human / vermilion refused */
+  --src-ai: #632DBB; --src-ai-bg: #EFE8FB;
+  --src-rule: #1361A3; --src-rule-bg: #E3EFFB;
+  --src-human: #A25506; --src-human-bg: #FDF0E1;
+  --src-refused: #BE2419; --src-refused-bg: #FDECEB;
 }
 
 :root {
-  /* type F6 Public Record: Public Sans (UI and verdicts) / Noto Sans Bengali / JetBrains Mono (data).
+  /* type KendraFi pairing (Plus Jakarta Sans / Hind Siliguri + Tiro Bangla / IBM Plex Mono).
      --nf-* are set by next/font in the app layout, so the fonts are self-hosted and work offline. */
-  --font-ui: var(--nf-ui, 'Public Sans'), system-ui, sans-serif;
-  --font-bn: var(--nf-bn, 'Noto Sans Bengali'), var(--nf-ui, 'Public Sans'), sans-serif;
-  --font-mono: var(--nf-mono, 'JetBrains Mono'), ui-monospace, 'SFMono-Regular', Menlo, monospace;
-  --text-xs: 0.75rem; --text-sm: 0.875rem; --text-md: 1rem; --text-lg: 1.125rem; --text-xl: 1.375rem; --text-2xl: 1.75rem; --text-3xl: 2.25rem;
-  --leading-tight: 1.2; --leading-body: 1.5;
+  --font-ui: var(--nf-ui, 'Plus Jakarta Sans'), var(--nf-bn, 'Hind Siliguri'), system-ui, sans-serif;
+  --font-bn: var(--nf-bn, 'Hind Siliguri'), var(--nf-bn-serif, 'Tiro Bangla'), var(--nf-ui, 'Plus Jakarta Sans'), sans-serif;
+  --font-mono: var(--nf-mono, 'IBM Plex Mono'), ui-monospace, 'SFMono-Regular', Menlo, monospace;
+  --text-xs: 0.75rem; --text-sm: 0.875rem; --text-md: 0.985rem; --text-lg: 1.15rem; --text-xl: 1.25rem; --text-2xl: 1.65rem; --text-3xl: 2.2rem;
+  --leading-tight: 1.14; --leading-body: 1.55;
   --weight-regular: 400; --weight-medium: 500; --weight-semibold: 600; --weight-bold: 700;
 
   /* space (4px base) */
@@ -147,8 +147,8 @@
 }
 
 [data-theme="light"] {
-  --shadow-1: 0 1px 2px rgb(20 32 26 / .10), 0 2px 6px rgb(20 32 26 / .06);
-  --shadow-2: 0 4px 10px rgb(20 32 26 / .10), 0 12px 28px rgb(20 32 26 / .08);
+  --shadow-1: 0 1px 2px rgb(14 32 23 / .05), 0 4px 12px rgb(14 32 23 / .045);
+  --shadow-2: 0 6px 16px rgb(14 32 23 / .08), 0 14px 30px rgb(14 32 23 / .06);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -184,17 +184,17 @@
   --dp-accent-wash: color-mix(in oklab, var(--accent) 14%, transparent);
   --dp-danger-wash: color-mix(in oklab, var(--danger) 13%, transparent);
   --dp-hatch-ink: color-mix(in oklab, var(--ink) 9%, transparent);
-  --dp-watermark: color-mix(in oklab, var(--brand) 7%, transparent);
+  --dp-watermark: color-mix(in oklab, var(--brand) 3.5%, transparent);
   --dp-shadow: var(--shadow-1);
   --dp-font-ui: var(--font-ui);
   --dp-font-verdict: var(--font-ui);
   --dp-font-bn: var(--font-bn);
   --dp-font-data: var(--font-mono);
-  --dp-fs-micro: 11px; --dp-fs-meta: 12.5px; --dp-fs-body: 14px; --dp-fs-lead: 16px;
-  --dp-fs-h3: 19px; --dp-fs-h2: 26px; --dp-fs-num: 44px; --dp-fs-hero: 64px;
-  --dp-lh-tight: 1.15; --dp-lh-ui: 1.45; --dp-lh-read: 1.6; --dp-track-caps: .08em;
-  --dp-s1: 4px; --dp-s2: 8px; --dp-s3: 12px; --dp-s4: 16px; --dp-s5: 20px; --dp-s6: 24px; --dp-s8: 32px; --dp-s10: 40px; --dp-s12: 48px;
-  --dp-r-chip: 3px; --dp-r-card: 6px; --dp-notch: 14px;
+  --dp-fs-micro: 11.5px; --dp-fs-meta: 13px; --dp-fs-body: 15.75px; --dp-fs-lead: 16px;
+  --dp-fs-h3: 18.4px; --dp-fs-h2: 26px; --dp-fs-num: 34px; --dp-fs-hero: 45px;
+  --dp-lh-tight: 1.14; --dp-lh-ui: 1.5; --dp-lh-read: 1.62; --dp-track-caps: .07em;
+  --dp-s1: 4px; --dp-s2: 8px; --dp-s3: 12px; --dp-s4: 16px; --dp-s5: 18px; --dp-s6: 24px; --dp-s8: 32px; --dp-s10: 40px; --dp-s12: 48px;
+  --dp-r-chip: 4px; --dp-r-card: 8px; --dp-notch: 12px;
   --dp-speed: 1;
   --dp-dur-tick: calc(90ms * var(--dp-speed));
   --dp-dur-step: calc(200ms * var(--dp-speed));

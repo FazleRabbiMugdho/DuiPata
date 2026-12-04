@@ -28,7 +28,7 @@
 @keyframes m7-count { from { opacity: 0; transform: translateY(.35em); filter: blur(2px); } to { opacity: 1; transform: none; filter: none; } }
 .m7-count { animation: m7-count var(--dur-slower) var(--ease-out) both; }
 /* ---- M18 guard-check: eight guards light in order, 225 ms apart (1800 ms sequence). Set --i (0..7) on each. ---- */
-@keyframes m18-guard { 0% { background: transparent; transform: translateX(-6px); opacity: .35; } 40% { background: color-mix(in oklab, var(--brand) 24%, transparent); opacity: 1; } 100% { background: transparent; transform: none; opacity: 1; } }
+@keyframes m18-guard { 0% { background: transparent; transform: translateX(-4px); opacity: 1; } 40% { background: color-mix(in oklab, var(--brand) 22%, transparent); opacity: 1; } 100% { background: transparent; transform: none; opacity: 1; } }
 .m18-guard { animation: m18-guard 450ms var(--ease-out) both; animation-delay: calc(var(--i, 0) * 225ms); }
 /* ---- M19 exclusion-waterfall 1200 ms: the gross bar steps down by each exclusion. Set --from and --to (0..1). ---- */
 @keyframes m19-step { from { transform: scaleX(var(--from, 1)); } to { transform: scaleX(var(--to, .5)); } }

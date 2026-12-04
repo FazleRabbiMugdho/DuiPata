@@ -72,7 +72,7 @@ export function SloConfig() {
         <EmptyState title={slo.isError ? "The API is not reachable" : "Loading the SLO"} next="Start the stack (make up-core) and replay a scenario, then edit the target here." />
       ) : (
         <div className="grid gap-5 lg:grid-cols-[22rem_1fr]">
-          <form className="space-y-5 rounded-lg border border-line bg-surface p-4" onSubmit={(e) => { e.preventDefault(); if (canSave && dirty && objValid) save.mutate() }} aria-label="SLO settings">
+          <form className="dp-card dp-card--human dp-wm-corner-leaf dp-steep-in space-y-5" onSubmit={(e) => { e.preventDefault(); if (canSave && dirty && objValid) save.mutate() }} aria-label="SLO settings">
             <div className="space-y-1.5">
               <Label htmlFor="objective">Objective for {SERVICE}</Label>
               <Input id="objective" inputMode="decimal" value={objective} onChange={(e) => setObjective(e.target.value)} aria-invalid={!objValid} className="h-11 font-mono" />
@@ -125,9 +125,9 @@ function Preview({ before, after }: { before?: SliResult; after?: SliResult }) {
     ]
   }, [before, after])
   return (
-    <section aria-labelledby="preview-title" className="rounded-lg border border-line bg-surface p-4">
+    <section aria-labelledby="preview-title" className="dp-slip dp-wm-corner-leaf dp-steep-in">
       <header className="mb-3 flex items-center justify-between gap-2">
-        <h2 id="preview-title" className="text-lg font-semibold">Live preview</h2>
+        <h2 id="preview-title" className="text-base font-semibold">Live preview</h2>
         <EvidenceLabel kind="measured" />
       </header>
       {rows.length === 0 ? <p className="text-sm text-muted-foreground">Replay a scenario to preview a change.</p> : (

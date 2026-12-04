@@ -10,12 +10,26 @@ html {
 }
 body {
   margin: 0; min-height: 100dvh; background: var(--bg); color: var(--ink);
-  font: 400 var(--text-md)/var(--leading-body) var(--font-ui); -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+  font: 400 var(--text-md)/var(--leading-body) var(--font-ui);
+  font-synthesis-weight: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
   font-feature-settings: "tnum" 0;
   overscroll-behavior: none;
 }
-:lang(bn) { font-family: var(--font-bn); line-height: 1.65; }
-code, kbd, samp, pre, .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums slashed-zero; font-size: .92em; }
+h1, h2, h3, h4 {
+  font-family: var(--font-ui);
+  letter-spacing: -0.024em;
+  line-height: 1.2;
+}
+:lang(bn) { font-family: var(--font-bn); font-size: 1.03em; line-height: 1.75; letter-spacing: 0; }
+h1:lang(bn), h2:lang(bn), h3:lang(bn), .dp-bn-display:lang(bn) {
+  line-height: 1.45;
+  -webkit-text-stroke: 0.012em currentColor;
+}
+code, kbd, samp, pre, .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums slashed-zero; font-size: .9em; overflow-wrap: anywhere; }
 .num { font-variant-numeric: lining-nums tabular-nums; font-weight: 600; letter-spacing: -.015em; }
 ::selection { background: var(--brand); color: var(--on-brand); }
 :focus-visible { outline: var(--focus-ring); outline-offset: 2px; }   /* M30: 150 ms ring, amber so it never hides on green */

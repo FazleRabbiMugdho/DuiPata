@@ -14,7 +14,7 @@ export function ThemeToggle() {
     <Button
       variant="outline"
       size="icon"
-      className="size-11 icon-btn"
+      className="size-11 icon-btn border-line bg-surface hover:bg-surface-2"
       onClick={() => setTheme(dark ? "light" : "dark")}
       aria-label={dark ? "Switch to the light theme" : "Switch to the dark theme"}
     >

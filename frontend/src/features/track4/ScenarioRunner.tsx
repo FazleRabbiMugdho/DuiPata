@@ -7,6 +7,7 @@ import { BstTime } from "@/components/domain/BstTime"
 import { EmptyState } from "@/components/domain/EmptyState"
 import { EvidenceLabel } from "@/components/domain/EvidenceLabel"
 import { PageHeader } from "@/components/domain/PageHeader"
+import { Sprite } from "@/components/domain/Sprite"
 import { TwoVoice } from "@/components/domain/Voice"
 import { Input } from "@/components/ui/input"
 import { api, unwrap } from "@/lib/api/client"
@@ -72,23 +73,29 @@ function Card({ s, reading, onReplay, busy, canRun }: {
   const expected = (s.expected?.expected_behaviour as string[] | undefined) ?? []
   const setup = s.expected?.expected as string | undefined
   return (
-    <article id={`scenario-${s.id}`} className="rounded-lg border border-line bg-surface p-4">
-      <div className="flex flex-wrap items-start justify-between gap-2">
-        <h3 className="font-semibold"><span className="mr-2 font-mono text-brand">{s.id}</span>{s.title}</h3>
-        <span className="rounded-sm border border-line px-1.5 py-px font-mono text-[11px] text-muted-2 uppercase">{s.kind}</span>
+    <article id={`scenario-${s.id}`} className="dp-ticket dp-wm-corner-leaf dp-steep-in flex flex-col justify-between">
+      <div>
+        <div className="flex flex-wrap items-start justify-between gap-2">
+          <h3 className="font-semibold"><span className="mr-2 font-mono text-brand">{s.id}</span>{s.title}</h3>
+          <span className="rounded border border-line bg-inset px-1.5 py-0.5 font-mono text-[11px] text-muted-2 uppercase">{s.kind}</span>
+        </div>
+        <p className="mt-1.5 text-sm text-muted-foreground">{s.summary}</p>
+        {expected.length ? <p className="mt-2 text-sm">Expect: {expected.slice(0, 2).join(" ")}</p> : null}
+        {setup ? <p className="mt-2 text-sm">Expect: {setup}</p> : null}
       </div>
-      <p className="mt-1 text-sm text-muted-foreground">{s.summary}</p>
-      {expected.length ? <p className="mt-2 text-sm">Expect: {expected.slice(0, 2).join(" ")}</p> : null}
-      {setup ? <p className="mt-2 text-sm">Expect: {setup}</p> : null}
-      <button
-        type="button"
-        onClick={() => onReplay(s.id, s.readings?.includes("part1") ? reading : "corrected")}
-        disabled={busy || !canRun}
-        title={canRun ? `Replay ${s.id} (${s.readings?.includes("part1") ? reading : "corrected"})` : "Requires the on-call SRE or platform engineer role."}
-        className="mt-3 inline-flex min-h-11 items-center rounded-md border border-line bg-surface-2 px-4 text-sm font-medium disabled:opacity-50"
-      >
-        {busy ? "Replaying…" : "Replay"}
-      </button>
+      <div className="dp-ticket__stub">
+        <span>№ {s.id} · {s.kind}</span>
+        <button
+          type="button"
+          onClick={() => onReplay(s.id, s.readings?.includes("part1") ? reading : "corrected")}
+          disabled={busy || !canRun}
+          title={canRun ? `Replay ${s.id} (${s.readings?.includes("part1") ? reading : "corrected"})` : "Requires the on-call SRE or platform engineer role."}
+          className="inline-flex min-h-11 items-center gap-2 rounded-md border border-line bg-surface px-4 text-sm font-medium transition-colors hover:border-brand disabled:opacity-50"
+        >
+          <Sprite name="pluck" size={16} play={busy ? "loop" : "once"} className="text-brand" />
+          {busy ? "Replaying…" : "Replay"}
+        </button>
+      </div>
     </article>
   )
 }
@@ -153,8 +160,11 @@ function Runner() {
       />
 
       {demo ? (
-        <section aria-label="Judge path" className="mb-6 rounded-lg border border-human bg-surface p-4">
-          <h2 className="dp-caps mb-2 text-muted-2">Judge path · 3 minutes</h2>
+        <section aria-label="Judge path" className="dp-pass dp-gate dp-steep-in mb-6">
+          <h2 className="dp-caps mb-2 flex items-center gap-2 text-muted-2">
+            <Sprite name="gate" size={18} play="once" className="text-human" />
+            Judge path · 3 minutes
+          </h2>
           <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
             {JUDGE_PATH.map((step) => (
               <Link key={step.title} href={step.href} className="rounded-md border border-line bg-surface-2 p-3 transition-colors hover:border-human">
@@ -180,7 +190,11 @@ function Runner() {
 
       <div className="space-y-6">
         {scenariosLoading && !scenariosData ? (
-          <div className="h-48 animate-pulse rounded-lg bg-surface-2" role="status" aria-busy aria-label="Loading scenarios" />
+          <div className="grid gap-3 md:grid-cols-2" role="status" aria-busy aria-label="Loading scenarios">
+            {Array.from({ length: 4 }, (_, i) => (
+              <div key={i} className="dp-skel h-36 rounded-lg" />
+            ))}
+          </div>
         ) : scenariosError && !scenariosData ? (
           <EmptyState title="Scenario catalogue unavailable" next="Start the backend API to load and replay scenarios." />
         ) : groups.map((group) => (
@@ -211,7 +225,7 @@ function Runner() {
         ))}
       </div>
 
-      <section id="reseed" aria-label="Reseed and rename" className="mt-8 rounded-lg border border-line bg-surface p-4">
+      <section id="reseed" aria-label="Reseed and rename" className="dp-slip dp-steep-in mt-8">
         <div className="flex flex-wrap items-end justify-between gap-2">
           <div>
             <h2 className="text-lg font-semibold">Reseed and rename</h2>

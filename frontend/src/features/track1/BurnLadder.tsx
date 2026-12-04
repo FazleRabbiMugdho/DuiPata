@@ -1,5 +1,6 @@
 import { EvidenceLabel } from "@/components/domain/EvidenceLabel"
 import { KitIcon } from "@/components/domain/KitIcon"
+import { Sprite } from "@/components/domain/Sprite"
 import { Term } from "@/components/domain/Term"
 import { burn } from "@/lib/format"
 import { cn } from "@/lib/utils"
@@ -9,9 +10,12 @@ import type { SliResult } from "./hooks"
 export function BurnLadder({ sli }: { sli: SliResult }) {
   const scale = Math.max(...sli.tiers.flatMap((t) => [t.long_burn, t.short_burn, t.factor]), sli.single_window_burn, 1) * 1.05
   return (
-    <section aria-labelledby="c2-title" className="rounded-lg border border-line bg-surface p-4">
+    <section aria-labelledby="c2-title" className="dp-card dp-card--human dp-wm-corner-leaf dp-steep-in">
       <header className="mb-3 flex flex-wrap items-center justify-between gap-2">
-        <h2 id="c2-title" className="text-lg font-semibold">Two windows must agree</h2>
+        <h2 id="c2-title" className="flex items-center gap-2 text-base font-semibold">
+          <Sprite name="ember" size={18} play="loop" className="text-human" />
+          Two windows must agree
+        </h2>
         <EvidenceLabel kind={sli.evidence_label} />
       </header>
       <div className="grid gap-4 lg:grid-cols-[1fr_14rem]">
@@ -45,7 +49,7 @@ export function BurnLadder({ sli }: { sli: SliResult }) {
             </li>
           ))}
         </ol>
-        <aside className="rounded-md border border-dashed border-line-strong p-3 text-sm" aria-label="Single window">
+        <aside className="dp-slip text-sm" aria-label="Single window">
           <p className="dp-caps text-muted-2">single window</p>
           <p className="num text-3xl">{burn(sli.single_window_burn)}</p>
           <p className="mt-1 text-xs text-muted-foreground">The raw 5-minute rate. Shown beside the ladder and <b>not used to page</b>: one window pages on noise. <Term id="burn-ladder">Why two windows</Term></p>

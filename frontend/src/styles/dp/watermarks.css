@@ -11,26 +11,40 @@
    Host needs `position: relative; isolation: isolate` (.dp-wm does it).
    ===================================================================== */
 .dp-wm { position: relative; isolation: isolate; }
-:where(.dp-wm-venation, .dp-wm-ledger, .dp-wm-contour, .dp-wm-guilloche, .dp-wm-band, .dp-wm-ring, .dp-wm-grain, .dp-wm-flatline, .dp-wm-ruler, .dp-wm-tile) { position: relative; isolation: isolate; }
+:where(.dp-wm-venation, .dp-wm-ledger, .dp-wm-contour, .dp-wm-guilloche, .dp-wm-band, .dp-wm-ring, .dp-wm-grain, .dp-wm-flatline, .dp-wm-ruler, .dp-wm-tile, .dp-wm-corner-leaf, .dp-wm-corner-seal) { position: relative; isolation: isolate; }
+
+/* ---- SINGLE CORNER MARKS (non-tiling, <= 6% card area, never behind body copy) ---- */
+.dp-wm-corner-leaf::after {
+  content: ""; position: absolute; right: 8px; bottom: 8px; width: 64px; height: 64px; z-index: -1; pointer-events: none;
+  background: color-mix(in oklab, var(--dp-brand) 7%, transparent);
+  -webkit-mask: url("/dp/watermarks/venation.svg") 100% 100% / 64px 64px no-repeat;
+          mask: url("/dp/watermarks/venation.svg") 100% 100% / 64px 64px no-repeat;
+}
+.dp-wm-corner-seal::after {
+  content: ""; position: absolute; right: 10px; bottom: 10px; width: 68px; height: 68px; z-index: -1; pointer-events: none;
+  background: color-mix(in oklab, var(--dp-accent) 9%, transparent); transform: rotate(-12deg);
+  -webkit-mask: url("/dp/watermarks/stamp-simulated.svg") 50% 50% / contain no-repeat;
+          mask: url("/dp/watermarks/stamp-simulated.svg") 50% 50% / contain no-repeat;
+}
 
 /* ---- GROUND ---- */
-.dp-wm-venation::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; border-radius: inherit;
+.dp-wm-venation::before { content: ""; position: absolute; right: 0; bottom: 0; width: 120px; height: 140px; z-index: -1; pointer-events: none; border-radius: inherit;
   background: var(--dp-watermark);
-  -webkit-mask: url("/dp/watermarks/venation.svg") 0 0 / 120px 160px repeat; mask: url("/dp/watermarks/venation.svg") 0 0 / 120px 160px repeat; }
+  -webkit-mask: url("/dp/watermarks/venation.svg") 100% 100% / 120px 140px no-repeat; mask: url("/dp/watermarks/venation.svg") 100% 100% / 120px 140px no-repeat; }
 
-/* ledger paper: double red margin rule + feint rules, like the day-book it is named after */
+/* ledger paper: architectural subtle archival hairline margins */
 .dp-wm-ledger { --rule: 28px; --margin: 58px;
   background-image:
-    linear-gradient(90deg, transparent calc(var(--margin) - 3px), color-mix(in oklab, var(--dp-danger) 34%, transparent) calc(var(--margin) - 3px) calc(var(--margin) - 2px), transparent calc(var(--margin) - 2px) var(--margin), color-mix(in oklab, var(--dp-danger) 34%, transparent) var(--margin) calc(var(--margin) + 1px), transparent calc(var(--margin) + 1px)),
-    repeating-linear-gradient(180deg, transparent 0 calc(var(--rule) - 1px), color-mix(in oklab, var(--dp-text) 7%, transparent) calc(var(--rule) - 1px) var(--rule)); }
+    linear-gradient(90deg, transparent calc(var(--margin) - 2px), color-mix(in oklab, var(--dp-line-strong) 45%, transparent) calc(var(--margin) - 2px) calc(var(--margin) - 1px), transparent calc(var(--margin) - 1px)),
+    repeating-linear-gradient(180deg, transparent 0 calc(var(--rule) - 1px), color-mix(in oklab, var(--dp-text) 2.5%, transparent) calc(var(--rule) - 1px) var(--rule)); }
 
 /* ---- SURFACE ---- */
 .dp-wm-contour::after { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; border-radius: inherit;
-  background: color-mix(in oklab, var(--dp-brand) 30%, transparent); opacity: .5;
-  -webkit-mask: url("/dp/watermarks/contour.svg") 50% 50% / cover no-repeat; mask: url("/dp/watermarks/contour.svg") 50% 50% / cover no-repeat; }
-.dp-wm-contour[data-tone="danger"]::after { background: color-mix(in oklab, var(--dp-danger) 36%, transparent); }
+  background: color-mix(in oklab, var(--dp-brand) 16%, transparent); opacity: .28;
+  -webkit-mask: url("/dp/watermarks/contour.svg") 100% 0% / 380px no-repeat; mask: url("/dp/watermarks/contour.svg") 100% 0% / 380px no-repeat; }
+.dp-wm-contour[data-tone="danger"]::after { background: color-mix(in oklab, var(--dp-danger) 18%, transparent); }
 
-.dp-wm-grain::after { content: ""; position: absolute; inset: 0; z-index: 4; pointer-events: none; border-radius: inherit; background: var(--dp-text); opacity: .06;
+.dp-wm-grain::after { content: ""; position: absolute; inset: 0; z-index: 4; pointer-events: none; border-radius: inherit; background: var(--dp-text); opacity: .022;
   -webkit-mask: url("/dp/watermarks/grain.svg") 0 0 / 180px 180px repeat; mask: url("/dp/watermarks/grain.svg") 0 0 / 180px 180px repeat; }
 
 /* edge ruler: BST minute ticks down the left edge, longer every 5, with a 'now' notch */

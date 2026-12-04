@@ -1,0 +1,64 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>DuiPata · Motion</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0B1210;--s:#121C18;--s2:#182520;--l:#263A32;--ink:#E7EFE9;--m:#8DA59A;--g:#5FD48A;--a:#F2B544;--r:#E5624A;--sf:Fraunces,Georgia,serif;--mo:"IBM Plex Mono",ui-monospace,monospace;--e:cubic-bezier(.2,.8,.2,1);box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:light){:root{--bg:#F4F1E6;--s:#FFFDF5;--s2:#EDE9D7;--l:#D2CDB4;--ink:#17241E;--m:#5B6F64;--g:#1F8F54;--a:#B97A06;--r:#C2432D}}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,sans-serif}
+.wrap{max-width:1100px;margin:auto;padding:24px 16px 80px}
+h1{font:700 clamp(32px,6vw,52px)/1 var(--sf);margin:8px 0}
+.k{font:500 11px var(--mo);letter-spacing:.12em;text-transform:uppercase;color:var(--m)}
+.mo{font:12px var(--mo);color:var(--m)}
+.g{display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));margin-top:24px}
+.m{background:var(--s);border:1px solid var(--l);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:8px}
+.m b{font:700 16px var(--sf)}
+.st{height:124px;border-radius:10px;background:var(--bg);border:1px solid var(--l);display:grid;place-items:center;position:relative;overflow:hidden;font:500 12px var(--mo)}
+.btn{font:500 12px var(--mo);border-radius:99px;padding:7px 14px;border:1px solid var(--l);background:none;color:var(--ink);cursor:pointer;align-self:flex-start}
+.btn.p{background:var(--g);border-color:var(--g);color:#06150c}
+.go .x{animation-play-state:running}
+/* 1 unfurl */.u{width:140px;height:76px;border:1px solid var(--g);background:var(--s2);border-radius:4px 30px 4px 30px;display:grid;place-items:center}.go .u{animation:uf .9s var(--e) both}
+@keyframes uf{from{clip-path:polygon(100% 0,100% 0,100% 0,100% 0);transform:rotate(-8deg)}to{clip-path:polygon(-10% -10%,110% -10%,110% 110%,-10% 110%)}}
+/* 2 stamp */.sp{border:3px solid var(--a);color:var(--a);font:700 18px var(--mo);letter-spacing:.14em;padding:6px 12px;border-radius:5px;transform:rotate(-8deg)}.go .sp{animation:th .7s var(--e) both}
+@keyframes th{0%{transform:rotate(-8deg) scale(2.2);opacity:0}45%{transform:rotate(-8deg) scale(.92);opacity:1}62%{transform:rotate(-8deg) translate(3px,-1px)}78%{transform:rotate(-8deg) translate(-2px,1px)}100%{transform:rotate(-8deg)}}
+/* 3 pour */.pg,.ph{position:absolute;inset:0;display:grid;place-items:center;font:700 13px var(--mo)}.pg{background:var(--g);color:#06150c}.ph{background:var(--a);color:#1b1405;clip-path:circle(0 at 50% 100%)}.go .ph{animation:po 1.1s var(--e) both}@keyframes po{to{clip-path:circle(150% at 50% 100%)}}
+/* 4 scan */.bar{position:absolute;top:0;bottom:0;width:60px;left:-60px;background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--g) 40%,transparent));border-right:2px solid var(--g)}.go .bar{animation:sc 1.6s linear infinite}@keyframes sc{to{left:100%}}
+/* 5 sway */.sw{width:50px;color:var(--g);transform-origin:50% 100%}.go .sw{animation:swy 3s ease-in-out infinite}@keyframes swy{50%{transform:rotate(7deg)}}
+/* 6 tilt */.tl{width:150px;height:80px;border:1px solid var(--l);background:var(--s2);border-radius:6px 30px 6px 30px;display:grid;place-items:center;transition:transform .35s var(--e),border-color .2s}.tl:hover{transform:perspective(500px) rotateX(8deg) rotateY(-10deg) translateY(-4px);border-color:var(--g)}
+/* 7 count */.ct{font:700 54px var(--sf);color:var(--r)}
+/* 8 steam */.rg{position:absolute;width:90px;height:90px;border:2px solid var(--r);border-radius:50%;opacity:0}.go .rg{animation:rp 2.4s infinite}.rg:nth-child(2){animation-delay:.8s!important}.rg:nth-child(3){animation-delay:1.6s!important}@keyframes rp{0%{transform:scale(.3);opacity:.8}100%{transform:scale(1.6);opacity:0}}
+/* 9 leaf fall */.lf{position:absolute;top:-20px;width:16px;height:24px;border-radius:0 100% 0 100%;background:var(--g)}.go .lf{animation:fl 3s linear infinite}@keyframes fl{0%{transform:translate(0,0) rotate(0)}50%{transform:translate(18px,70px) rotate(120deg)}100%{transform:translate(-8px,160px) rotate(260deg)}}
+/* 10 stagger */.rw{width:200px;padding:6px 10px;margin:2px 0;border-left:4px solid var(--g);background:var(--s2);border-radius:3px 10px 3px 10px;opacity:0}.go .rw{animation:si .5s var(--e) calc(var(--i)*120ms) both}@keyframes si{from{opacity:0;transform:translateX(-24px)}to{opacity:1;transform:none}}
+/* 11 basket */.bk{display:flex;gap:4px}.bk i{width:12px;height:18px;border-radius:0 100% 0 100%;background:var(--l)}.go .bk i{animation:fi .3s var(--e) calc(var(--i)*110ms) both}@keyframes fi{to{background:var(--g);transform:scale(1.15)}}
+/* 12 hold */.hd{width:84px;height:84px;border-radius:50%;border:0;background:var(--s2);color:var(--ink);font:500 11px var(--mo);position:relative;cursor:pointer}.hd svg{position:absolute;inset:-4px;transform:rotate(-90deg)}.hd circle{stroke-dasharray:264;stroke-dashoffset:264;transition:stroke-dashoffset .25s}.hd:active circle{stroke-dashoffset:0;transition:stroke-dashoffset 1.2s linear}
+/* 13 ecg */.ec{width:200px;height:50px}.ec path{stroke-dasharray:300;stroke-dashoffset:300}.go .ec path{animation:ed 2s linear infinite}@keyframes ed{to{stroke-dashoffset:-300}}
+/* 14 toast */.ts{position:absolute;bottom:14px;background:var(--a);color:#1b1405;padding:8px 14px;border-radius:99px;font:600 12px var(--mo);transform:translateY(60px)}.go .ts{animation:tt 2.4s cubic-bezier(.34,1.56,.64,1) both}@keyframes tt{15%,80%{transform:none}100%{transform:translateY(60px)}}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-iteration-count:1!important;transition:none!important}}
+</style></head><body><div class="wrap">
+<div class="k">DuiPata · design kit 2 of 4</div><h1>Motion</h1>
+<p class="mo" style="max-width:62ch">Machine moves are smooth and green, no overshoot. Human moments are heavy and amber, with a thump. Tokens: 150ms hover, 350ms state, 900ms entrance, easing cubic-bezier(.2,.8,.2,1). Reduced motion is respected.</p>
+<button class="btn p" id="all">Replay all</button>
+<div class="g" id="g">
+<div class="m"><div class="st"><div class="u">incident opened</div></div><b>01 Unfurl</b><span class="mo">New cards open from the leaf tip. 900ms.</span><button class="btn">Replay</button></div>
+<div class="m"><div class="st"><div class="sp">APPROVED</div></div><b>02 Owner’s stamp</b><span class="mo">Thump and shake. Human decisions only.</span><button class="btn">Replay</button></div>
+<div class="m"><div class="st"><div class="pg">MACHINE · PLAN READY</div><div class="ph">HUMAN · DECISION</div></div><b>03 Hand-off pour</b><span class="mo">Amber rises over green as control passes.</span><button class="btn">Replay</button></div>
+<div class="m"><div class="st"><div class="bar"></div>sardar scanning rows…</div><b>04 Row scan</b><span class="mo">Loop while telemetry loads.</span><button class="btn">Replay</button></div>
+<div class="m"><div class="st"><svg class="sw" viewBox="0 0 32 32"><path d="M16 28C6 26 4 14 6 8c8 1 12 8 10 20z" fill="currentColor"/><path d="M16 28c10-2 12-14 10-20-8 1-12 8-10 20z" fill="currentColor" opacity=".7"/><path d="M16 14c-4-4-2-10 0-12 2 2 4 8 0 12z" fill="var(--a)"/></svg></div><b>05 Leaf sway</b><span class="mo">Idle state. Replaces spinners.</span><button class="btn">Replay</button></div>
+<div class="m"><div class="st"><div class="tl">hover or tap</div></div><b>06 Leaf tilt</b><span class="mo">Card lift on hover or focus.</span></div>
+<div class="m"><div class="st"><div class="ct" id="ct">142×</div></div><b>07 Burn count-up</b><span class="mo">Number climbs with ease-out-expo.</span><button class="btn">Replay</button></div>
+<div class="m"><div class="st"><div class="rg"></div><div class="rg"></div><div class="rg"></div>SEV-1</div><b>08 Steam ripple</b><span class="mo">Pulse for an active burn.</span><button class="btn">Replay</button></div>
+<div class="m"><div class="st"><i class="lf" style="left:30%"></i><i class="lf" style="left:50%;animation-delay:.9s"></i><i class="lf" style="left:70%;animation-delay:1.8s"></i></div><b>09 Leaf fall</b><span class="mo">Loader for long reads.</span><button class="btn">Replay</button></div>
+<div class="m"><div class="st" style="display:block;padding:12px 0 0 30px"><div class="rw" style="--i:0">payments-api</div><div class="rw" style="--i:1">ledger-service</div><div class="rw" style="--i:2">auth-service</div><div class="rw" style="--i:3">queue-worker</div></div><b>10 Row pluck</b><span class="mo">List rows enter 120ms apart.</span><button class="btn">Replay</button></div>
+<div class="m"><div class="st"><div class="bk"><i style="--i:0"></i><i style="--i:1"></i><i style="--i:2"></i><i style="--i:3"></i><i style="--i:4"></i><i style="--i:5"></i><i style="--i:6"></i><i style="--i:7"></i></div></div><b>11 Basket fill</b><span class="mo">Progress as plucked leaves.</span><button class="btn">Replay</button></div>
+<div class="m"><div class="st"><button class="hd"><svg viewBox="0 0 92 92"><circle cx="46" cy="46" r="42" fill="none" stroke="var(--r)" stroke-width="4"/></svg>HOLD</button></div><b>12 Hold to stop</b><span class="mo">Kill switch needs a 1.2s press.</span></div>
+<div class="m"><div class="st"><svg class="ec" viewBox="0 0 200 50"><path d="M0 25h60l8-18 10 36 8-18h114" fill="none" stroke="var(--g)" stroke-width="2.5"/></svg></div><b>13 Heartbeat</b><span class="mo">Platform health line.</span><button class="btn">Replay</button></div>
+<div class="m"><div class="st"><div class="ts">Plan approved ✓</div></div><b>14 Spring toast</b><span class="mo">Slides up with a small overshoot.</span><button class="btn">Replay</button></div>
+</div></div>
+<script>
+var S=[].slice.call(document.querySelectorAll('.m')),ct=document.getElementById('ct');
+function go(m){var s=m.querySelector('.st');s.classList.remove('go');void s.offsetWidth;s.classList.add('go');if(s.contains(ct))count()}
+function count(){var t0=performance.now();(function f(t){var p=Math.min((t-t0)/1400,1);ct.textContent=Math.round(142*(p==1?1:1-Math.pow(2,-10*p)))+'×';if(p<1)requestAnimationFrame(f)})(t0)}
+S.forEach(function(m){var b=m.querySelector('.btn');if(b)b.onclick=function(){go(m)};go(m)});
+document.getElementById('all').onclick=function(){S.forEach(go)};
+</script></body></html>

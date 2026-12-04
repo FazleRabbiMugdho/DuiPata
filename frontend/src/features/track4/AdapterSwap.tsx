@@ -70,7 +70,7 @@ export function AdapterSwap() {
     <div className="m1-enter">
       {header}
 
-      <div className="overflow-x-auto rounded-lg border border-line bg-surface" tabIndex={0} role="region" aria-label="Adapters matrix">
+      <div className="dp-card dp-steep-in overflow-x-auto !p-0" tabIndex={0} role="region" aria-label="Adapters matrix">
         <table className="w-full min-w-[640px] text-sm">
           <caption className="sr-only">Port to adapter matrix</caption>
           <thead className="text-left text-muted-2"><tr className="border-b border-line">
@@ -112,7 +112,7 @@ export function AdapterSwap() {
       </div>
 
       {matrix.endpoints ? (
-        <section aria-label="Adapter endpoints" className="mt-6 rounded-lg border border-line bg-surface p-4">
+        <section aria-label="Adapter endpoints" className="dp-card dp-wm-corner-leaf dp-steep-in mt-6">
           <h2 className="dp-caps mb-2 text-muted-2">Where the live adapters point</h2>
           <dl className="grid gap-1 font-mono text-xs sm:grid-cols-2">{Object.entries(matrix.endpoints).map(([k, v]) => (
             <div key={k} className="flex gap-2"><dt className="text-muted-2">{k}</dt><dd className="break-all">{v}</dd></div>

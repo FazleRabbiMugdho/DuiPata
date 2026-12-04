@@ -9,6 +9,7 @@ import {
   Ground,
   KitIcon,
   PageHeader,
+  Sprite,
   TwoVoice,
 } from "@/components/domain"
 import { API_BASE } from "@/lib/api/client"
@@ -35,16 +36,39 @@ export function LearnPage({ embedded }: { embedded?: boolean }) {
     retry: false,
   })
 
+  const headerBlock = !embedded ? (
+    <>
+      <Ground name="ledger" />
+      <PageHeader
+        eyebrow="R15 · R16 Learning, Calibration & Post-Incident Reviews"
+        title={<TwoVoice machine="Corrections are kept." human="Patterns are reused." />}
+        lead="Human corrections become permanent pattern rules; calibration reports raw numerators against the public oracle."
+      />
+    </>
+  ) : null
+
   if (learningLoading && !summary) {
-    return <div className="h-64 animate-pulse rounded-lg bg-surface-2" role="status" aria-busy aria-label="Loading learning calibration" />
+    return (
+      <div className={cn("space-y-6", !embedded && "m1-enter")}>
+        {headerBlock}
+        <div className="grid gap-4 md:grid-cols-2" role="status" aria-busy aria-label="Loading learning calibration">
+          <div className="dp-skel h-44 rounded-lg" />
+          <div className="dp-skel h-44 rounded-lg" />
+        </div>
+      </div>
+    )
   }
 
   if (learningError || !summary) {
     return (
-      <EmptyState
-        title="Calibration & learning summary unavailable"
-        next="Start the backend API and replay incidents to inspect calibration scores and stored corrections."
-      />
+      <div className={cn("space-y-6", !embedded && "m1-enter")}>
+        {headerBlock}
+        <EmptyState
+          illustration="A6"
+          title="Calibration & learning summary unavailable"
+          next="Start the backend API and replay incidents to inspect calibration scores and stored corrections."
+        />
+      </div>
     )
   }
 
@@ -67,28 +91,22 @@ export function LearnPage({ embedded }: { embedded?: boolean }) {
 
   return (
     <div className={cn("space-y-6", !embedded && "dp-wm-terrace")}>
-      {!embedded ? (
-        <>
-          <Ground name="ledger" />
-          <PageHeader
-            eyebrow="R15 · R16 Learning, Calibration & Post-Incident Reviews"
-            title={<TwoVoice machine="Corrections are kept." human="Patterns are reused." />}
-            lead="Human corrections become permanent pattern rules; calibration reports raw numerators against the public oracle."
-          />
-        </>
-      ) : null}
+      {headerBlock}
 
       {/* Calibration table */}
-      <section aria-label="Calibration metrics" className="dp-card space-y-4">
+      <section aria-label="Calibration metrics" className="dp-card dp-card--machine dp-steep-in space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <h2 className="dp-card__title flex items-center gap-2">
-              <KitIcon name="dp-learn" size={20} />
-              Attribution Calibration
-            </h2>
+          <div className="flex items-center gap-3">
+            <Sprite name="tally" size={24} play="once" />
+            <div>
+              <h2 className="dp-card__title flex items-center gap-2">
+                <KitIcon name="dp-learn" size={20} />
+                Attribution Calibration
+              </h2>
             <p className="text-xs font-medium text-human">
               {summary.oracle_label ?? "against public oracle (not organiser ground truth)"}
             </p>
+            </div>
           </div>
           <EvidenceLabel kind="measured" />
         </div>
@@ -134,19 +152,23 @@ export function LearnPage({ embedded }: { embedded?: boolean }) {
       </section>
 
       {/* Stored Corrections Table (R15) */}
-      <section aria-label="Stored operator corrections" className="dp-card space-y-4">
+      <section aria-label="Stored operator corrections" className="dp-card dp-card--human dp-pluck-in space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <h2 className="dp-card__title">Stored Operator Corrections ({summary.corrections.length})</h2>
-            <p className="text-xs text-muted-foreground">
-              Corrections matching a future incident&apos;s pattern key automatically rank the corrected target higher in Hypothesis Court.
-            </p>
+          <div className="flex items-center gap-2.5">
+            <Sprite name="pluck" size={22} play="once" />
+            <div>
+              <h2 className="dp-card__title">Stored Operator Corrections ({summary.corrections.length})</h2>
+              <p className="text-xs text-muted-foreground">
+                Corrections matching a future incident&apos;s pattern key automatically rank the corrected target higher in Hypothesis Court.
+              </p>
+            </div>
           </div>
           <EvidenceLabel kind="measured" />
         </div>
 
         {summary.corrections.length === 0 ? (
           <EmptyState
+            illustration="A6"
             title="No operator corrections recorded yet"
             next="When an owner corrects an attribution in the Hypothesis Court tab, the pattern appears here."
           />

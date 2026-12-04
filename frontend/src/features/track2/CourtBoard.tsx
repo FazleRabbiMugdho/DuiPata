@@ -146,7 +146,7 @@ export function CourtBoard({ embedded }: { embedded?: boolean }) {
                     type="button"
                     aria-expanded={showPreservedInput}
                     onClick={() => setShowPreservedInput((v) => !v)}
-                    className="cursor-pointer font-mono font-medium text-ink"
+                    className="inline-flex min-h-11 cursor-pointer items-center font-mono font-medium text-ink"
                   >
                     {showPreservedInput ? "Hide" : "Show"} preserved operator / evidence input
                   </button>

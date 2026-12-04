@@ -110,7 +110,7 @@ export function AutonomyControl({ embedded = false }: { embedded?: boolean } = {
             setOpen(true)
           }}
           className={cn(
-            "min-h-11 gap-2 border-line-strong px-3 text-xs font-medium",
+            "h-11 min-h-11 gap-2 border-line bg-surface px-3 text-xs font-medium hover:bg-surface-2",
             state.kill_switch && "border-[var(--danger)] text-[var(--danger)]"
           )}
         >
@@ -134,6 +134,18 @@ export function AutonomyControl({ embedded = false }: { embedded?: boolean } = {
               {incidentId ? ` Viewing incident ${incidentId}.` : " Applies to all active incidents."}
             </DialogDescription>
           </DialogHeader>
+
+          <div className="dp-terrace" aria-hidden>
+            {LEVELS.map((lvl, idx) => (
+              <div
+                key={lvl.id}
+                data-active={effectiveLevel === lvl.id}
+                style={{ height: `${(idx + 1) * 25}%` }}
+              >
+                {lvl.id}
+              </div>
+            ))}
+          </div>
 
           {state.kill_switch ? (
             <div

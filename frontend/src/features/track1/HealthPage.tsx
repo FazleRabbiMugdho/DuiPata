@@ -7,6 +7,7 @@ import { EvidenceLabel } from "@/components/domain/EvidenceLabel"
 import { Ground } from "@/components/domain/Ground"
 import { KitIcon } from "@/components/domain/KitIcon"
 import { PageHeader } from "@/components/domain/PageHeader"
+import { Sprite } from "@/components/domain/Sprite"
 import { Term } from "@/components/domain/Term"
 import { TwoVoice } from "@/components/domain/Voice"
 import Link from "next/link"
@@ -32,7 +33,17 @@ export function HealthPage() {
       {q.isError ? (
         <EmptyState title="The API is not reachable" next="Start the stack (make up-core). This page reads GET /platform/health every two seconds." />
       ) : !h ? (
-        <div className="h-64 animate-pulse rounded-lg bg-surface-2" role="status" aria-busy aria-label="Loading platform health" />
+        <div className="space-y-5" role="status" aria-busy aria-label="Loading platform health">
+          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
+            {Array.from({ length: 5 }, (_, i) => (
+              <div key={i} className="dp-skel h-28 rounded-lg" />
+            ))}
+          </div>
+          <div className="grid gap-5 lg:grid-cols-2">
+            <div className="dp-skel h-56 rounded-lg" />
+            <div className="dp-skel h-56 rounded-lg" />
+          </div>
+        </div>
       ) : (
         <Body h={h} />
       )}
@@ -42,9 +53,12 @@ export function HealthPage() {
 
 function Tile({ title, value, sub, tone }: { title: string; value: React.ReactNode; sub?: React.ReactNode; tone?: "bad" | "ok" }) {
   return (
-    <section className="rounded-lg border border-line bg-surface p-4" aria-label={title}>
-      <p className="dp-caps flex items-center gap-2 text-muted-2"><span className="m27-live" aria-hidden />{title}</p>
-      <p className={cn("num mt-1 text-3xl", tone === "bad" && "text-sev-1", tone === "ok" && "text-brand")}>{value}</p>
+    <section className={cn("dp-card dp-steep-in", tone === "bad" ? "dp-card--refused" : "dp-card--machine")} aria-label={title}>
+      <p className="dp-caps flex items-center gap-2 text-muted-2">
+        <Sprite name={tone === "bad" ? "ember" : "pulse"} size={14} play="loop" />
+        {title}
+      </p>
+      <p className={cn("num mt-1 text-2xl md:text-3xl", tone === "bad" && "text-sev-1", tone === "ok" && "text-brand")}>{value}</p>
       {sub ? <p className="mt-1 text-xs text-muted-foreground">{sub}</p> : null}
       <EvidenceLabel kind="measured" className="mt-2" />
     </section>
@@ -75,8 +89,11 @@ function Body({ h }: { h: Health }) {
       </div>
 
       <div className="grid gap-5 lg:grid-cols-2">
-        <section aria-labelledby="ex-title" className="rounded-lg border border-line bg-surface p-4">
-          <h2 id="ex-title" className="mb-2 text-lg font-semibold">Excluded per rule</h2>
+        <section aria-labelledby="ex-title" className="dp-card dp-wm-corner-leaf dp-steep-in">
+          <h2 id="ex-title" className="mb-2 flex items-center gap-2 text-base font-semibold">
+            <Sprite name="shears" size={18} play="once" className="text-human" />
+            Excluded per rule
+          </h2>
           {svc && Object.keys(svc.excluded_by_rule).length ? (
             <table className="w-full text-sm"><caption className="sr-only">Requests removed from the SLI by each exclusion rule</caption>
               <tbody>{Object.entries(svc.excluded_by_rule).map(([k, v]) => <tr key={k} className="border-t border-line first:border-0"><td className="py-2 font-mono text-xs">{k}</td><td className="num py-2 text-right">{count(v)}</td></tr>)}</tbody>
@@ -85,8 +102,20 @@ function Body({ h }: { h: Health }) {
         </section>
 
         <div className="space-y-5">
-          <section aria-labelledby="wk-title" className="rounded-lg border border-line bg-surface p-4">
-            <h2 id="wk-title" className="mb-3 text-lg font-semibold">Worker</h2>
+          <section aria-labelledby="wk-title" className="dp-card dp-card--machine dp-steep-in">
+            <div className="mb-2 flex items-center justify-between gap-2">
+              <h2 id="wk-title" className="flex items-center gap-2 text-base font-semibold">
+                <Sprite name="pulse" size={18} play="loop" className="text-brand" />
+                Worker
+              </h2>
+              <div className="dp-hb w-28" data-state={stale ? "dead" : "alive"} aria-hidden>
+                <svg viewBox="0 0 200 56">
+                  <path className="base" d="M0 28 H64 L74 10 L86 46 L96 28 H200" fill="none" strokeWidth="2" />
+                  <path className="trace" d="M0 28 H64 L74 10 L86 46 L96 28 H200" fill="none" strokeWidth="2.4" />
+                  <path className="flat" d="M0 28 H200" fill="none" strokeWidth="2" />
+                </svg>
+              </div>
+            </div>
             <dl className="grid grid-cols-2 gap-3 text-sm sm:grid-cols-3">
               <Stat k="Heartbeat age" v={w?.heartbeat_age_s == null ? "none" : `${w.heartbeat_age_s} s`} bad={stale} />
               <Stat k="Queue depth" v={String(w?.queue_depth ?? 0)} />
@@ -136,8 +165,13 @@ function AlertRow({ a }: { a: Alert }) {
   return (
     <li className={cn("rounded-md border p-3", firing && !watchdog ? "border-sev-1 bg-sev-1-bg" : "border-line")} data-alert={a.id} data-state={a.state}>
       <div className="flex flex-wrap items-center gap-2">
-        <span className={cn("inline-flex items-center gap-1 rounded-sm border px-2 py-0.5 text-xs font-semibold uppercase", firing ? (watchdog ? "border-brand text-brand" : "border-sev-1 text-sev-1") : "border-line-strong text-muted-foreground")}>
-          <KitIcon name={firing ? (watchdog ? "dp-dead-man" : "dp-burn") : "dp-resolved"} size={16} />{watchdog && firing ? "always firing" : a.state}
+        <span className={cn("inline-flex items-center gap-1.5 rounded-sm border px-2 py-0.5 text-xs font-semibold uppercase", firing ? (watchdog ? "border-brand text-brand" : "border-sev-1 text-sev-1") : "border-line-strong text-muted-foreground")}>
+          {firing && !watchdog ? (
+            <Sprite name="bell" size={16} play="loop" />
+          ) : (
+            <KitIcon name={firing ? "dp-dead-man" : "dp-resolved"} size={16} />
+          )}
+          {watchdog && firing ? "always firing" : a.state}
         </span>
         <b className="font-mono text-sm">{a.id}</b>
         <span className="text-sm text-muted-foreground">{a.name}</span>

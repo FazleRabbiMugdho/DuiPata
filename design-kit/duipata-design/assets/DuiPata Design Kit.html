@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>DuiPata · Design Kit</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0B1210;--surf:#121C18;--surf2:#182520;--line:#263A32;--ink:#E7EFE9;--mute:#8DA59A;--green:#5FD48A;--amber:#F2B544;--red:#E5624A;--leaf:#2F7A55;--skin:#E9CFA6;
+--serif:Fraunces,Georgia,serif;--mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;--ease:cubic-bezier(.2,.8,.2,1);
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark}}
+@media(prefers-color-scheme:light){:root:not([data-theme="dark"]){--bg:#F4F1E6;--surf:#FFFDF5;--surf2:#EDE9D7;--line:#D2CDB4;--ink:#17241E;--mute:#5B6F64;--green:#1F8F54;--amber:#B97A06;--red:#C2432D;--leaf:#2F7A55}}
+:root[data-theme="light"]{--bg:#F4F1E6;--surf:#FFFDF5;--surf2:#EDE9D7;--line:#D2CDB4;--ink:#17241E;--mute:#5B6F64;--green:#1F8F54;--amber:#B97A06;--red:#C2432D}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,sans-serif}
+.wrap{max-width:1080px;margin:0 auto;padding:20px 16px 80px}
+h1,h2,h3{font-family:var(--serif);margin:0;font-weight:700}
+h1{font-size:clamp(34px,7vw,60px);line-height:1}
+h2{font-size:28px;margin:56px 0 4px}
+.k{font:500 11px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
+.lede{color:var(--mute);max-width:62ch;margin:6px 0 22px}
+nav{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0 0}
+nav a{font:500 12px var(--mono);color:var(--ink);text-decoration:none;border:1px solid var(--line);padding:6px 12px;border-radius:99px}
+nav a:hover{border-color:var(--green)}
+.g{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(270px,1fr))}
+.rule{font-family:var(--serif);font-style:italic;color:var(--mute)}.rule b{color:var(--green)}.rule i{color:var(--amber)}
+/* ---------- CARDS ---------- */
+.leaf{position:relative;background:linear-gradient(160deg,var(--surf2),var(--surf));border:1px solid var(--line);border-radius:6px 42px 6px 42px;padding:22px 20px 18px;overflow:hidden}
+.leaf::after{content:"";position:absolute;right:0;top:0;width:110px;height:110px;pointer-events:none;opacity:.5;
+background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 110 110' fill='none' stroke='%2373c99a' stroke-width='1' stroke-opacity='.35'%3E%3Cpath d='M110 0 L30 80'/%3E%3Cpath d='M92 18 L92 46M74 36 L74 62M56 54 L56 76M92 18 L66 18M74 36 L48 36M56 54 L34 54'/%3E%3C/svg%3E") no-repeat}
+.tag{display:inline-block;font:500 11px var(--mono);letter-spacing:.1em;padding:3px 14px 3px 10px;background:var(--red);color:#fff;clip-path:polygon(0 0,100% 0,calc(100% - 8px) 50%,100% 100%,0 100%);margin:-22px 0 10px -20px;padding-left:20px}
+.tag.am{background:var(--amber);color:#1b1405}.tag.gr{background:var(--green);color:#06150c}
+.big{font:700 54px/1 var(--serif)}.big small{font:500 13px var(--mono);color:var(--mute)}
+.mono{font:400 12px var(--mono);color:var(--mute)}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.gauge{position:relative;width:96px;height:96px;flex:none}
+.gauge svg{width:100%;height:100%;transform:rotate(-90deg)}
+.gauge .ripple{position:absolute;inset:0;border-radius:50%;border:2px solid var(--red);opacity:0;animation:rip 2.4s var(--ease) infinite}
+.gauge .ripple:nth-child(2){animation-delay:.8s}.gauge .ripple:nth-child(3){animation-delay:1.6s}
+@keyframes rip{0%{transform:scale(.55);opacity:.7}100%{transform:scale(1.5);opacity:0}}
+.gauge b{position:absolute;inset:0;display:grid;place-items:center;font:700 15px var(--mono)}
+.amber{border-color:color-mix(in srgb,var(--amber) 55%,var(--line));background:linear-gradient(160deg,color-mix(in srgb,var(--amber) 12%,var(--surf2)),var(--surf))}
+.stamp{position:absolute;right:14px;bottom:62px;transform:rotate(-9deg);border:2px solid var(--amber);color:var(--amber);font:700 12px var(--mono);letter-spacing:.14em;padding:4px 10px;border-radius:4px;opacity:.9}
+.btns{display:flex;gap:8px;margin-top:16px}
+.btn{font:500 13px var(--mono);border-radius:99px;padding:9px 16px;border:1px solid var(--line);background:none;color:var(--ink);cursor:pointer}
+.btn.p{background:var(--amber);border-color:var(--amber);color:#1b1405}
+.pill{font:400 12px var(--mono);background:var(--surf);border:1px dashed var(--line);border-radius:6px;padding:8px 10px;margin:10px 0;display:block;word-break:break-all}
+.pill s{color:var(--red);text-decoration-thickness:1.5px}.pill em{color:var(--green);font-style:normal}
+.leaves{display:grid;grid-template-columns:repeat(25,1fr);gap:3px;margin:14px 0 8px}
+.leaves i{aspect-ratio:1/1.5;border-radius:0 100% 0 100%;background:var(--line)}
+.leaves i:first-child{background:linear-gradient(to top,var(--amber) 32%,var(--line) 32%)}
+.steps{display:flex;align-items:flex-end;gap:6px;height:78px;margin:12px 0 6px}
+.steps div{flex:1;border-radius:3px 3px 0 0;background:var(--line);font:500 11px var(--mono);color:var(--mute);padding:4px;display:flex;align-items:flex-start}
+.steps div:nth-child(1){height:25%}.steps div:nth-child(2){height:50%;background:var(--green);color:#06150c}.steps div:nth-child(3){height:75%}.steps div:nth-child(4){height:100%}
+.led{list-style:none;padding:0;margin:8px 0 0;font:400 12px var(--mono)}
+.led li{display:flex;gap:8px;padding:7px 0;border-top:1px dotted var(--line)}.led li::before{content:"✓";color:var(--green)}
+/* ---------- MOTION ---------- */
+.m{background:var(--surf);border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.stage{height:130px;border-radius:10px;background:var(--bg);border:1px solid var(--line);display:grid;place-items:center;position:relative;overflow:hidden}
+.m code{font:400 11px var(--mono);color:var(--mute)}
+.unf .c{width:140px;height:80px;background:var(--surf2);border:1px solid var(--green);border-radius:4px 30px 4px 30px;display:grid;place-items:center;font:500 12px var(--mono)}
+.unf.go .c{animation:unf .9s var(--ease) both}
+@keyframes unf{from{clip-path:polygon(100% 0,100% 0,100% 0,100% 0);transform:rotate(-8deg) scale(.9)}to{clip-path:polygon(-10% -10%,110% -10%,110% 110%,-10% 110%);transform:none}}
+.stm.go .c{animation:thump .7s var(--ease) both}
+.stm .c{border:3px solid var(--amber);color:var(--amber);font:700 18px var(--mono);letter-spacing:.14em;padding:8px 14px;border-radius:5px;transform:rotate(-8deg)}
+@keyframes thump{0%{transform:rotate(-8deg) scale(2.2);opacity:0}45%{transform:rotate(-8deg) scale(.92);opacity:1}60%{transform:rotate(-8deg) scale(1.05) translate(2px,-1px)}75%{transform:rotate(-8deg) translate(-2px,1px)}100%{transform:rotate(-8deg);opacity:1}}
+.pour .c{position:absolute;inset:0;background:var(--green);clip-path:circle(0 at 50% 100%);display:grid;place-items:center;font:700 14px var(--mono);color:#06150c}
+.pour .h{position:absolute;inset:0;display:grid;place-items:center;font:700 14px var(--mono);color:var(--bg);background:var(--amber);clip-path:circle(0 at 50% 100%)}
+.pour .c{clip-path:none}
+.pour.go .h{animation:pour 1.1s var(--ease) both}
+@keyframes pour{to{clip-path:circle(150% at 50% 100%)}}
+.scan .r{position:absolute;left:0;right:0;height:1px;background:var(--line)}
+.scan .bar{position:absolute;top:0;bottom:0;width:60px;left:-60px;background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--green) 40%,transparent),transparent);border-right:2px solid var(--green)}
+.scan.go .bar{animation:sc 1.6s linear infinite}
+@keyframes sc{to{left:100%}}
+.scan span{position:relative;font:500 12px var(--mono);color:var(--green)}
+.sway .b{font-size:0}.sway svg{width:58px;transform-origin:50% 100%;animation:sw 3s ease-in-out infinite}
+@keyframes sw{50%{transform:rotate(7deg)}}
+.tilt .c{width:150px;height:84px;border-radius:6px 30px 6px 30px;background:var(--surf2);border:1px solid var(--line);display:grid;place-items:center;font:500 12px var(--mono);transition:transform .35s var(--ease),border-color .2s;transform-style:preserve-3d}
+.tilt .c:hover{transform:perspective(500px) rotateX(8deg) rotateY(-10deg) translateY(-4px);border-color:var(--green)}
+table{border-collapse:collapse;width:100%;font:400 12px var(--mono);margin-top:18px}
+td,th{border-top:1px solid var(--line);padding:8px 6px;text-align:left}th{color:var(--mute);font-weight:500}
+/* ---------- WATERMARK ---------- */
+.wm{position:relative;min-height:230px;border-radius:12px;border:1px solid var(--line);background:var(--surf);overflow:hidden;padding:18px}
+.wm svg.bg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.wm>*:not(svg.bg){position:relative}
+.rep{background:var(--surf);color:var(--ink)}
+.seal{position:absolute!important;right:14px;bottom:12px;width:104px;transform:rotate(-12deg);color:var(--amber)}
+/* ---------- SPRITE ---------- */
+.sp{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.sp .cell{background:var(--surf);border:1px solid var(--line);border-radius:12px;padding:12px;text-align:center}
+.sp svg{width:96px;height:96px}.sp b{display:block;font:500 12px var(--mono);margin-top:6px}.sp span{font-size:12px;color:var(--mute)}
+.bob svg{animation:bob 2.4s ease-in-out infinite}@keyframes bob{50%{transform:translateY(-3px)}}
+.eye{transform-box:fill-box;transform-origin:center;animation:bl 4s infinite}@keyframes bl{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}}
+.terrace{position:relative;height:150px;border-radius:12px;border:1px solid var(--line);overflow:hidden;margin-top:16px;
+background:radial-gradient(circle at 50% 50%,color-mix(in srgb,var(--leaf) 70%,transparent) 0 9px,transparent 10px) 0 0/22px 14px,linear-gradient(var(--surf),var(--surf2))}
+.terrace .path{position:absolute;left:0;right:0;bottom:12px;height:6px;border-radius:3px;background:var(--line)}
+.walker{position:absolute;bottom:14px;left:0;width:56px;height:66px;overflow:hidden;animation:patrol 14s linear infinite}
+.walker svg{width:224px;height:66px;animation:walk .8s steps(4) infinite}
+@keyframes walk{to{transform:translateX(-224px)}}
+@keyframes patrol{0%{left:0;transform:scaleX(1)}49%{left:calc(100% - 56px);transform:scaleX(1)}50%{left:calc(100% - 56px);transform:scaleX(-1)}99%{left:0;transform:scaleX(-1)}100%{left:0;transform:scaleX(1)}}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-iteration-count:1!important;transition:none!important}}
+</style></head><body>
+<svg width="0" height="0" style="position:absolute"><defs>
+<symbol id="mark" viewBox="0 0 32 32"><path d="M16 28C6 26 4 14 6 8c8 1 12 8 10 20z" fill="currentColor"/><path d="M16 28c10-2 12-14 10-20-8 1-12 8-10 20z" fill="currentColor" opacity=".7"/><path d="M16 14c-4-4-2-10 0-12 2 2 4 8 0 12z" fill="var(--amber)"/></symbol>
+<pattern id="pCont" width="180" height="90" patternUnits="userSpaceOnUse"><g fill="none" stroke="currentColor" stroke-width="1"><path d="M0 20c30-16 60 16 90 0s60-16 90 0"/><path d="M0 40c30-16 60 16 90 0s60-16 90 0"/><path d="M0 60c30-16 60 16 90 0s60-16 90 0"/><path d="M0 80c30-16 60 16 90 0s60-16 90 0"/></g></pattern>
+<pattern id="pMark" width="190" height="120" patternUnits="userSpaceOnUse" patternTransform="rotate(-24)"><use href="#mark" width="22" height="22" x="10" y="14" color="currentColor"/><text x="38" y="30" font-family="IBM Plex Mono,monospace" font-size="11" letter-spacing="2" fill="currentColor">DUIPATA</text><text x="100" y="86" font-family="serif" font-size="12" fill="currentColor">দুই পাতা একটি কুঁড়ি</text></pattern>
+</defs></svg>
+<div class="wrap">
+<div class="row" style="justify-content:flex-start;gap:12px"><svg width="36" height="36" style="color:var(--green)"><use href="#mark"/></svg><span class="k">Design kit · CHA-BAGAN OPS AI</span></div>
+<h1 style="margin-top:16px">Two leaves<br>and a bud.</h1>
+<p class="lede">The name is the tea-picker’s rule: pluck two leaves and a bud, never more. Our AI follows the same bounded rule, so every surface is drawn from the garden: leaf-cut cards, terrace contour lines, and a sardar (the foreman) who works the rows but never makes the owner’s call.</p>
+<p class="rule"><b>Green is the machine.</b> <i>Amber is the human.</i> Red is only ever a fire.</p>
+<nav><a href="#cards">1 Cards</a><a href="#motion">2 Motion</a><a href="#wm">3 Watermark</a><a href="#sprite">4 Sprite</a></nav>
+
+<h2 id="cards">1 · Leaf-cut cards</h2>
+<p class="lede">One silhouette (square shoulder, two leaf-cut corners, a vein etched in the corner) so five different jobs still read as one family. A pluck-tag ribbon carries severity; colour tells who owns the next move.</p>
+<div class="g">
+<div class="leaf"><span class="tag">SEV-1 · BURNING</span>
+ <div class="row"><div><div class="big">142×<small> burn</small></div><div class="mono">page threshold 14.4×<br>1h 142× · 5m 142×</div></div>
+ <div class="gauge"><i class="ripple"></i><i class="ripple"></i><i class="ripple"></i><svg viewBox="0 0 96 96"><circle cx="48" cy="48" r="38" fill="none" stroke="var(--line)" stroke-width="8"/><circle cx="48" cy="48" r="38" fill="none" stroke="var(--red)" stroke-width="8" stroke-linecap="round" stroke-dasharray="239" stroke-dashoffset="34"/></svg><b>85.8%</b></div></div>
+ <div class="mono" style="margin-top:12px">payments-api returning 503s · SLI 85.8%</div></div>
+
+<div class="leaf amber"><span class="tag am">OWNER DECIDES</span>
+ <h3 style="font-size:19px">Roll back ledger-service connection cap</h3>
+ <code class="pill">http1MaxPendingRequests <s>1024</s> → <em>10</em></code>
+ <div class="mono">commit a41f9c2 · connection_pool_exhaustion<br>4 of 5 predicted signals seen</div>
+ <div class="stamp">AWAITING</div>
+ <div class="btns"><button class="btn p">Approve plan</button><button class="btn">Hold</button></div></div>
+
+<div class="leaf"><span class="tag gr">ERROR BUDGET</span>
+ <div class="big">1.6%<small> consumed</small></div>
+ <div class="leaves" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+ <div class="mono">4,260 of 259,200 · 254,940 left<br>a basket of 25 leaves, one barely plucked</div></div>
+
+<div class="leaf"><span class="tag gr">AUTONOMY</span>
+ <h3 style="font-size:19px">Terrace L1</h3>
+ <div class="steps"><div>L0</div><div>L1</div><div>L2</div><div>L3</div></div>
+ <div class="mono">Each level is a higher terrace; the sardar stands on L1 and proposes, never acts.</div></div>
+
+<div class="leaf"><span class="tag gr">ALREADY HANDLED</span>
+ <ul class="led"><li>Refused: scale-up during freeze</li><li>Held: second deploy attempt</li><li>Escalated: platform engineer paged</li></ul></div>
+</div>
+
+<h2 id="motion">2 · Motion: the garden at work</h2>
+<p class="lede">Motion explains who is acting. Machine moves are smooth and green; human moments are heavy and amber. Press replay.</p>
+<div class="g">
+<div class="m"><div class="stage unf" id="mu"><div class="c">incident opened</div></div><b>Unfurl</b><code>clip-path from the tip · 900ms · ease-out-expo · new cards</code><button class="btn" data-r="mu">Replay</button></div>
+<div class="m"><div class="stage stm" id="ms"><div class="c">APPROVED</div></div><b>Owner’s stamp</b><code>scale 2.2→1 with a thump and shake · 700ms · only human decisions</code><button class="btn" data-r="ms">Replay</button></div>
+<div class="m"><div class="stage pour" id="mp"><div class="c" style="position:absolute;inset:0;display:grid;place-items:center;font:700 14px var(--mono);color:#06150c">MACHINE · PLAN READY</div><div class="h">HUMAN · DECISION</div></div><b>Hand-off pour</b><code>amber rises over green · 1100ms · the control passes to the owner</code><button class="btn" data-r="mp">Replay</button></div>
+<div class="m"><div class="stage scan go" id="mc"><div class="r" style="top:25%"></div><div class="r" style="top:50%"></div><div class="r" style="top:75%"></div><div class="bar"></div><span>sardar scanning rows…</span></div><b>Row scan</b><code>1.6s linear loop · while telemetry is being read</code></div>
+<div class="m"><div class="stage sway"><div class="b"><svg viewBox="0 0 32 32" style="color:var(--green)"><use href="#mark"/></svg></div></div><b>Leaf sway</b><code>±7° · 3s · idle and loading state, replaces spinners</code></div>
+<div class="m"><div class="stage tilt"><div class="c">hover me</div></div><b>Leaf tilt</b><code>3D lift 350ms · cards on hover or focus</code></div>
+</div>
+<table><tr><th>Token</th><th>Value</th><th>Use</th></tr><tr><td>--ease</td><td>cubic-bezier(.2,.8,.2,1)</td><td>everything entering</td></tr><tr><td>fast / base / slow</td><td>150 / 350 / 900ms</td><td>hover / state / entrance</td></tr><tr><td>machine</td><td>no overshoot</td><td>green, smooth</td></tr><tr><td>human</td><td>overshoot + shake</td><td>amber, weighty</td></tr><tr><td>reduced motion</td><td>animations → 0.01ms</td><td>always respected</td></tr></table>
+
+<h2 id="wm">3 · Watermark system</h2>
+<p class="lede">Three layers: terrace contours (ambient background), the diagonal mark (exports and screenshots), and the round seal (sample data and approved reports).</p>
+<div class="g">
+<div class="wm" style="color:var(--green)"><svg class="bg" style="opacity:.28"><rect width="100%" height="100%" fill="url(#pCont)"/></svg><div class="k" style="color:var(--mute)">A · Terrace contours</div><p style="color:var(--ink);max-width:24ch">Tea-terrace lines behind dashboards at 6–12% opacity. Fades toward the content.</p></div>
+<div class="wm" style="color:var(--mute)"><svg class="bg" style="opacity:.2"><rect width="100%" height="100%" fill="url(#pMark)"/></svg><div class="k">B · Diagonal mark</div><p style="color:var(--ink);max-width:24ch">Tiled at −24° over exported incident reports and screenshots.</p></div>
+<div class="wm rep" style="color:var(--mute)"><svg class="bg" style="opacity:.16"><rect width="100%" height="100%" fill="url(#pMark)"/></svg><div class="k">C · Report with seal</div><h3 style="font-size:17px;margin:6px 0">INC-A4F3XQ · post-incident</h3><div class="mono">Proposed by sardar (L1)<br>Approved by platform engineer</div>
+<svg class="seal" viewBox="0 0 120 120"><defs><path id="ring" d="M60 60m-46 0a46 46 0 1 1 92 0a46 46 0 1 1-92 0"/></defs><circle cx="60" cy="60" r="56" fill="none" stroke="currentColor" stroke-width="3"/><circle cx="60" cy="60" r="34" fill="none" stroke="currentColor" stroke-width="1"/><text font-family="IBM Plex Mono,monospace" font-size="11" font-weight="700" letter-spacing="3" fill="currentColor"><textPath href="#ring">SIMULATED · SAMPLE DATA · DUIPATA ·</textPath></text><use href="#mark" x="40" y="40" width="40" height="40" color="currentColor"/></svg></div>
+</div>
+
+<h2 id="sprite">4 · The Sardar sprite</h2>
+<p class="lede">A foreman in a jhapi (conical tea hat) with a checked gamchha scarf and a bud on the hat tip. Six states map to the incident lifecycle, so the mascot is the status indicator.</p>
+<div class="sp bob" id="sp"></div>
+<div class="terrace" aria-label="Sardar patrol walk cycle"><div class="path"></div><div class="walker" id="walk"></div></div>
+<p class="mono" style="margin-top:8px">Walk cycle: 4-frame strip, steps(4), 0.8s per loop. Patrol flips at each end of the row.</p>
+</div>
+<script>
+function ink(){return '#1b1b1b'}
+function sardar(s){
+ var eyes='<circle class="eye" cx="27" cy="38" r="1.9" fill="'+ink()+'"/><circle class="eye" cx="37" cy="38" r="1.9" fill="'+ink()+'"/>',mouth='<path d="M28 44q4 3 8 0" stroke="'+ink()+'" stroke-width="1.6" fill="none" stroke-linecap="round"/>',x='';
+ if(s=='watching'){eyes='<circle cx="29" cy="38" r="1.9" fill="'+ink()+'"/><circle cx="39" cy="38" r="1.9" fill="'+ink()+'"/>';x='<path d="M54 30q6 6 0 12M58 26q10 10 0 20" stroke="var(--green)" stroke-width="2" fill="none" stroke-linecap="round"/>'}
+ if(s=='alert'){eyes='<circle cx="27" cy="38" r="2.8" fill="'+ink()+'"/><circle cx="37" cy="38" r="2.8" fill="'+ink()+'"/><path d="M23 32l7 2M41 32l-7 2" stroke="'+ink()+'" stroke-width="1.6"/>';mouth='<circle cx="32" cy="45" r="2.2" fill="'+ink()+'"/>';x='<circle cx="55" cy="14" r="9" fill="var(--red)"/><path d="M55 9v6" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/><circle cx="55" cy="19" r="1.4" fill="#fff"/>'}
+ if(s=='awaiting'){x='<rect x="42" y="46" width="18" height="18" rx="3" fill="var(--amber)"/><path d="M46 52h10M46 56h10M46 60h6" stroke="#1b1405" stroke-width="1.6"/><circle cx="51" cy="46" r="2" fill="#1b1405"/>'}
+ if(s=='hold'){mouth='<path d="M28 45h8" stroke="'+ink()+'" stroke-width="1.8" stroke-linecap="round"/>';x='<rect x="46" y="28" width="12" height="16" rx="5" fill="var(--skin)" stroke="var(--amber)" stroke-width="2.5"/><path d="M48 32v-6M52 32v-8M56 32v-6" stroke="var(--skin)" stroke-width="3.2" stroke-linecap="round"/>'}
+ if(s=='rest'){eyes='<path d="M24 38q3 2.5 6 0M34 38q3 2.5 6 0" stroke="'+ink()+'" stroke-width="1.6" fill="none" stroke-linecap="round"/>';mouth='<path d="M29 45h6" stroke="'+ink()+'" stroke-width="1.6" stroke-linecap="round"/>';x='<text x="48" y="22" font-family="IBM Plex Mono,monospace" font-weight="700" font-size="12" fill="var(--mute)">z</text><text x="55" y="12" font-family="IBM Plex Mono,monospace" font-weight="700" font-size="9" fill="var(--mute)">z</text>'}
+ return '<svg viewBox="0 0 64 64" role="img" aria-label="Sardar '+s+'"><path d="M12 64q2-15 20-15t20 15z" fill="var(--leaf)"/><path d="M22 50q10 7 20 0" stroke="var(--amber)" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-dasharray="4 2"/><circle cx="32" cy="38" r="12.5" fill="var(--skin)"/>'+eyes+mouth+'<path d="M8 31L32 7l24 24q-24 7-48 0z" fill="var(--leaf)"/><path d="M9 30q23 7 46 0" stroke="var(--amber)" stroke-width="2.5" fill="none"/><path d="M32 7q3-6 9-5-2 6-9 5z" fill="var(--amber)"/>'+x+'</svg>'}
+var S=[['idle','Idle','No incidents. Standing by.'],['watching','Watching','Reading telemetry.'],['alert','Alert','SEV burn detected.'],['awaiting','Awaiting','Plan ready; owner decides.'],['hold','Hold','Guard refused or held.'],['rest','Resolved','Budget healthy; resting.']];
+document.getElementById('sp').innerHTML=S.map(function(a){return '<div class="cell">'+sardar(a[0])+'<b>'+a[1]+'</b><span>'+a[2]+'</span></div>'}).join('');
+var off=[[-6,6],[0,0],[6,-6],[0,0]],bobs=[0,-2,0,-2],w='<svg viewBox="0 0 256 76">';
+off.forEach(function(o,i){w+='<g transform="translate('+(i*64)+','+(bobs[i]+2)+')"><rect x="'+(24+o[0])+'" y="62" width="7" height="12" rx="3" fill="var(--leaf)"/><rect x="'+(33+o[1])+'" y="62" width="7" height="12" rx="3" fill="var(--leaf)"/>'+sardar('idle').replace(/<svg[^>]*>|<\/svg>/g,'')+'</g>'});
+document.getElementById('walk').innerHTML=w+'</svg>';
+document.querySelectorAll('[data-r]').forEach(function(b){b.onclick=function(){var e=document.getElementById(b.dataset.r);e.classList.remove('go');void e.offsetWidth;e.classList.add('go')}});
+['mu','ms','mp'].forEach(function(id,i){setTimeout(function(){document.getElementById(id).classList.add('go')},300+i*200)});
+</script></body></html>

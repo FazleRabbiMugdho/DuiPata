@@ -98,8 +98,8 @@ function Explorer() {
       {error ? <p role="alert" className="mb-4 rounded-md border border-sev-1 bg-sev-1-bg p-3 text-sm text-ink">{error}</p> : null}
 
       <div className="grid gap-5 xl:grid-cols-[1fr_22rem]">
-        <section aria-labelledby="res-title" className="min-w-0 rounded-lg border border-line bg-surface p-4">
-          <header className="mb-3 flex flex-wrap items-center justify-between gap-2"><h2 id="res-title" className="text-lg font-semibold">Results</h2><EvidenceLabel kind="measured" /></header>
+        <section aria-labelledby="res-title" className={`dp-card dp-wm-corner-leaf dp-scan min-w-0 ${result ? "run" : ""}`}>
+          <header className="mb-3 flex flex-wrap items-center justify-between gap-2"><h2 id="res-title" className="text-base font-semibold">Results</h2><EvidenceLabel kind="measured" /></header>
           {!result ? (
             <EmptyState title="Nothing run yet" next={`Try ${EXAMPLE[port]} after replaying a scenario.`} className="border-0 py-6" />
           ) : (
@@ -115,8 +115,8 @@ function Explorer() {
           )}
         </section>
         <aside className="space-y-5">
-          <section aria-labelledby="ql-title" className="rounded-lg border border-line bg-surface p-4">
-            <h2 id="ql-title" className="mb-2 text-lg font-semibold">Query log</h2>
+          <section aria-labelledby="ql-title" className="dp-card dp-steep-in">
+            <h2 id="ql-title" className="mb-2 text-base font-semibold">Query log</h2>
             {log.length === 0 ? <p className="text-sm text-muted-foreground">Queries you run appear here with their row counts.</p> : (
               <ol className="space-y-2">{log.map((l, i) => (
                 <li key={i} className={cn("rounded-md border p-2 font-mono text-xs", l.ok ? "border-line" : "border-sev-1")}>
@@ -126,8 +126,8 @@ function Explorer() {
               </ol>
             )}
           </section>
-          <section aria-labelledby="gap-title" className="rounded-lg border border-line bg-surface p-4">
-            <h2 id="gap-title" className="mb-2 text-lg font-semibold">Gaps</h2>
+          <section aria-labelledby="gap-title" className="dp-card dp-card--human dp-steep-in">
+            <h2 id="gap-title" className="mb-2 text-base font-semibold">Gaps</h2>
             <ul className="space-y-2 text-sm">
               {result && result.count === 0 ? <li className="rounded-md bg-surface-2 p-2 text-muted-foreground"><KitIcon name="dp-no-data" size={16} className="mr-1 inline" />No rows for this query. Absence is not zero.</li> : null}
               <li className="rounded-md bg-surface-2 p-2 text-muted-foreground"><KitIcon name="dp-gap" size={16} className="mr-1 inline" />Gaps found while correlating an incident are listed in its evidence event: orphan CLIENT spans, logs without spans, absent counters.</li>

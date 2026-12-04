@@ -13,7 +13,7 @@ export const SPRITES = {
 export type SpriteName = keyof typeof SPRITES
 const ONCE = new Set<SpriteName>(["gate", "tally", "verify", "wither", "pluck", "sardar", "basket", "scales", "handoff", "shears", "daybook", "hold", "lever"])
 
-export function Sprite({ name, size = 32, label, className, play }: { name: SpriteName; size?: number; label?: string; className?: string; play?: "loop" | "once" }) {
+export function Sprite({ name, size = 32, label, className, play }: { name: SpriteName; size?: number; label?: string; className?: string; play?: "loop" | "once" | "bounce" }) {
   return (
     <span
       className={cn("dp-sp", `dp-sp--${SPRITES[name].cls}`, className)}

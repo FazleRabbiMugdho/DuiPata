@@ -7,9 +7,11 @@ import { EmptyState } from "@/components/domain/EmptyState"
 import { EvidenceLabel } from "@/components/domain/EvidenceLabel"
 import { PageHeader } from "@/components/domain/PageHeader"
 import { SeverityBadge } from "@/components/domain/SeverityBadge"
+import { Sprite, type SpriteName } from "@/components/domain/Sprite"
 import { StateChip, type IncidentState } from "@/components/domain/StateChip"
 import { Term } from "@/components/domain/Term"
 import { TwoVoice } from "@/components/domain/Voice"
+import { Watermark } from "@/components/domain/Watermark"
 import { api, unwrap } from "@/lib/api/client"
 import type { components } from "@/lib/api/schema"
 import { minutesAgo } from "@/lib/time"
@@ -37,14 +39,27 @@ const NEXT: Record<string, string> = {
 
 const pct = (v?: number | null) => `${((v ?? 0) * 100).toFixed(1)}%`
 const num = (v?: number | null) => new Intl.NumberFormat("en-GB").format(v ?? 0)
+const ANSWER_STYLE: Record<string, { card: string; sprite: SpriteName; eyebrowTag?: string }> = {
+  "What is burning": { card: "dp-leaf dp-leaf--danger dp-ember dp-steep-in", sprite: "ember", eyebrowTag: "burn" },
+  "What is broken": { card: "dp-leaf dp-unfurl-in", sprite: "scales" },
+  "What to do next": { card: "dp-lantern dp-pluck-in", sprite: "handoff" },
+  "What is already handled": { card: "dp-card dp-card--machine dp-wm-corner-leaf dp-steep-in", sprite: "verify" },
+}
 function Answer({ question, children, kind }: { question: string; children: ReactNode; kind: "simulated" | "measured" | "proposed" | "implemented" }) {
+  const cfg = ANSWER_STYLE[question] ?? { card: "dp-card dp-steep-in", sprite: "pulse" as SpriteName }
   return (
-    <section aria-label={question} className="min-w-0 rounded-lg border border-line bg-surface p-4">
-      <div className="mb-2 flex items-start justify-between gap-2">
-        <h2 className="dp-caps text-muted-2">{question}</h2>
-        <EvidenceLabel kind={kind} />
+    <section aria-label={question} className={`flex h-full min-w-0 flex-col justify-between ${cfg.card}`}>
+      <div className="min-w-0">
+        <div className="dp-card__head justify-between">
+          <div className="flex min-w-0 items-center gap-2">
+            <Sprite name={cfg.sprite} size={20} play={cfg.sprite === "ember" ? "loop" : "once"} />
+            <h2 className="dp-caps truncate text-muted-2">{question}</h2>
+            {cfg.eyebrowTag ? <span className="dp-tag">{cfg.eyebrowTag}</span> : null}
+          </div>
+          <EvidenceLabel kind={kind} className="shrink-0" />
+        </div>
+        <div className="min-w-0 space-y-1.5 text-sm">{children}</div>
       </div>
-      <div className="min-w-0 space-y-1 text-sm">{children}</div>
     </section>
   )
 }
@@ -104,7 +119,11 @@ export function CommandCenter() {
     return (
       <div className="m1-enter">
         {header}
-        <div className="h-64 animate-pulse rounded-lg bg-surface-2" role="status" aria-busy aria-label="Loading incidents" />
+        <div className="grid gap-3 md:grid-cols-2" role="status" aria-busy aria-label="Loading incidents">
+          {Array.from({ length: 4 }, (_, i) => (
+            <div key={i} className="dp-skel h-36 rounded-lg" />
+          ))}
+        </div>
       </div>
     )
   }
@@ -122,7 +141,7 @@ export function CommandCenter() {
     return (
       <div className="m1-enter">
         {header}
-        <EmptyState title="Nothing user-visible is burning" next="Replay a scenario from Scenarios to see the chain run.">
+        <EmptyState title="Nothing user-visible is burning" illustration="A4" next="Replay a scenario from Scenarios to see the chain run.">
           <Link href="/scenarios" className="inline-flex min-h-11 items-center rounded-md border border-line px-4 font-medium">Open Scenarios</Link>
         </EmptyState>
       </div>
@@ -180,21 +199,25 @@ export function CommandCenter() {
         </Answer>
       </div>
 
-      <section aria-label="Incident queue" className="mb-6 min-w-0 rounded-lg border border-line bg-surface">
-        <h2 className="dp-caps border-b border-line px-4 py-3 text-muted-2">Incident queue</h2>
+      <section aria-label="Incident queue" className="dp-card dp-card--flush dp-steep-in relative mb-6 min-w-0">
+        <Watermark name="W2" opacity={0.04} />
+        <h2 className="dp-caps flex items-center gap-2 border-b border-line px-4 py-3 text-muted-2">
+          <Sprite name="daybook" size={18} play="once" className="text-brand" />
+          Incident queue
+        </h2>
         <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Incident queue table">
           <table className="w-full min-w-[760px] text-sm">
             <caption className="sr-only">Open incidents, newest run first</caption>
             <thead className="text-left text-muted-2">
               <tr className="border-b border-line">
                 <th scope="col" className="px-3 py-2 font-medium" aria-sort={sort.key === "severity" ? (sort.dir === 1 ? "ascending" : "descending") : "none"}>
-                  <button type="button" className="inline-flex min-h-8 items-center" onClick={() => setSort((s) => ({ key: "severity", dir: s.key === "severity" ? (s.dir === 1 ? -1 : 1) : 1 }))}>Severity</button>
+                  <button type="button" className="inline-flex min-h-11 items-center" onClick={() => setSort((s) => ({ key: "severity", dir: s.key === "severity" ? (s.dir === 1 ? -1 : 1) : 1 }))}>Severity</button>
                 </th>
                 <th scope="col" className="px-3 py-2 font-medium">State</th>
                 <th scope="col" className="px-3 py-2 font-medium">Service</th>
                 <th scope="col" className="px-3 py-2 font-medium">Summary</th>
                 <th scope="col" className="px-3 py-2 font-medium" aria-sort={sort.key === "age" ? (sort.dir === 1 ? "ascending" : "descending") : "none"}>
-                  <button type="button" className="inline-flex min-h-8 items-center" onClick={() => setSort((s) => ({ key: "age", dir: s.key === "age" ? (s.dir === 1 ? -1 : 1) : 1 }))}>Age</button>
+                  <button type="button" className="inline-flex min-h-11 items-center" onClick={() => setSort((s) => ({ key: "age", dir: s.key === "age" ? (s.dir === 1 ? -1 : 1) : 1 }))}>Age</button>
                 </th>
                 <th scope="col" className="px-3 py-2 font-medium">Autonomy</th>
                 <th scope="col" className="px-3 py-2 font-medium">Decision</th>
@@ -217,14 +240,29 @@ export function CommandCenter() {
         </div>
       </section>
 
-      <section aria-label="Error budget" className="rounded-lg border border-line bg-surface p-4">
+      <section aria-label="Error budget" className="dp-slip dp-wm-corner-leaf dp-steep-in">
         <div className="mb-2 flex items-start justify-between gap-2">
-          <h2 className="dp-caps text-muted-2">Error budget · {top.service}</h2>
+          <h2 className="dp-caps flex items-center gap-2 text-muted-2">
+            <Sprite name="basket" size={18} play="once" className="text-human" />
+            Error budget · {top.service}
+          </h2>
           <EvidenceLabel kind={kind} />
         </div>
         <p className="font-mono text-2xl font-semibold tabular-nums">
           {pct(budgetTotal ? (top.error_budget_consumed ?? 0) / budgetTotal : 0)}
         </p>
+        {(() => {
+          const ratio = budgetTotal ? Math.min(1, Math.max(0, (top.error_budget_consumed ?? 0) / budgetTotal)) : 0
+          const usedLeaves = Math.round(ratio * 25)
+          return (
+            <div className="dp-basket" aria-hidden>
+              {Array.from({ length: 25 }, (_, idx) => {
+                const state = idx < usedLeaves ? (usedLeaves >= 18 ? "hot" : "used") : "fresh"
+                return <i key={idx} data-s={state} />
+              })}
+            </div>
+          )
+        })()}
         <p className="text-sm text-muted-foreground">
           consumed {num(top.error_budget_consumed)} of {num(budgetTotal)}; remaining {num(top.error_budget_remaining)}.
           {" "}Incidents that consumed it: <Link href={`/incidents/${top.id}`} className="underline-offset-4 hover:underline">{top.id}</Link>.

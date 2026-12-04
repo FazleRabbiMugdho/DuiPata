@@ -38,4 +38,7 @@
   --color-input: var(--line);
   --color-ring: var(--focus);
   --font-sans: var(--font-ui);
+  --font-bn: var(--font-bn);
+  --font-mono: var(--font-mono);
+  --font-display: var(--font-ui);
 }
