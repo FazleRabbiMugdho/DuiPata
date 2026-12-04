@@ -1,3 +1,8 @@
 # Contract change requests (append-only, applied in Wave 2)
 
 One line per request: `- [T<n>] <file> <what and why>`.
+- [T1] backend/core/pipeline.py ChainEnded gains optional `events: list[EventBase] = []`; the runner persists them before `chain_ended`. Backward compatible. Why: Observe must record `indicator_computed` even when nothing is burning (R1).
+- [T1] config/slo.yaml add `correlate: {lookback_hours: 72}`; Track 1 reads it with a default of 72 until merged.
+- [T1] GET /sli/{service} accepts `budgeting=occurrences|timeslices` (preview, not saved). Track 1 accepts it now.
+- [T1] SliResult.canary_health stays a single error rate; canary request count is `exclusions[canary rule].removed`. No model change needed.
+- [T1→T4] backend/worker/handlers_pipeline.py run_pipeline now loads the fixture bundle (adapters.fixtures.loader), puts it in ctx.scratch['bundle'] for the pure Collect stage, and pins the FixtureClock. Keep these lines when you take the file over.
