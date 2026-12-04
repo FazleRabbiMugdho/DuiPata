@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="287" height="80" viewBox="0 0 287 80">
+<!-- DuiPata tea-chest stencil · Section 14D evidence label · UNATTRIBUTED -->
+<defs><mask id="m"><rect width="287" height="80" fill="#fff"/><rect x="40" y="0" width="2" height="80" fill="#000"/><rect x="74" y="0" width="2" height="80" fill="#000"/><rect x="108" y="0" width="2" height="80" fill="#000"/><rect x="142" y="0" width="2" height="80" fill="#000"/><rect x="176" y="0" width="2" height="80" fill="#000"/><rect x="210" y="0" width="2" height="80" fill="#000"/><rect x="244" y="0" width="2" height="80" fill="#000"/></mask></defs>
+<g fill="none" stroke="#E5806E" transform="rotate(-4 143.5 40)">
+ <rect x="6" y="10" width="275" height="60" rx="2" stroke-width="2.4"/>
+ <rect x="11" y="15" width="265" height="50" rx="1" stroke-width="1" stroke-dasharray="3 3"/>
+ <g mask="url(#m)" fill="#E5806E" stroke="none" font-family="'JetBrains Mono',ui-monospace,monospace">
+  <text x="143.5" y="48" text-anchor="middle" font-size="24" font-weight="600" letter-spacing="3">UNATTRIBUTED</text>
+ </g>
+ <text x="143.5" y="61" text-anchor="middle" fill="#E5806E" stroke="none" font-family="'JetBrains Mono',monospace" font-size="9" letter-spacing="1.5">EVIDENCE DOES NOT SUPPORT A CAUSE</text>
+ <text x="20" y="25" fill="#E5806E" stroke="none" font-family="'JetBrains Mono',monospace" font-size="8" letter-spacing="1">DUIPATA ESTATE</text>
+ <text x="267" y="25" text-anchor="end" fill="#E5806E" stroke="none" font-family="'JetBrains Mono',monospace" font-size="8" letter-spacing="1">§14D</text>
+</g></svg>

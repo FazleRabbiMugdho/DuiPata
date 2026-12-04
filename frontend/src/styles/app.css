@@ -1,0 +1,55 @@
+/* DuiPata app layer: base, shell helpers, and the motion IDs the estate kit does not already cover.
+   Motion explains a state change; it never animates a number while someone is reading it. */
+
+html { background: var(--bg); color: var(--ink); -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; min-height: 100dvh; background: var(--bg); color: var(--ink);
+  font: 400 var(--text-md)/var(--leading-body) var(--font-ui); -webkit-font-smoothing: antialiased;
+  font-feature-settings: "tnum" 0;
+}
+:lang(bn) { font-family: var(--font-bn); line-height: 1.65; }
+code, kbd, samp, pre, .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums slashed-zero; font-size: .92em; }
+.num { font-variant-numeric: lining-nums tabular-nums; font-weight: 600; letter-spacing: -.015em; }
+::selection { background: var(--brand); color: var(--on-brand); }
+:focus-visible { outline: var(--focus-ring); outline-offset: 2px; }   /* M30: 150 ms ring, amber so it never hides on green */
+a { color: var(--brand); text-underline-offset: 3px; text-decoration-thickness: 1px; }
+button, [role="button"], a.btn, summary { min-height: var(--target-min); }
+.icon-btn { min-width: var(--target-min); }
+
+/* skip link */
+.skip-link { position: absolute; left: 8px; top: -64px; z-index: 100; background: var(--surface-2); color: var(--ink); padding: 10px 14px; border: 2px solid var(--focus); border-radius: var(--radius-md); }
+.skip-link:focus { top: 8px; }
+
+/* two-voice text (estate kit: .dp-w-m / .dp-w-h / .dp-w-d / .dp-w-u). Semantic, never decoration. */
+.voice-m { color: var(--brand); } .voice-h { color: var(--accent); } .voice-d { color: var(--danger); }
+
+/* ---- M1 page-enter 220 ms ---- */
+@keyframes m1-page-enter { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.m1-enter { animation: m1-page-enter var(--dur-base) var(--ease-out) both; }
+/* ---- M17 state-transition 320 ms: the chip pops once, then settles ---- */
+@keyframes m17-state { 0% { transform: scale(.92); opacity: .5; } 60% { transform: scale(1.04); } 100% { transform: none; opacity: 1; } }
+.m17-state { animation: m17-state var(--dur-slow) var(--ease-out) both; }
+/* ---- M23 evidence-flash 600 ms: the source row lights, then fades ---- */
+@keyframes m23-flash { 0% { background: color-mix(in oklab, var(--accent) 38%, transparent); } 100% { background: transparent; } }
+.m23-flash { animation: m23-flash var(--dur-slowest) var(--ease-out) both; }
+/* ---- M24 refusal-stamp 260 ms ---- */
+@keyframes m24-stamp { 0% { transform: scale(1.5) rotate(-12deg); opacity: 0; } 70% { transform: scale(.96) rotate(-8deg); opacity: 1; } 100% { transform: scale(1) rotate(-8deg); } }
+.m24-stamp { animation: m24-stamp 260ms var(--ease-out) both; }
+/* ---- M26 replay-step 220 ms ---- */
+@keyframes m26-step { from { background: color-mix(in oklab, var(--brand) 22%, transparent); } to { background: transparent; } }
+.m26-step { animation: m26-step var(--dur-base) var(--ease-out) both; }
+/* ---- M27 live-tick 600 ms: a heartbeat dot, only on live views ---- */
+@keyframes m27-tick { 0% { transform: scale(1); opacity: 1; } 70% { transform: scale(2.4); opacity: 0; } 100% { opacity: 0; } }
+.m27-live { position: relative; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--brand); }
+.m27-live::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: var(--brand); animation: m27-tick var(--dur-slowest) var(--ease-out) infinite; animation-duration: 2400ms; }
+/* ---- M28 degraded-banner 320 ms ---- */
+@keyframes m28-banner { from { transform: translateY(-100%); opacity: 0; } to { transform: none; opacity: 1; } }
+.m28-banner { animation: m28-banner var(--dur-slow) var(--ease-out) both; }
+
+/* reduced motion: every animation and transition collapses to 1 ms, and the estate kit's own clock stops */
+@media (prefers-reduced-motion: reduce) {
+  :root { --dp-speed: .001; }
+  *, *::before, *::after { animation-duration: 1ms !important; animation-iteration-count: 1 !important; transition-duration: 1ms !important; scroll-behavior: auto !important; }
+  .m27-live::after { display: none; }
+}
+

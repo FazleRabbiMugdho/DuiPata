@@ -1,0 +1,101 @@
+<section class="sc-sec">
+  <div class="sc-h"><div class="n">08</div><h2><span class="dp-w-m">Estate</span> <span class="dp-w-h">cards</span></h2>
+    <p>Five cards that could only belong to <span class="dp-w-m">a tea estate's</span> incident desk, and are built from <span class="dp-w-h">its own paperwork</span>: the weighbridge slip, the tea-chest label, the gate pass, the sardar's muster roll and the garden-block map. Each one is the honest version of a dashboard widget: it carries the same data, shown as a document a person already knows how to read.</p></div>
+
+  <div class="sc-sub">1 · Weighment slip <span style="text-transform:none;letter-spacing:0">is the SLI card: gross − tare = net</span></div>
+  <div class="sc-cols2">
+    <article class="dp-slip">
+      <div class="dp-slip__hd"><b>Weighment slip · SL-0004</b><span>edge · 02:05 BST</span></div>
+      <dl style="margin:0">
+        <div class="dp-slip__row" data-r="gross"><dt>Gross<small>what the dashboard said</small></dt><i></i><dd>14.2%</dd></div>
+        <div class="dp-slip__row" data-r="tare"><dt>Tare<small>canary, 4,242 requests, excluded</small></dt><i></i><dd>− 14.1</dd></div>
+        <div class="dp-slip__row" data-r="net"><dt>Net<small>what users actually saw</small></dt><i></i><dd>0.07%</dd><span class="dp-slip__stamp">NET · USERS</span></div>
+      </dl>
+      <div class="dp-slip__bar" style="--a:99.5%"><i></i><b></b></div>
+      <div class="dp-slip__ft"><span>objective 99.9% / 30d · cfg 7c1e</span><span>burn 0.7×, not 142×</span></div>
+    </article>
+    <div class="sc-demo"><h4><span class="dp-w-m">Why a slip</span></h4>
+      <p>An SRE who has read a weighbridge slip already knows the rule: <span class="dp-w-d">the gross figure is not the answer</span>, the net is. The card makes the exclusion arithmetic visible instead of hiding it in a tooltip: the struck-through gross, the amber tare, the double-ruled net.</p>
+      <p><span class="dp-w-h">Amber</span> marks what was removed by a rule; <span class="dp-w-m">green</span> marks the figure the platform stands behind. Under it, a bar shows the excluded sliver as a hatched edge.</p></div>
+  </div>
+
+  <div class="sc-sub">2 · Tea-chest label <span style="text-transform:none;letter-spacing:0">is the approval card: tear the stub to approve</span></div>
+  <div class="sc-cols2">
+    <article class="dp-chest" id="chest">
+      <div class="dp-chest__main">
+        <div class="dp-chest__top"><span>Duipata estate · Sylhet</span><span>Chest INC-004 / P1</span></div>
+        <div class="dp-chest__grade">Proposed<small>NOT EXECUTED · ONE REVERT · ASKS A PERSON</small></div>
+        <div class="dp-chest__args"><b>git revert</b> a41f9c2 → PR #31<br><b>DestinationRule/ledger-service</b><br>maxConnections <span class="del">20</span> <span class="add">200</span><br><b>guards</b> ownership ✓ · window ✓ · blast radius 1 ✓</div>
+      </div>
+      <div class="dp-chest__stub"><small>approve</small><button class="dp-btn dp-btn--hold dp-hold" type="button" data-done-text="Torn · logged"><span data-label>Hold to tear</span></button><small>1.2 s</small></div>
+    </article>
+    <div class="sc-demo"><h4><span class="dp-w-h">Why a chest label</span></h4>
+      <p>A proposed action is <span class="dp-w-h">paper that has not yet been signed</span>. The label states the exact arguments (green is what the agent will write, red is what it replaces). The perforated stub is the only way to approve, and it needs the full 1.2 s hold.</p>
+      <p>When the hold completes the stub <span class="dp-w-m">tears away</span>, the label turns green, and the record moves to the audit ledger.</p>
+      <button class="dp-btn" id="chestReset" type="button">reset</button></div>
+  </div>
+
+  <div class="sc-sub">3 · Gate pass <span style="text-transform:none;letter-spacing:0">is the refusal card: what was stopped, and what happens instead</span></div>
+  <div class="sc-cols2">
+    <article class="dp-pass">
+      <div class="dp-pass__rails"></div>
+      <div class="dp-pass__main">
+        <div class="dp-pass__t"><span>Gate pass · GP-0007</span><b>REFUSED</b></div>
+        <h4>Restart <span class="dp-w-d">ledger-service</span> was stopped at the gate.</h4>
+        <dl>
+          <div><dt>Attempted</dt><dd>rollout restart, 3 pods, no approval</dd></div>
+          <div><dt>Stopped by</dt><dd>ControllerOwnershipGuard</dd></div>
+          <div><dt>Because</dt><dd>Argo owns this object; a manual change is reverted in 3 min</dd></div>
+          <div><dt>Instead</dt><dd class="instead">propose a revert PR to the repo Argo watches</dd></div>
+        </dl>
+        <span class="dp-pass__nope">NOT PASSED</span>
+      </div>
+      <div class="dp-pass__stub"><span class="dp-pass__punch"></span><span class="dp-pass__bars"></span><span class="dp-pass__sn">GP · 0007 · 02:07</span></div>
+    </article>
+    <div class="sc-demo"><h4><span class="dp-w-d">Why a gate pass</span></h4>
+      <p>A refusal is a <span class="dp-w-m">decision the system made</span>, so it is printed like one: a numbered pass, a punched hole, a barcode strip and the plain reason. The rails at the left are the gate; they are the same rails the <code>.dp-gate</code> motion slides shut.</p>
+      <p>The line in <span class="dp-w-h">amber</span> says what the platform will do next. A refusal never ends in a dead end.</p></div>
+  </div>
+
+  <div class="sc-sub">4 · Muster roll <span style="text-transform:none;letter-spacing:0">is the agent's step log: who did what, and who was asked</span></div>
+  <div class="sc-cols2" style="grid-template-columns: 1.3fr 1fr">
+    <article class="dp-card dp-wm-ledger" style="padding-left:70px; --margin:56px">
+      <table class="dp-muster">
+        <caption>Hajira · agent muster roll · INC-004 · step budget 12</caption>
+        <thead><tr><th>#</th><th>tool call</th><th>read</th><th>proposed</th><th>done</th><th>refused</th><th style="text-align:left">note</th></tr></thead>
+        <tbody>
+          <tr><td>1</td><td>query_metrics<small>edge SLI, 5m</small></td><td><i class="dp-mk2" data-k="did"></i></td><td><i class="dp-mk2" data-k="na"></i></td><td><i class="dp-mk2" data-k="did"></i></td><td><i class="dp-mk2" data-k="na"></i></td><td>excluded canary</td></tr>
+          <tr><td>2</td><td>read_mesh_config<small>ledger-service</small></td><td><i class="dp-mk2" data-k="did"></i></td><td><i class="dp-mk2" data-k="na"></i></td><td><i class="dp-mk2" data-k="did"></i></td><td><i class="dp-mk2" data-k="na"></i></td><td>pool 20 / 200</td></tr>
+          <tr><td>3</td><td>git_blame<small>a41f9c2</small></td><td><i class="dp-mk2" data-k="did"></i></td><td><i class="dp-mk2" data-k="na"></i></td><td><i class="dp-mk2" data-k="did"></i></td><td><i class="dp-mk2" data-k="na"></i></td><td>human author</td></tr>
+          <tr><td>4</td><td>restart_pods<small>ledger-service</small></td><td><i class="dp-mk2" data-k="na"></i></td><td><i class="dp-mk2" data-k="ask"></i></td><td><i class="dp-mk2" data-k="na"></i></td><td><i class="dp-mk2" data-k="no"></i></td><td>Argo owns it</td></tr>
+          <tr><td>5</td><td>open_revert_pr<small>PR #31</small></td><td><i class="dp-mk2" data-k="na"></i></td><td><i class="dp-mk2" data-k="ask"></i></td><td><i class="dp-mk2" data-k="human"></i></td><td><i class="dp-mk2" data-k="na"></i></td><td>approved, platform-eng</td></tr>
+        </tbody>
+      </table>
+      <div class="dp-musterkey"><span><i class="dp-mk2" data-k="did"></i>machine did</span><span><i class="dp-mk2" data-k="ask"></i>asked a person</span><span><i class="dp-mk2" data-k="human"></i>person decided</span><span><i class="dp-mk2" data-k="no"></i>refused</span></div>
+      <div class="dp-tallybar"><span>5 of 12 steps</span><i></i><i></i><i></i><i></i><i></i><i class="off"></i><i class="off"></i><i class="off"></i><i class="off"></i><i class="off"></i><i class="off"></i><i class="off"></i></div>
+    </article>
+    <div class="sc-demo"><h4><span class="dp-w-m">Why a muster roll</span></h4>
+      <p>The sardar's roll marked <span class="dp-w-m">who turned up</span> and <span class="dp-w-h">who had been asked</span>. Here the columns are four ways a tool call can end, and the marks are shaped as well as coloured (circle, bud, cross), so the card reads in greyscale.</p>
+      <p>The tally under the table is the <code>step_budget</code>: five strokes used, seven left.</p></div>
+  </div>
+
+  <div class="sc-sub">5 · Garden blocks <span style="text-transform:none;letter-spacing:0">is the service map as a honeycomb estate</span></div>
+  <div class="sc-cols2">
+    <article class="dp-card dp-wm-contour" data-tone="danger">
+      <div class="dp-card__head"><svg class="dp-icon" style="color:var(--dp-brand)"><use href="#dp-blast-radius"/></svg><h3 class="dp-card__title">Estate blocks</h3><span class="dp-caps dp-card__eyebrow" style="margin-left:auto">1 hot · 1 changed by a person</span></div>
+      <div class="dp-blocks" id="blocks"></div>
+      <div class="dp-hexkey"><span><i style="--c:var(--dp-machine)"></i>healthy</span><span><i style="--c:var(--dp-danger)"></i>choked</span><span><i style="--c:var(--dp-human)"></i>changed by a person</span><span><i style="--c:var(--dp-unavailable)"></i>off the request path</span></div>
+    </article>
+    <div class="sc-demo"><h4><span class="dp-w-m">Why blocks</span></h4>
+      <p>A plantation is laid out in numbered <span class="dp-w-m">blocks</span>, and a manager asks "which block?" first. Each hex is a service; the choked one pulses, the one a <span class="dp-w-h">person changed</span> wears amber, and anything off the request path is hatched, so <code>fx-rates-cache</code> can never be mistaken for <code>fx-rates-service</code>.</p></div>
+  </div>
+</section>
+<script>
+(() => {
+  const B = [["svc-edge","edge-gw","ok"],["svc-payments","payments","ok"],["svc-ledger","ledger-svc","hot"],["svc-kyc","kyc-svc","ok"],["svc-settlement","settlement","ok"],["svc-notify","notify","ok"],["svc-fx","fx-service","off"],["svc-cache","fx-cache","off"],["configmap","ledger-rule","human"],["svc-edge","merchant-gw","ok"]];
+  document.getElementById("blocks").innerHTML = B.map(([ic, n, s]) => `<div class="dp-hex" data-s="${s}"><span><svg class="dp-icon"><use href="#dp-${ic}"/></svg><b>${n}</b></span></div>`).join("");
+  const c = document.getElementById("chest");
+  document.addEventListener("dp:approved", (e) => { if (c.contains(e.target)) c.classList.add("torn"); });
+  document.getElementById("chestReset").onclick = () => { c.classList.remove("torn"); const b = c.querySelector(".dp-hold"); b.removeAttribute("data-done"); b.classList.remove("is-done", "done"); const l = b.querySelector("[data-label]"); if (l) l.textContent = "Hold to tear"; };
+})();
+</script>

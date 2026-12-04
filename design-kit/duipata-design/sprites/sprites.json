@@ -1,0 +1,119 @@
+{
+ "frame": 48,
+ "sprites": [
+  {
+   "name": "leaf-unfurl",
+   "frames": 8,
+   "play": "loop"
+  },
+  {
+   "name": "steam-cup",
+   "frames": 8,
+   "play": "loop"
+  },
+  {
+   "name": "ember-flame",
+   "frames": 6,
+   "play": "loop"
+  },
+  {
+   "name": "gate-close",
+   "frames": 8,
+   "play": "once"
+  },
+  {
+   "name": "tally-draw",
+   "frames": 5,
+   "play": "once"
+  },
+  {
+   "name": "verify-grow",
+   "frames": 8,
+   "play": "once"
+  },
+  {
+   "name": "wither-leaf",
+   "frames": 8,
+   "play": "once"
+  },
+  {
+   "name": "pulse",
+   "frames": 8,
+   "play": "loop"
+  },
+  {
+   "name": "pluck",
+   "frames": 8,
+   "play": "once"
+  },
+  {
+   "name": "flap",
+   "frames": 8,
+   "play": "loop"
+  },
+  {
+   "name": "leaf-spinner",
+   "frames": 12,
+   "play": "loop"
+  },
+  {
+   "name": "ripple",
+   "frames": 8,
+   "play": "loop"
+  },
+  {
+   "name": "sardar-wake",
+   "frames": 8,
+   "play": "once",
+   "set": "estate"
+  },
+  {
+   "name": "basket-fill",
+   "frames": 8,
+   "play": "once",
+   "set": "estate"
+  },
+  {
+   "name": "scale-weigh",
+   "frames": 8,
+   "play": "once",
+   "set": "estate"
+  },
+  {
+   "name": "hands-pass",
+   "frames": 8,
+   "play": "once",
+   "set": "estate"
+  },
+  {
+   "name": "shears-snip",
+   "frames": 8,
+   "play": "once",
+   "set": "estate"
+  },
+  {
+   "name": "daybook-write",
+   "frames": 8,
+   "play": "once",
+   "set": "estate"
+  },
+  {
+   "name": "hold-dial",
+   "frames": 8,
+   "play": "once",
+   "set": "estate"
+  },
+  {
+   "name": "bell-ring",
+   "frames": 8,
+   "play": "loop",
+   "set": "estate"
+  },
+  {
+   "name": "kill-lever",
+   "frames": 8,
+   "play": "once",
+   "set": "estate"
+  }
+ ]
+}

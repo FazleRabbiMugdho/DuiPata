@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="234" height="80" viewBox="0 0 234 80">
+<!-- DuiPata tea-chest stencil · HUMAN HOLD -->
+<defs><mask id="m"><rect width="234" height="80" fill="#fff"/><rect x="40" y="0" width="2" height="80" fill="#000"/><rect x="74" y="0" width="2" height="80" fill="#000"/><rect x="108" y="0" width="2" height="80" fill="#000"/><rect x="142" y="0" width="2" height="80" fill="#000"/><rect x="176" y="0" width="2" height="80" fill="#000"/><rect x="210" y="0" width="2" height="80" fill="#000"/></mask></defs>
+<g fill="none" stroke="#E3A44A" transform="rotate(-4 117.0 40)">
+ <rect x="6" y="10" width="222" height="60" rx="2" stroke-width="2.4"/>
+ <rect x="11" y="15" width="212" height="50" rx="1" stroke-width="1" stroke-dasharray="3 3"/>
+ <g mask="url(#m)" fill="#E3A44A" stroke="none" font-family="'JetBrains Mono',ui-monospace,monospace"><text x="117.0" y="48" text-anchor="middle" font-size="24" font-weight="600" letter-spacing="3">HUMAN HOLD</text></g>
+ <text x="117.0" y="61" text-anchor="middle" fill="#E3A44A" stroke="none" font-family="'JetBrains Mono',monospace" font-size="9" letter-spacing="1.5">CHANGED UNDER 30 MIN AGO</text>
+ <text x="20" y="25" fill="#E3A44A" stroke="none" font-family="'JetBrains Mono',monospace" font-size="8" letter-spacing="1">DUIPATA ESTATE</text>
+ <text x="214" y="25" text-anchor="end" fill="#E3A44A" stroke="none" font-family="'JetBrains Mono',monospace" font-size="8" letter-spacing="1">§14D</text>
+</g></svg>

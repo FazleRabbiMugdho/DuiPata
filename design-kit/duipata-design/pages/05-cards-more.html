@@ -1,0 +1,133 @@
+<section class="sc-sec">
+  <div class="sc-h"><div class="n">05</div><h2><span class="dp-w-m">Cards,</span> <span class="dp-w-h">part 2</span></h2>
+    <p>Eleven more cards for the parts of the brief the first set did not cover: the error budget as a teacup, the service map with its choked edge, the change timeline that proves who did what, the five-line narrative in two languages, the autonomy ladder, collector gaps, a merchant swarm, alert lamps, roles and calibration. Each one shows its working.</p></div>
+
+  <div class="sc-grid g2">
+    <article class="dp-card dp-wm-grain">
+      <div class="dp-card__head"><svg class="dp-icon" style="color:var(--dp-brand)"><use href="#dp-budget"/></svg><h3 class="dp-card__title">Error-budget teacup</h3><span class="dp-caps dp-card__eyebrow" style="margin-left:auto">99.9% / 30d</span></div>
+      <div style="display:grid;grid-template-columns:230px 1fr;gap:20px;align-items:center">
+        <svg class="dp-cup" id="cup" viewBox="0 0 250 210" style="--lvl:.984" role="img" aria-label="Budget left">
+          <defs><clipPath id="cupClip"><path d="M40 50H190V118Q190 176 115 176Q40 176 40 118Z"/></clipPath></defs>
+          <g clip-path="url(#cupClip)"><g class="liq"><g class="w1"><path class="liq-fill" opacity=".55" d="M-110 52q27.5-9 55 0t55 0 55 0 55 0 55 0 55 0V220H-110Z"/></g><g class="w2"><path class="liq-fill" d="M-110 56q27.5 8 55 0t55 0 55 0 55 0 55 0 55 0V220H-110Z"/></g></g></g>
+          <path class="cup-line" d="M40 50H190V118Q190 176 115 176Q40 176 40 118Z"/><path class="cup-line" d="M190 74H208Q226 74 226 94T208 114H188"/><path class="cup-line" d="M62 188H168"/>
+          <g class="cup-line" stroke-width="1.3"><path d="M40 86h8M40 122h8M40 158h8"/></g><text x="52" y="84">75</text><text x="52" y="120">50</text><text x="52" y="156">25</text></svg>
+        <div><div class="dp-num" style="font-size:44px;line-height:1"><span id="cupV">98.4</span><span style="font-size:.45em;color:var(--dp-text-3)">% left</span></div>
+          <p style="margin:8px 0 12px;color:var(--dp-text-2);font-size:13px">4,260 of 259,200 bad events spent. The liquid level is the budget; it turns red below 25%.</p>
+          <input class="sc-range" id="cupR" type="range" min="0" max="100" value="98" aria-label="budget left" style="width:100%;accent-color:var(--dp-accent)"></div></div>
+      <div class="dp-card__foot"><span>Why a cup: you can see how much is left without reading a number.</span></div>
+    </article>
+
+    <article class="dp-card dp-wm-contour" data-tone="danger">
+      <div class="dp-card__head"><svg class="dp-icon" style="color:var(--dp-danger)"><use href="#dp-blast-radius"/></svg><h3 class="dp-card__title">Service map · choked edge</h3><span class="dp-caps dp-card__eyebrow" style="margin-left:auto">blast radius 1</span></div>
+      <div class="dp-topo"><svg viewBox="0 0 520 250" role="img" aria-label="edge to payments-api to ledger-service, choked">
+        <rect class="zone" x="250" y="150" width="262" height="92" rx="6"/><text x="262" y="166" class="lb">off the request path</text>
+        <path class="ln" d="M98 62H168"/><path class="ln" d="M268 62H338"/><path class="ln hot" d="M438 62H470"/>
+        <g class="nd edge"><rect x="10" y="38" width="88" height="48" rx="4"/><text class="t1" x="54" y="60" text-anchor="middle">edge-gw</text><text class="t2" x="54" y="75" text-anchor="middle">SLI 85.8%</text></g>
+        <g class="nd"><rect x="168" y="38" width="100" height="48" rx="4"/><text class="t1" x="218" y="60" text-anchor="middle">payments-api</text><text class="t2" x="218" y="75" text-anchor="middle">healthy · 503s out</text></g>
+        <g class="nd hot"><rect x="338" y="38" width="100" height="48" rx="4"/><text class="t1" x="388" y="60" text-anchor="middle">ledger-service</text><text class="t2" x="388" y="75" text-anchor="middle">pool 20 / 200</text></g>
+        <path class="pinch" d="M452 50V74M458 50V74"/><text class="lb hot" x="455" y="42" text-anchor="middle">20 conns</text>
+        <g class="nd off"><rect x="262" y="178" width="118" height="46" rx="4"/><text class="t1" x="321" y="199" text-anchor="middle" style="font-size:10.5px">fx-rates-service</text><text class="t2" x="321" y="213" text-anchor="middle">service</text></g>
+        <g class="nd off"><rect x="404" y="178" width="108" height="46" rx="4"/><text class="t1" x="458" y="199" text-anchor="middle" style="font-size:10.5px">fx-rates-cache</text><text class="t2" x="458" y="213" text-anchor="middle">cache</text></g>
+        <text x="392" y="205" text-anchor="middle" style="font-size:14px;font-weight:600;fill:var(--dp-human)">≠</text>
+        <circle r="3.4" fill="var(--dp-machine)"><animateMotion dur="2.4s" repeatCount="indefinite" path="M98 62H168"/></circle><circle r="3.4" fill="var(--dp-machine)"><animateMotion dur="2.4s" begin="1.2s" repeatCount="indefinite" path="M98 62H168"/></circle>
+        <circle r="3.4" fill="var(--dp-machine)"><animateMotion dur="2.4s" begin=".6s" repeatCount="indefinite" path="M268 62H338"/></circle>
+        <circle r="3.4" fill="var(--dp-danger)"><animateMotion dur="3.6s" repeatCount="indefinite" path="M438 62H452"/></circle></svg></div>
+      <div class="dp-chip-row" style="margin-top:8px"><span class="dp-svc"><svg class="dp-icon"><use href="#dp-sidecar"/></svg>istio sidecar</span><span class="dp-svc" data-hot><svg class="dp-icon"><use href="#dp-circuit-breaker"/></svg>pool exhausted</span><span class="dp-svc" data-off><svg class="dp-icon"><use href="#dp-svc-fx"/></svg>fx cache, not on path</span></div>
+      <div class="dp-card__foot"><span>Two near-identical names, two different things: a dashed box means it is not on the path.</span></div>
+    </article>
+  </div>
+
+  <article class="dp-card dp-wm-ruler" style="margin-top:18px;padding-left:34px">
+    <div class="dp-card__head"><svg class="dp-icon" style="color:var(--dp-brand)"><use href="#dp-onset"/></svg><h3 class="dp-card__title">Change timeline · who did what, in what order</h3><span class="dp-caps dp-card__eyebrow" style="margin-left:auto">BST · 5 min before symptom</span></div>
+    <div class="dp-lanes" id="lanes">
+      <div class="dp-lane"><div class="dp-lane__n"><svg class="dp-icon"><use href="#dp-human"/></svg>AUTHOR</div><div class="dp-lane__t"><div class="dp-mk" style="--x:11%" data-by="human"><i></i><span>commit a41f9c2</span><em>01:55</em></div></div></div>
+      <div class="dp-lane"><div class="dp-lane__n"><svg class="dp-icon"><use href="#dp-merge"/></svg>MERGER</div><div class="dp-lane__t"><div class="dp-mk" style="--x:15.6%" data-by="human"><i></i><span>merged PR #29</span><em>01:57</em></div></div></div>
+      <div class="dp-lane"><div class="dp-lane__n"><svg class="dp-icon"><use href="#dp-sync-window"/></svg>CONTROLLER</div><div class="dp-lane__t"><div class="dp-mk" style="--x:24.4%"><i></i><span>Argo sync</span><em>02:01</em></div></div></div>
+      <div class="dp-lane"><div class="dp-lane__n"><svg class="dp-icon"><use href="#dp-onset"/></svg>SYMPTOM</div><div class="dp-lane__t"><div class="dp-mk" style="--x:33.3%;--c:var(--dp-danger)"><i style="--c:var(--dp-danger)"></i><span>503s begin</span><em>02:05</em></div></div></div>
+      <div class="dp-lane"><div class="dp-lane__n"><svg class="dp-icon"><use href="#dp-hold-30"/></svg>PLAN</div><div class="dp-lane__t"><div class="dp-holdband" style="--x:37.8%">human hold · 30 min</div></div></div>
+      <div class="dp-axis"><i></i><div><span style="left:0">01:50</span><span style="left:22.2%">02:00</span><span style="left:44.4%">02:10</span><span style="left:66.7%">02:20</span><span style="left:88.9%">02:30</span></div></div>
+      <div class="dp-lanes__over"><div class="dp-now" style="--x:37.8%"></div></div>
+    </div>
+    <div class="dp-card__foot"><span>Amber buds are human actions; green dots are machines. The agent's plan waits behind a 30-minute hold.</span></div>
+  </article>
+
+  <div class="sc-grid g2" style="margin-top:18px">
+    <article class="dp-card dp-wm-grain">
+      <div class="dp-card__head"><svg class="dp-icon" style="color:var(--dp-brand)"><use href="#dp-observe"/></svg><h3 class="dp-card__title">Operator narrative</h3>
+        <div class="dp-seg" style="margin-left:auto" id="lang"><button aria-pressed="true" data-l="en">English</button><button aria-pressed="false" data-l="bn">বাংলা</button></div></div>
+      <ol class="dp-narr" id="narr"></ol>
+      <div class="dp-card__foot"><span>Line 5 is hatched: the system says "unknown" in a different texture, not in a different colour.</span></div>
+    </article>
+
+    <article class="dp-card">
+      <div class="dp-card__head"><svg class="dp-icon" style="color:var(--dp-human)"><use href="#dp-autonomy"/></svg><h3 class="dp-card__title">Autonomy ladder</h3><div class="dp-seg dp-seg--human" style="margin-left:auto" id="lvl"><button aria-pressed="false" data-l="0">L0</button><button aria-pressed="false" data-l="1">L1</button><button aria-pressed="true" data-l="2">L2</button><button aria-pressed="false" data-l="3">L3</button></div></div>
+      <div class="dp-auto" id="auto"></div>
+      <div style="margin-top:10px" id="acts"></div>
+      <div class="dp-card__foot"><span>The ladder is a ceiling. Guards still refuse inside any level.</span></div>
+    </article>
+  </div>
+
+  <div class="sc-grid g2" style="margin-top:18px">
+    <article class="dp-card">
+      <div class="dp-card__head"><svg class="dp-icon" style="color:var(--dp-danger)"><use href="#dp-no-data"/></svg><h3 class="dp-card__title">Collector gap</h3><span class="dp-caps dp-card__eyebrow" style="margin-left:auto">DEGRADED · 90 s</span></div>
+      <div class="dp-lanes" style="font-size:11px">
+        <div class="dp-lane"><div class="dp-lane__n">metrics</div><div class="dp-lane__t"><div class="dp-bar"></div><div class="dp-gapbar" style="--x:46%;--w:24%"></div></div></div>
+        <div class="dp-lane"><div class="dp-lane__n">logs</div><div class="dp-lane__t"><div class="dp-bar"></div></div></div>
+        <div class="dp-lane"><div class="dp-lane__n">traces</div><div class="dp-lane__t"><div class="dp-bar"></div><div class="dp-gapbar" style="--x:46%;--w:24%"></div></div></div>
+      </div>
+      <p style="font-size:13px;color:var(--dp-text-2);margin:12px 0 0;line-height:1.5">Hatched means <b>no data</b>, not zero errors. A burn computed across this gap is labelled <code>unavailable</code>.</p>
+    </article>
+
+    <article class="dp-card dp-wm-ledger" style="padding-left:56px">
+      <div class="dp-card__head"><svg class="dp-icon" style="color:var(--dp-danger)"><use href="#dp-blast-radius"/></svg><h3 class="dp-card__title">Merchant swarm</h3><span class="dp-caps dp-card__eyebrow" style="margin-left:auto">1 of 40 · 100% failing</span></div>
+      <div class="dp-swarm"><svg viewBox="0 0 400 130" id="swarm"></svg></div>
+      <p style="font-size:13px;color:var(--dp-text-2);margin:8px 0 0;line-height:1.5">One tenant, <code>M-1007</code>, fails every request; the other 39 are fine. That is a blast radius of one, so the platform does not page everyone.</p>
+    </article>
+  </div>
+
+  <article class="dp-card" style="margin-top:18px">
+    <div class="dp-card__head"><svg class="dp-icon" style="color:var(--dp-danger)"><use href="#dp-burn"/></svg><h3 class="dp-card__title">Alert lamps</h3><span class="dp-caps dp-card__eyebrow" style="margin-left:auto">click a lamp to acknowledge</span></div>
+    <div id="alerts">
+      <div class="dp-alert" data-s="firing"><button class="dp-lamp" aria-label="ack"></button><div><h4>EdgeAvailabilityBurnT1</h4><p>1h ∧ 5m burn above 14.4×. Pages SRE on-call.</p></div><div class="meta">firing 6m<br>severity 1</div></div>
+      <div class="dp-alert" data-s="firing"><button class="dp-lamp" aria-label="ack"></button><div><h4>LedgerPoolSaturation</h4><p>Connection pool at 100% for 3m.</p></div><div class="meta">firing 3m<br>severity 2</div></div>
+      <div class="dp-alert" data-s="clear"><button class="dp-lamp" aria-label="ack"></button><div><h4>CanaryHealth</h4><p>Canary stack reports separately; not in edge SLI.</p></div><div class="meta">clear<br>info</div></div>
+    </div>
+  </article>
+
+  <div class="sc-grid g2" style="margin-top:18px">
+    <article class="dp-card">
+      <div class="dp-card__head"><svg class="dp-icon" style="color:var(--dp-human)"><use href="#dp-role-sre"/></svg><h3 class="dp-card__title">Roles</h3></div>
+      <div class="dp-seg dp-seg--human" id="roles"><button aria-pressed="true" data-r="sre"><svg class="dp-icon"><use href="#dp-role-sre"/></svg>SRE</button><button aria-pressed="false" data-r="platform"><svg class="dp-icon"><use href="#dp-role-platform"/></svg>Platform</button><button aria-pressed="false" data-r="owner"><svg class="dp-icon"><use href="#dp-role-owner"/></svg>Owner</button><button aria-pressed="false" data-r="manager"><svg class="dp-icon"><use href="#dp-role-manager"/></svg>Manager</button></div>
+      <table class="dp-perm" id="perm"></table>
+    </article>
+    <article class="dp-card">
+      <div class="dp-card__head"><svg class="dp-icon" style="color:var(--dp-brand)"><use href="#dp-scales"/></svg><h3 class="dp-card__title">Calibration</h3><span class="dp-caps dp-card__eyebrow" style="margin-left:auto">illustrative, not measured</span></div>
+      <div class="dp-gauge"><label>Attribution precision</label><code>0.92</code><div class="dp-gauge__t" style="--v:92%;--g:90%"><i></i><b></b></div></div>
+      <div class="dp-gauge"><label>Calibration · stated 80% vs actual</label><code>0.78</code><div class="dp-gauge__t" style="--v:78%;--g:80%"><i></i><b></b></div></div>
+      <div class="dp-gauge" data-kind="abstain"><label>Abstain rate on insufficient evidence</label><code>0.31</code><div class="dp-gauge__t" style="--v:31%;--g:25%"><i></i><b></b></div></div>
+      <div class="dp-card__foot"><span class="dp-caps" style="color:var(--dp-human)">sample numbers · replace with eval results</span></div>
+    </article>
+  </div>
+</section>
+<script>
+(() => {
+  const $ = (i) => document.getElementById(i);
+  const cup = $("cup"), cr = $("cupR"); cr.oninput = () => { dpCup(cup, cr.value / 100); $("cupV").textContent = cr.value; }; dpCup(cup, .984);
+  const N = { en: ["Edge SLI is 85.8%, burning at 142× over five minutes.", "<code>DestinationRule/ledger-service</code> cut its pool from 200 to 20, commit <code>a41f9c2</code>.", "A person authored and merged it; Argo synced it four minutes later.", "I propose reverting the commit as PR #31. Nothing has been executed.", "Whether the retry storm will clear on its own: unknown."],
+    bn: ["এজ এসএলআই ৮৫.৮%, পাঁচ মিনিটে ১৪২× হারে পুড়ছে।", "<code>ledger-service</code> এর পুল ২০০ থেকে ২০ করা হয়েছে, কমিট <code>a41f9c2</code>।", "একজন মানুষ লিখেছেন ও মার্জ করেছেন; চার মিনিট পরে Argo সিঙ্ক করেছে।", "আমি কমিটটি PR #31 দিয়ে রিভার্ট করার প্রস্তাব দিচ্ছি। কিছুই চালানো হয়নি।", "রিট্রাই ঝড় নিজে থেকে থামবে কিনা: অজানা।"] };
+  const nr = (l) => { $("narr").lang = l; $("narr").innerHTML = N[l].map((t, i) => `<li class="${i === 3 ? "will" : i === 4 ? "unk" : ""}">${t}</li>`).join(""); };
+  nr("en"); $("lang").onclick = (e) => { const b = e.target.closest("button"); if (!b) return; $("lang").querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b)); nr(b.dataset.l); };
+  const S = [["dp-observe","L0 · Observe","detect and explain only"],["dp-propose","L1 · Propose","write a plan, execute nothing"],["dp-approve","L2 · Execute with approval","a person approves exact args"],["dp-autonomy","L3 · Execute guarded","only pre-approved low-risk actions"]];
+  const A = [["Explain the incident",0,"read-only"],["Propose revert PR",1,"draft, never merged"],["Open revert PR",2,"needs approval, 1.2 s hold"],["Auto-apply allowlisted flag",3,"guards still apply"]];
+  const draw = (l) => { $("auto").innerHTML = S.map(([ic, t, d], i) => `<div class="dp-step" style="--l:${i}" ${i <= l ? "data-on" : ""} ${i > 2 ? "data-lock" : ""}><svg class="dp-icon"><use href="#${ic}"/></svg><div><b>${t}</b><small>${d}</small></div><span class="tag">${i <= l ? "active" : "locked"}</span></div>`).join("");
+    $("acts").innerHTML = A.map(([a, min, n]) => `<div class="dp-act"><code>${a}</code><span class="dp-pill ${l >= min ? "dp-pill--human" : ""}">${l >= min ? "allowed" : "blocked"}</span><small>${n}</small></div>`).join(""); };
+  draw(2); $("lvl").onclick = (e) => { const b = e.target.closest("button"); if (!b) return; $("lvl").querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b)); draw(+b.dataset.l); };
+  $("alerts").onclick = (e) => { const a = e.target.closest(".dp-alert"); if (a && e.target.closest(".dp-lamp")) a.dataset.s = a.dataset.s === "firing" ? "clear" : "firing"; };
+  const sw = $("swarm"); sw.innerHTML = Array.from({ length: 40 }, (_, i) => { const x = 20 + (i % 10) * 36, y = 24 + Math.floor(i / 10) * 26, hot = i === 7;
+    return hot ? `<g><circle cx="${x}" cy="${y}" r="9" fill="none" stroke="var(--dp-danger)" stroke-width="1.5"/><circle cx="${x}" cy="${y}" r="5" fill="var(--dp-danger)"/><text class="hot-l" x="${x}" y="${y - 13}" text-anchor="middle">M-1007</text></g>` : `<circle cx="${x}" cy="${y}" r="4.4" fill="var(--dp-machine)" opacity=".7"/>`; }).join("");
+  const P = { sre: [["Read evidence","ok"],["Approve plans","ask"],["Revert PR","no"],["Kill switch","ok"]], platform: [["Read evidence","ok"],["Approve plans","ok"],["Revert PR","ok"],["Kill switch","ok"]], owner: [["Read evidence","ok"],["Approve plans","ask"],["Revert PR","no"],["Kill switch","no"]], manager: [["Read evidence","ok"],["Approve plans","no"],["Revert PR","no"],["Kill switch","no"]] };
+  const L = { ok: "ALLOWED", ask: "ASK PLATFORM", no: "NOT YOURS" };
+  const pr = (r) => { $("perm").innerHTML = P[r].map(([a, k]) => `<tr><td>${a}</td><td class="${k}">${L[k]}</td></tr>`).join(""); }; pr("sre");
+  $("roles").onclick = (e) => { const b = e.target.closest("button"); if (!b) return; $("roles").querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b)); pr(b.dataset.r); };
+})();
+</script>

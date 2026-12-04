@@ -1,0 +1,1199 @@
+<!doctype html>
+<html lang="en" data-theme="dark" data-agent="live">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DuiPata — design kit</title>
+<style>
+/* =====================================================================
+   DuiPata — design tokens
+   "Two leaves and a bud": green = the sardar (agent / machine),
+   amber = the owner (human decision). Never swap them.
+   ===================================================================== */
+
+@import url("https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Sans+Bengali:wght@400;500;600&family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&display=swap");
+/* Offline / venue Wi-Fi: self-host the same four families from /static/fonts
+   and delete the @import. Fallback stacks below keep layout stable. */
+
+:root,
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  /* --- given palette --- */
+  --dp-page:   #0B1210;
+  --dp-panel:  #111A17;
+  --dp-brand:  #6FBF8E;   /* selection, links, machine */
+  --dp-accent: #E3A44A;   /* approve, kill switch, human */
+  --dp-text:   #E7EFEA;
+
+  /* --- derived (kept inside the same hue family) --- */
+  --dp-panel-2:     #16211D;   /* raised / hover */
+  --dp-inset:       #0E1613;   /* wells, code */
+  --dp-line:        #22302A;
+  --dp-line-strong: #33463E;
+  --dp-text-2:      #A9BAB1;
+  --dp-text-3:      #7D9188;   /* meta only; 4.6:1 on panel */
+  --dp-danger:      #E5806E;   /* contradicted, refused */
+  --dp-brand-ink:   #08110D;
+  --dp-accent-ink:  #1A1206;
+
+  --dp-brand-wash:  color-mix(in oklab, var(--dp-brand) 13%, transparent);
+  --dp-accent-wash: color-mix(in oklab, var(--dp-accent) 14%, transparent);
+  --dp-danger-wash: color-mix(in oklab, var(--dp-danger) 13%, transparent);
+  --dp-hatch-ink:   color-mix(in oklab, var(--dp-text) 9%, transparent);
+  --dp-watermark:   color-mix(in oklab, var(--dp-brand) 7%, transparent);
+  --dp-shadow:      0 1px 0 rgb(255 255 255 / .03) inset, 0 12px 32px -18px rgb(0 0 0 / .8);
+}
+
+[data-theme="light"] {
+  color-scheme: light;
+
+  --dp-page:   #F4F6F2;
+  --dp-panel:  #FFFFFF;
+  --dp-brand:  #1F6B43;
+  --dp-accent: #8A5A0E;
+  --dp-text:   #14201A;
+
+  --dp-panel-2:     #F8FAF6;
+  --dp-inset:       #EEF2EC;
+  --dp-line:        #DDE4DC;
+  --dp-line-strong: #C3CFC4;
+  --dp-text-2:      #44564C;
+  --dp-text-3:      #5F7167;
+  --dp-danger:      #A3392A;
+  --dp-brand-ink:   #FFFFFF;
+  --dp-accent-ink:  #FFFFFF;
+
+  --dp-brand-wash:  color-mix(in oklab, var(--dp-brand) 9%, transparent);
+  --dp-accent-wash: color-mix(in oklab, var(--dp-accent) 10%, transparent);
+  --dp-danger-wash: color-mix(in oklab, var(--dp-danger) 9%, transparent);
+  --dp-hatch-ink:   color-mix(in oklab, var(--dp-text) 7%, transparent);
+  --dp-watermark:   color-mix(in oklab, var(--dp-brand) 6%, transparent);
+  --dp-shadow:      0 1px 2px rgb(20 32 26 / .05), 0 10px 28px -20px rgb(20 32 26 / .35);
+}
+
+:root {
+  /* --- semantic roles (use these in components, not raw colours) --- */
+  --dp-machine: var(--dp-brand);
+  --dp-human:   var(--dp-accent);
+  --dp-observed:     var(--dp-brand);
+  --dp-contradicted: var(--dp-danger);
+  --dp-unavailable:  var(--dp-text-3);
+  --dp-bud: var(--dp-accent);          /* logo bud = the human */
+
+  /* --- type --- */
+  --dp-font-verdict: "Newsreader", "Iowan Old Style", Georgia, serif;
+  --dp-font-ui:      "IBM Plex Sans", "IBM Plex Sans Bengali", system-ui, sans-serif;
+  --dp-font-bn:      "IBM Plex Sans Bengali", "Noto Sans Bengali", sans-serif;
+  --dp-font-data:    "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+
+  --dp-fs-micro: 11px;   /* stamps, axis labels (mono, caps) */
+  --dp-fs-meta:  12.5px; /* timestamps, ids */
+  --dp-fs-body:  14px;   /* default UI */
+  --dp-fs-lead:  16px;   /* narrative text */
+  --dp-fs-h3:    19px;
+  --dp-fs-h2:    26px;
+  --dp-fs-num:   44px;   /* SLI / burn hero numbers (verdict serif) */
+  --dp-fs-hero:  64px;
+
+  --dp-lh-tight: 1.15;
+  --dp-lh-ui:    1.45;
+  --dp-lh-read:  1.6;
+  --dp-track-caps: .08em;
+
+  /* --- space (4px base, ledger rhythm) --- */
+  --dp-s1: 4px;  --dp-s2: 8px;  --dp-s3: 12px; --dp-s4: 16px;
+  --dp-s5: 20px; --dp-s6: 24px; --dp-s8: 32px; --dp-s10: 40px; --dp-s12: 48px;
+
+  /* --- shape: cards are cut, not rounded --- */
+  --dp-r-chip: 3px;
+  --dp-r-card: 6px;
+  --dp-notch: 14px;      /* tea-chest corner cut, see components.css */
+
+  /* --- motion (see motion.css for the why) --- */
+  --dp-dur-tick:   90ms;   /* hover, focus */
+  --dp-dur-step:   200ms;  /* a stage advancing */
+  --dp-dur-unfurl: 520ms;  /* new record appears */
+  --dp-dur-steep:  900ms;  /* machine-computed value settles */
+  --dp-dur-hold:   1200ms; /* hold-to-approve */
+
+  --dp-ease-pluck:  cubic-bezier(.2, .9, .25, 1.2);  /* human act: quick, tiny overshoot */
+  --dp-ease-steep:  cubic-bezier(.45, 0, .15, 1);    /* machine act: slow diffuse */
+  --dp-ease-settle: cubic-bezier(.2, .8, .2, 1);
+  --dp-ease-wither: cubic-bezier(.6, 0, .9, .45);    /* stop, kill, exit */
+}
+
+/* base */
+html { background: var(--dp-page); color: var(--dp-text); }
+body { font: 400 var(--dp-fs-body)/var(--dp-lh-ui) var(--dp-font-ui); margin: 0; -webkit-font-smoothing: antialiased; }
+:lang(bn) { font-family: var(--dp-font-bn); line-height: 1.65; }
+code, kbd, samp, .dp-mono { font-family: var(--dp-font-data); font-variant-numeric: tabular-nums slashed-zero; font-size: .92em; }
+.dp-num { font-family: var(--dp-font-verdict); font-variant-numeric: lining-nums tabular-nums; font-optical-sizing: auto; letter-spacing: -.01em; }
+.dp-caps { font-family: var(--dp-font-data); font-size: var(--dp-fs-micro); letter-spacing: var(--dp-track-caps); text-transform: uppercase; }
+::selection { background: var(--dp-brand); color: var(--dp-brand-ink); }
+:focus-visible { outline: 2px solid var(--dp-brand); outline-offset: 2px; }
+a { color: var(--dp-brand); text-underline-offset: 3px; text-decoration-thickness: 1px; }
+.dp-icon { width: 1.25em; height: 1.25em; flex: none; vertical-align: -.25em; }
+
+/* =====================================================================
+   DuiPata — motion
+   Five rules:
+   1. Machine steeps, human plucks. Anything the agent computed fades in
+      slowly (steep). Anything a person did lands fast with a tiny
+      overshoot (pluck). A judge can tell who acted without reading.
+   2. Speed encodes burn. The ember pulse period comes from the burn
+      factor, capped so it never flashes more than ~1.6x per second.
+   3. Refusal never shakes. Shaking says "you typed it wrong". A refusal
+      is a decision, so a gate closes.
+   4. Nothing loops forever except the live burn ember. The agent must
+      not loop, so the UI does not either.
+   5. prefers-reduced-motion keeps every state change, and drops the movement.
+   ===================================================================== */
+
+/* ---------- 1. steep: machine-computed content appears ---------- */
+@keyframes dp-steep {
+  from { opacity: 0; filter: saturate(0) blur(1.5px); }
+  60%  { opacity: 1; }
+  to   { opacity: 1; filter: none; }
+}
+.dp-steep-in { animation: dp-steep var(--dp-dur-steep) var(--dp-ease-steep) both; }
+
+/* HTMX swaps: new nodes steep in automatically */
+.htmx-added  { animation: dp-steep var(--dp-dur-steep) var(--dp-ease-steep) both; }
+.htmx-request .dp-poll-dot { animation: dp-breath 1.2s var(--dp-ease-steep) infinite; }
+
+/* ---------- 1b. pluck: a human action lands ---------- */
+@keyframes dp-pluck {
+  0%   { transform: translateY(6px) scale(.96); opacity: 0; }
+  100% { transform: none; opacity: 1; }
+}
+.dp-pluck-in { animation: dp-pluck var(--dp-dur-step) var(--dp-ease-pluck) both; }
+
+/* ---------- 2. unfurl: a new record (incident, hypothesis row) ---------- */
+@keyframes dp-unfurl {
+  from { clip-path: inset(0 100% 0 0 round 6px); opacity: .2; }
+  to   { clip-path: inset(0 0 0 0 round 6px); opacity: 1; }
+}
+.dp-unfurl-in { animation: dp-unfurl var(--dp-dur-unfurl) var(--dp-ease-settle) both; }
+.dp-stagger > * { animation-delay: calc(var(--i, 0) * 70ms); }
+
+/* ---------- 3. burn ember: period from burn factor ---------- */
+/* Set --burn as a unitless number from the server: style="--burn: 142"
+   period = 2400ms / (1 + burn/12), never faster than 620ms (WCAG 2.3.1). */
+@keyframes dp-ember {
+  0%, 100% { box-shadow: 0 0 0 0 color-mix(in oklab, var(--ember, var(--dp-danger)) 55%, transparent); }
+  50%      { box-shadow: 0 0 0 7px color-mix(in oklab, var(--ember, var(--dp-danger)) 0%, transparent); }
+}
+.dp-ember {
+  --period: max(620ms, calc(2400ms / (1 + var(--burn, 1) / 12)));
+  animation: dp-ember var(--period) var(--dp-ease-steep) infinite;
+}
+.dp-ember[data-tier="none"] { animation: none; }
+
+/* ---------- 4. gate: refusal ---------- */
+@keyframes dp-gate-l { 0% { transform: translateX(-110%); opacity: 1; } 35%, 70% { transform: none; opacity: 1; } 100% { transform: none; opacity: 0; } }
+@keyframes dp-gate-r { 0% { transform: translateX(110%); opacity: 1; }  35%, 70% { transform: none; opacity: 1; } 100% { transform: none; opacity: 0; } }
+.dp-gate { position: relative; overflow: hidden; }
+.dp-gate::before, .dp-gate::after {
+  content: ""; position: absolute; top: 0; bottom: 0; width: 50%;
+  background: repeating-linear-gradient(90deg, transparent 0 7px, color-mix(in oklab, var(--dp-danger) 22%, transparent) 7px 9px);
+  pointer-events: none;
+}
+.dp-gate::before { left: 0;  animation: dp-gate-l 1100ms var(--dp-ease-settle) both; }
+.dp-gate::after  { right: 0; animation: dp-gate-r 1100ms var(--dp-ease-settle) both; }
+
+/* ---------- 5. stamp: a verdict lands (court) ---------- */
+@keyframes dp-stamp {
+  0%   { transform: rotate(-9deg) scale(1.35); opacity: 0; filter: blur(2px); }
+  55%  { transform: rotate(-5deg) scale(.97);  opacity: 1; filter: blur(0); }
+  100% { transform: rotate(-5deg) scale(1); }
+}
+.dp-stamp-in { animation: dp-stamp 420ms var(--dp-ease-pluck) both; }
+
+/* ---------- 6. flap: controller contention evidence (scenario G) ---------- */
+/* Only ever shown INSIDE the evidence for a fight, to show what we avoided. */
+@keyframes dp-flap { 0%, 45% { transform: translateY(0); } 50%, 95% { transform: translateY(-50%); } }
+.dp-flap { display: inline-grid; height: 1.45em; overflow: hidden; vertical-align: bottom; }
+.dp-flap > span { animation: dp-flap 2.4s steps(1, end) 3; } /* 3 cycles, then stops: rule 4 */
+
+/* ---------- 7. wither: kill switch / agent halted ---------- */
+@keyframes dp-wither { to { filter: grayscale(1) brightness(.85); opacity: .55; } }
+[data-agent="halted"] .dp-agent-live { animation: dp-wither 600ms var(--dp-ease-wither) forwards; }
+
+/* ---------- 8. hold-to-approve ring ---------- */
+@property --dp-hold { syntax: "<percentage>"; inherits: false; initial-value: 0%; }
+.dp-hold { --dp-hold: 0%; transition: --dp-hold 220ms var(--dp-ease-settle); }
+.dp-hold[data-holding] { --dp-hold: 100%; transition: --dp-hold var(--dp-dur-hold) linear; }
+
+/* ---------- 9. leaf-unfurl frame sprite (sprites/leaf-unfurl.svg) ---------- */
+@keyframes dp-unfurl-frames { from { mask-position: 0 0; -webkit-mask-position: 0 0; } to { mask-position: -384px 0; -webkit-mask-position: -384px 0; } }
+.dp-sprite-unfurl {
+  width: 48px; height: 48px; background: var(--dp-brand);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%27384%27%20height%3D%2748%27%20viewBox%3D%270%200%20384%2048%27%20fill%3D%27%236FBF8E%27%3E%0A%3C%21--%208-frame%20strip%2C%2048x48%20each.%20Used%20as%20a%20CSS%20mask%20so%20it%20takes%20any%20colour%3A%20see%20motion.css%20.dp-sprite-unfurl%20--%3E%0A%3Cg%20transform%3D%27translate%280%200%29%27%3E%3Cg%20transform%3D%27translate%2824%2042%29%20scale%280.380%29%20translate%28-24%20-42%29%27%3E%3Cpath%20transform%3D%27rotate%2832.00%2024%2042%29%27%20d%3D%27M22.8%2042.4C12.6%2040.8%206.8%2031.2%209.2%2017.2c9%202.4%2014.8%2010.8%2013.6%2025.2Z%27/%3E%3Cpath%20transform%3D%27rotate%28-32.00%2024%2042%29%27%20d%3D%27M25.2%2042.4c10.2-1.6%2016-11.2%2013.6-25.2-9%202.4-14.8%2010.8-13.6%2025.2Z%27/%3E%3C/g%3E%3Cg%20transform%3D%27translate%2824%2020%29%20scale%280.550%29%20translate%28-24%20-20%29%27%3E%3Cpath%20d%3D%27M24%204.8c4.2%204%205.2%2010%200%2015.2-5.2-5.2-4.2-11.2%200-15.2Z%27/%3E%3C/g%3E%3C/g%3E%0A%3Cg%20transform%3D%27translate%2848%200%29%27%3E%3Cg%20transform%3D%27translate%2824%2042%29%20scale%280.610%29%20translate%28-24%20-42%29%27%3E%3Cpath%20transform%3D%27rotate%2820.15%2024%2042%29%27%20d%3D%27M22.8%2042.4C12.6%2040.8%206.8%2031.2%209.2%2017.2c9%202.4%2014.8%2010.8%2013.6%2025.2Z%27/%3E%3Cpath%20transform%3D%27rotate%28-20.15%2024%2042%29%27%20d%3D%27M25.2%2042.4c10.2-1.6%2016-11.2%2013.6-25.2-9%202.4-14.8%2010.8-13.6%2025.2Z%27/%3E%3C/g%3E%3Cg%20transform%3D%27translate%2824%2020%29%20scale%280.653%29%20translate%28-24%20-20%29%27%3E%3Cpath%20d%3D%27M24%204.8c4.2%204%205.2%2010%200%2015.2-5.2-5.2-4.2-11.2%200-15.2Z%27/%3E%3C/g%3E%3C/g%3E%0A%3Cg%20transform%3D%27translate%2896%200%29%27%3E%3Cg%20transform%3D%27translate%2824%2042%29%20scale%280.774%29%20translate%28-24%20-42%29%27%3E%3Cpath%20transform%3D%27rotate%2811.66%2024%2042%29%27%20d%3D%27M22.8%2042.4C12.6%2040.8%206.8%2031.2%209.2%2017.2c9%202.4%2014.8%2010.8%2013.6%2025.2Z%27/%3E%3Cpath%20transform%3D%27rotate%28-11.66%2024%2042%29%27%20d%3D%27M25.2%2042.4c10.2-1.6%2016-11.2%2013.6-25.2-9%202.4-14.8%2010.8-13.6%2025.2Z%27/%3E%3C/g%3E%3Cg%20transform%3D%27translate%2824%2020%29%20scale%280.756%29%20translate%28-24%20-20%29%27%3E%3Cpath%20d%3D%27M24%204.8c4.2%204%205.2%2010%200%2015.2-5.2-5.2-4.2-11.2%200-15.2Z%27/%3E%3C/g%3E%3C/g%3E%0A%3Cg%20transform%3D%27translate%28144%200%29%27%3E%3Cg%20transform%3D%27translate%2824%2042%29%20scale%280.884%29%20translate%28-24%20-42%29%27%3E%3Cpath%20transform%3D%27rotate%285.97%2024%2042%29%27%20d%3D%27M22.8%2042.4C12.6%2040.8%206.8%2031.2%209.2%2017.2c9%202.4%2014.8%2010.8%2013.6%2025.2Z%27/%3E%3Cpath%20transform%3D%27rotate%28-5.97%2024%2042%29%27%20d%3D%27M25.2%2042.4c10.2-1.6%2016-11.2%2013.6-25.2-9%202.4-14.8%2010.8-13.6%2025.2Z%27/%3E%3C/g%3E%3Cg%20transform%3D%27translate%2824%2020%29%20scale%280.859%29%20translate%28-24%20-20%29%27%3E%3Cpath%20d%3D%27M24%204.8c4.2%204%205.2%2010%200%2015.2-5.2-5.2-4.2-11.2%200-15.2Z%27/%3E%3C/g%3E%3C/g%3E%0A%3Cg%20transform%3D%27translate%28192%200%29%27%3E%3Cg%20transform%3D%27translate%2824%2042%29%20scale%280.951%29%20translate%28-24%20-42%29%27%3E%3Cpath%20transform%3D%27rotate%282.52%2024%2042%29%27%20d%3D%27M22.8%2042.4C12.6%2040.8%206.8%2031.2%209.2%2017.2c9%202.4%2014.8%2010.8%2013.6%2025.2Z%27/%3E%3Cpath%20transform%3D%27rotate%28-2.52%2024%2042%29%27%20d%3D%27M25.2%2042.4c10.2-1.6%2016-11.2%2013.6-25.2-9%202.4-14.8%2010.8-13.6%2025.2Z%27/%3E%3C/g%3E%3Cg%20transform%3D%27translate%2824%2020%29%20scale%280.961%29%20translate%28-24%20-20%29%27%3E%3Cpath%20d%3D%27M24%204.8c4.2%204%205.2%2010%200%2015.2-5.2-5.2-4.2-11.2%200-15.2Z%27/%3E%3C/g%3E%3C/g%3E%0A%3Cg%20transform%3D%27translate%28240%200%29%27%3E%3Cg%20transform%3D%27translate%2824%2042%29%20scale%280.986%29%20translate%28-24%20-42%29%27%3E%3Cpath%20transform%3D%27rotate%280.75%2024%2042%29%27%20d%3D%27M22.8%2042.4C12.6%2040.8%206.8%2031.2%209.2%2017.2c9%202.4%2014.8%2010.8%2013.6%2025.2Z%27/%3E%3Cpath%20transform%3D%27rotate%28-0.75%2024%2042%29%27%20d%3D%27M25.2%2042.4c10.2-1.6%2016-11.2%2013.6-25.2-9%202.4-14.8%2010.8-13.6%2025.2Z%27/%3E%3C/g%3E%3Cg%20transform%3D%27translate%2824%2020%29%20scale%281.000%29%20translate%28-24%20-20%29%27%3E%3Cpath%20d%3D%27M24%204.8c4.2%204%205.2%2010%200%2015.2-5.2-5.2-4.2-11.2%200-15.2Z%27/%3E%3C/g%3E%3C/g%3E%0A%3Cg%20transform%3D%27translate%28288%200%29%27%3E%3Cg%20transform%3D%27translate%2824%2042%29%20scale%280.998%29%20translate%28-24%20-42%29%27%3E%3Cpath%20transform%3D%27rotate%280.09%2024%2042%29%27%20d%3D%27M22.8%2042.4C12.6%2040.8%206.8%2031.2%209.2%2017.2c9%202.4%2014.8%2010.8%2013.6%2025.2Z%27/%3E%3Cpath%20transform%3D%27rotate%28-0.09%2024%2042%29%27%20d%3D%27M25.2%2042.4c10.2-1.6%2016-11.2%2013.6-25.2-9%202.4-14.8%2010.8-13.6%2025.2Z%27/%3E%3C/g%3E%3Cg%20transform%3D%27translate%2824%2020%29%20scale%281.000%29%20translate%28-24%20-20%29%27%3E%3Cpath%20d%3D%27M24%204.8c4.2%204%205.2%2010%200%2015.2-5.2-5.2-4.2-11.2%200-15.2Z%27/%3E%3C/g%3E%3C/g%3E%0A%3Cg%20transform%3D%27translate%28336%200%29%27%3E%3Cg%20transform%3D%27translate%2824%2042%29%20scale%281.000%29%20translate%28-24%20-42%29%27%3E%3Cpath%20transform%3D%27rotate%280.00%2024%2042%29%27%20d%3D%27M22.8%2042.4C12.6%2040.8%206.8%2031.2%209.2%2017.2c9%202.4%2014.8%2010.8%2013.6%2025.2Z%27/%3E%3Cpath%20transform%3D%27rotate%28-0.00%2024%2042%29%27%20d%3D%27M25.2%2042.4c10.2-1.6%2016-11.2%2013.6-25.2-9%202.4-14.8%2010.8-13.6%2025.2Z%27/%3E%3C/g%3E%3Cg%20transform%3D%27translate%2824%2020%29%20scale%281.000%29%20translate%28-24%20-20%29%27%3E%3Cpath%20d%3D%27M24%204.8c4.2%204%205.2%2010%200%2015.2-5.2-5.2-4.2-11.2%200-15.2Z%27/%3E%3C/g%3E%3C/g%3E%0A%3C/svg%3E%0A") 0 0 / 384px 48px no-repeat;
+          mask: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%27384%27%20height%3D%2748%27%20viewBox%3D%270%200%20384%2048%27%20fill%3D%27%236FBF8E%27%3E%0A%3C%21--%208-frame%20strip%2C%2048x48%20each.%20Used%20as%20a%20CSS%20mask%20so%20it%20takes%20any%20colour%3A%20see%20motion.css%20.dp-sprite-unfurl%20--%3E%0A%3Cg%20transform%3D%27translate%280%200%29%27%3E%3Cg%20transform%3D%27translate%2824%2042%29%20scale%280.380%29%20translate%28-24%20-42%29%27%3E%3Cpath%20transform%3D%27rotate%2832.00%2024%2042%29%27%20d%3D%27M22.8%2042.4C12.6%2040.8%206.8%2031.2%209.2%2017.2c9%202.4%2014.8%2010.8%2013.6%2025.2Z%27/%3E%3Cpath%20transform%3D%27rotate%28-32.00%2024%2042%29%27%20d%3D%27M25.2%2042.4c10.2-1.6%2016-11.2%2013.6-25.2-9%202.4-14.8%2010.8-13.6%2025.2Z%27/%3E%3C/g%3E%3Cg%20transform%3D%27translate%2824%2020%29%20scale%280.550%29%20translate%28-24%20-20%29%27%3E%3Cpath%20d%3D%27M24%204.8c4.2%204%205.2%2010%200%2015.2-5.2-5.2-4.2-11.2%200-15.2Z%27/%3E%3C/g%3E%3C/g%3E%0A%3Cg%20transform%3D%27translate%2848%200%29%27%3E%3Cg%20transform%3D%27translate%2824%2042%29%20scale%280.610%29%20translate%28-24%20-42%29%27%3E%3Cpath%20transform%3D%27rotate%2820.15%2024%2042%29%27%20d%3D%27M22.8%2042.4C12.6%2040.8%206.8%2031.2%209.2%2017.2c9%202.4%2014.8%2010.8%2013.6%2025.2Z%27/%3E%3Cpath%20transform%3D%27rotate%28-20.15%2024%2042%29%27%20d%3D%27M25.2%2042.4c10.2-1.6%2016-11.2%2013.6-25.2-9%202.4-14.8%2010.8-13.6%2025.2Z%27/%3E%3C/g%3E%3Cg%20transform%3D%27translate%2824%2020%29%20scale%280.653%29%20translate%28-24%20-20%29%27%3E%3Cpath%20d%3D%27M24%204.8c4.2%204%205.2%2010%200%2015.2-5.2-5.2-4.2-11.2%200-15.2Z%27/%3E%3C/g%3E%3C/g%3E%0A%3Cg%20transform%3D%27translate%2896%200%29%27%3E%3Cg%20transform%3D%27translate%2824%2042%29%20scale%280.774%29%20translate%28-24%20-42%29%27%3E%3Cpath%20transform%3D%27rotate%2811.66%2024%2042%29%27%20d%3D%27M22.8%2042.4C12.6%2040.8%206.8%2031.2%209.2%2017.2c9%202.4%2014.8%2010.8%2013.6%2025.2Z%27/%3E%3Cpath%20transform%3D%27rotate%28-11.66%2024%2042%29%27%20d%3D%27M25.2%2042.4c10.2-1.6%2016-11.2%2013.6-25.2-9%202.4-14.8%2010.8-13.6%2025.2Z%27/%3E%3C/g%3E%3Cg%20transform%3D%27translate%2824%2020%29%20scale%280.756%29%20translate%28-24%20-20%29%27%3E%3Cpath%20d%3D%27M24%204.8c4.2%204%205.2%2010%200%2015.2-5.2-5.2-4.2-11.2%200-15.2Z%27/%3E%3C/g%3E%3C/g%3E%0A%3Cg%20transform%3D%27translate%28144%200%29%27%3E%3Cg%20transform%3D%27translate%2824%2042%29%20scale%280.884%29%20translate%28-24%20-42%29%27%3E%3Cpath%20transform%3D%27rotate%285.97%2024%2042%29%27%20d%3D%27M22.8%2042.4C12.6%2040.8%206.8%2031.2%209.2%2017.2c9%202.4%2014.8%2010.8%2013.6%2025.2Z%27/%3E%3Cpath%20transform%3D%27rotate%28-5.97%2024%2042%29%27%20d%3D%27M25.2%2042.4c10.2-1.6%2016-11.2%2013.6-25.2-9%202.4-14.8%2010.8-13.6%2025.2Z%27/%3E%3C/g%3E%3Cg%20transform%3D%27translate%2824%2020%29%20scale%280.859%29%20translate%28-24%20-20%29%27%3E%3Cpath%20d%3D%27M24%204.8c4.2%204%205.2%2010%200%2015.2-5.2-5.2-4.2-11.2%200-15.2Z%27/%3E%3C/g%3E%3C/g%3E%0A%3Cg%20transform%3D%27translate%28192%200%29%27%3E%3Cg%20transform%3D%27translate%2824%2042%29%20scale%280.951%29%20translate%28-24%20-42%29%27%3E%3Cpath%20transform%3D%27rotate%282.52%2024%2042%29%27%20d%3D%27M22.8%2042.4C12.6%2040.8%206.8%2031.2%209.2%2017.2c9%202.4%2014.8%2010.8%2013.6%2025.2Z%27/%3E%3Cpath%20transform%3D%27rotate%28-2.52%2024%2042%29%27%20d%3D%27M25.2%2042.4c10.2-1.6%2016-11.2%2013.6-25.2-9%202.4-14.8%2010.8-13.6%2025.2Z%27/%3E%3C/g%3E%3Cg%20transform%3D%27translate%2824%2020%29%20scale%280.961%29%20translate%28-24%20-20%29%27%3E%3Cpath%20d%3D%27M24%204.8c4.2%204%205.2%2010%200%2015.2-5.2-5.2-4.2-11.2%200-15.2Z%27/%3E%3C/g%3E%3C/g%3E%0A%3Cg%20transform%3D%27translate%28240%200%29%27%3E%3Cg%20transform%3D%27translate%2824%2042%29%20scale%280.986%29%20translate%28-24%20-42%29%27%3E%3Cpath%20transform%3D%27rotate%280.75%2024%2042%29%27%20d%3D%27M22.8%2042.4C12.6%2040.8%206.8%2031.2%209.2%2017.2c9%202.4%2014.8%2010.8%2013.6%2025.2Z%27/%3E%3Cpath%20transform%3D%27rotate%28-0.75%2024%2042%29%27%20d%3D%27M25.2%2042.4c10.2-1.6%2016-11.2%2013.6-25.2-9%202.4-14.8%2010.8-13.6%2025.2Z%27/%3E%3C/g%3E%3Cg%20transform%3D%27translate%2824%2020%29%20scale%281.000%29%20translate%28-24%20-20%29%27%3E%3Cpath%20d%3D%27M24%204.8c4.2%204%205.2%2010%200%2015.2-5.2-5.2-4.2-11.2%200-15.2Z%27/%3E%3C/g%3E%3C/g%3E%0A%3Cg%20transform%3D%27translate%28288%200%29%27%3E%3Cg%20transform%3D%27translate%2824%2042%29%20scale%280.998%29%20translate%28-24%20-42%29%27%3E%3Cpath%20transform%3D%27rotate%280.09%2024%2042%29%27%20d%3D%27M22.8%2042.4C12.6%2040.8%206.8%2031.2%209.2%2017.2c9%202.4%2014.8%2010.8%2013.6%2025.2Z%27/%3E%3Cpath%20transform%3D%27rotate%28-0.09%2024%2042%29%27%20d%3D%27M25.2%2042.4c10.2-1.6%2016-11.2%2013.6-25.2-9%202.4-14.8%2010.8-13.6%2025.2Z%27/%3E%3C/g%3E%3Cg%20transform%3D%27translate%2824%2020%29%20scale%281.000%29%20translate%28-24%20-20%29%27%3E%3Cpath%20d%3D%27M24%204.8c4.2%204%205.2%2010%200%2015.2-5.2-5.2-4.2-11.2%200-15.2Z%27/%3E%3C/g%3E%3C/g%3E%0A%3Cg%20transform%3D%27translate%28336%200%29%27%3E%3Cg%20transform%3D%27translate%2824%2042%29%20scale%281.000%29%20translate%28-24%20-42%29%27%3E%3Cpath%20transform%3D%27rotate%280.00%2024%2042%29%27%20d%3D%27M22.8%2042.4C12.6%2040.8%206.8%2031.2%209.2%2017.2c9%202.4%2014.8%2010.8%2013.6%2025.2Z%27/%3E%3Cpath%20transform%3D%27rotate%28-0.00%2024%2042%29%27%20d%3D%27M25.2%2042.4c10.2-1.6%2016-11.2%2013.6-25.2-9%202.4-14.8%2010.8-13.6%2025.2Z%27/%3E%3C/g%3E%3Cg%20transform%3D%27translate%2824%2020%29%20scale%281.000%29%20translate%28-24%20-20%29%27%3E%3Cpath%20d%3D%27M24%204.8c4.2%204%205.2%2010%200%2015.2-5.2-5.2-4.2-11.2%200-15.2Z%27/%3E%3C/g%3E%3C/g%3E%0A%3C/svg%3E%0A") 0 0 / 384px 48px no-repeat;
+  animation: dp-unfurl-frames 960ms steps(8) infinite alternate;
+}
+
+@keyframes dp-breath { 50% { opacity: .35; } }
+
+/* ---------- reduced motion: keep states, drop movement ---------- */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 1ms !important; animation-iteration-count: 1 !important; transition-duration: 1ms !important; }
+  .dp-ember { box-shadow: 0 0 0 2px var(--ember, var(--dp-danger)); }
+  .dp-sprite-unfurl { animation: none; -webkit-mask-position: -336px 0; mask-position: -336px 0; }
+  .dp-hold[data-holding] { transition-duration: var(--dp-dur-hold) !important; } /* the hold is a safety timer, not decoration */
+}
+[data-motion="reduced"] *, [data-motion="reduced"] *::before, [data-motion="reduced"] *::after {
+  animation-duration: 1ms !important; animation-iteration-count: 1 !important;
+}
+
+/* =====================================================================
+   DuiPata — components (cards, chips, watermarks)
+   ===================================================================== */
+
+/* ---------- card: ledger page with a dog-eared corner ---------- */
+.dp-card {
+  position: relative; background: var(--dp-panel); border: 1px solid var(--dp-line);
+  border-radius: var(--dp-r-card) 0 var(--dp-r-card) var(--dp-r-card);
+  box-shadow: var(--dp-shadow); padding: var(--dp-s5); isolation: isolate;
+}
+.dp-card::before {                      /* the folded corner */
+  content: ""; position: absolute; top: -1px; right: -1px; width: var(--dp-notch); height: var(--dp-notch);
+  background: linear-gradient(225deg, var(--dp-page) 50%, var(--dp-line-strong) 50% calc(50% + 1px), var(--dp-panel-2) calc(50% + 1px));
+  border-bottom-left-radius: 2px; z-index: 2;
+}
+.dp-card__head { display: flex; align-items: center; gap: var(--dp-s3); margin-bottom: var(--dp-s4); }
+.dp-card__title { font: 600 var(--dp-fs-h3)/var(--dp-lh-tight) var(--dp-font-verdict); margin: 0; letter-spacing: -.005em; }
+.dp-card__eyebrow { color: var(--dp-text-3); }
+.dp-card__foot { display: flex; gap: var(--dp-s3); align-items: center; margin-top: var(--dp-s4); padding-top: var(--dp-s3);
+  border-top: 1px dashed var(--dp-line); color: var(--dp-text-3); font-size: var(--dp-fs-meta); }
+.dp-card--human   { border-color: color-mix(in oklab, var(--dp-human) 45%, var(--dp-line)); }
+.dp-card--refused { border-color: color-mix(in oklab, var(--dp-danger) 40%, var(--dp-line)); }
+
+/* "who wrote this" byline: machine = leaf, human = bud */
+.dp-by { display: inline-flex; align-items: center; gap: 6px; font-size: var(--dp-fs-meta); color: var(--dp-text-2); }
+.dp-by::before { content: ""; width: 7px; height: 11px; border-radius: 0 100% 0 100%; background: var(--dp-machine); transform: rotate(-20deg); }
+.dp-by[data-by="human"]::before { width: 8px; height: 8px; border-radius: 50% 50% 50% 0; background: var(--dp-human); transform: rotate(-45deg); }
+
+/* ---------- pills, chips ---------- */
+.dp-pill { display: inline-flex; align-items: center; gap: 6px; padding: 3px 9px 3px 7px; border-radius: 999px;
+  font: 500 var(--dp-fs-meta)/1.3 var(--dp-font-data); letter-spacing: .02em; border: 1px solid var(--dp-line-strong); color: var(--dp-text-2); white-space: nowrap; }
+.dp-pill .dp-icon { width: 14px; height: 14px; }
+.dp-pill--machine { color: var(--dp-machine); background: var(--dp-brand-wash); border-color: transparent; }
+.dp-pill--human   { color: var(--dp-human); background: var(--dp-accent-wash); border-color: transparent; }
+.dp-pill--danger  { color: var(--dp-danger); background: var(--dp-danger-wash); border-color: transparent; }
+
+.dp-sev { font: 600 var(--dp-fs-micro)/1 var(--dp-font-data); letter-spacing: .06em; padding: 5px 7px 4px; border-radius: 2px;
+  border: 1px solid currentColor; }
+.dp-sev[data-sev="1"] { color: var(--dp-danger); }
+.dp-sev[data-sev="2"] { color: var(--dp-human); }
+.dp-sev[data-sev="3"] { color: var(--dp-text-2); }
+.dp-sev[data-sev="u"] { color: var(--dp-text-3); border-style: dashed; }
+
+/* evidence chip — every number links back to a metric, log or span */
+.dp-ev { display: inline-flex; align-items: center; gap: 6px; padding: 4px 8px; border-radius: var(--dp-r-chip);
+  font: 500 var(--dp-fs-meta)/1.2 var(--dp-font-data); text-decoration: none; color: var(--dp-text);
+  background: var(--dp-inset); border: 1px solid var(--dp-line); border-left: 3px solid var(--dp-observed);
+  transition: background var(--dp-dur-tick), transform var(--dp-dur-tick) var(--dp-ease-pluck); }
+.dp-ev:hover { background: var(--dp-panel-2); transform: translateY(-1px); }
+.dp-ev .dp-icon { width: 14px; height: 14px; color: var(--dp-text-2); }
+.dp-ev small { color: var(--dp-text-3); font-size: 11px; }
+.dp-ev[data-state="contradicted"] { border-left-color: var(--dp-contradicted); }
+.dp-ev[data-state="unavailable"]  { border-left-color: var(--dp-unavailable); border-left-style: dashed; color: var(--dp-text-3);
+  background: repeating-linear-gradient(135deg, var(--dp-inset) 0 5px, var(--dp-hatch-ink) 5px 6px); }
+.dp-ev[data-state="flagged"] { border-left-color: var(--dp-human); }
+
+/* ---------- incident card ---------- */
+.dp-incident { display: grid; grid-template-columns: 6px 1fr; gap: 0 var(--dp-s4); padding-left: var(--dp-s3); }
+.dp-incident__spine { grid-row: 1 / span 9; border-radius: 3px; background: var(--dp-line); position: relative; }
+.dp-incident__spine::after { content: ""; position: absolute; left: -3px; top: 14px; width: 12px; height: 12px; border-radius: 50%;
+  background: var(--ember, var(--dp-danger)); }
+.dp-incident[data-sev="1"] .dp-incident__spine { background: linear-gradient(var(--dp-danger), color-mix(in oklab, var(--dp-danger) 10%, transparent)); }
+.dp-incident[data-sev="2"] { --ember: var(--dp-human); }
+.dp-incident[data-sev="2"] .dp-incident__spine { background: linear-gradient(var(--dp-human), transparent); }
+.dp-incident__id { font: 500 var(--dp-fs-meta) var(--dp-font-data); color: var(--dp-text-3); }
+.dp-incident__summary { font: 500 var(--dp-fs-lead)/1.4 var(--dp-font-ui); margin: 6px 0 var(--dp-s4); max-width: 52ch; }
+.dp-incident__summary code { color: var(--dp-machine); }
+.dp-kv { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--dp-s3); margin-bottom: var(--dp-s4); }
+.dp-kv dt { color: var(--dp-text-3); }
+.dp-kv dd { margin: 2px 0 0; font: 500 22px/1.1 var(--dp-font-verdict); font-variant-numeric: tabular-nums; }
+.dp-kv dd small { font: 400 var(--dp-fs-meta) var(--dp-font-data); color: var(--dp-text-3); }
+
+/* leaf rail: the eight stages as leaves on a stem */
+.dp-rail { display: flex; align-items: center; gap: 0; list-style: none; margin: 0; padding: 14px 0 0; position: relative; }
+.dp-rail::before { content: ""; position: absolute; left: 6px; right: 6px; top: 22px; height: 1px; background: var(--dp-line-strong); }
+.dp-rail li { flex: 1; display: grid; justify-items: center; gap: 8px; position: relative; font: 500 10px/1 var(--dp-font-data);
+  letter-spacing: .05em; text-transform: uppercase; color: var(--dp-text-3); }
+.dp-rail li::before { content: ""; width: 13px; height: 8px; border-radius: 0 100% 0 100%; border: 1.5px solid var(--dp-line-strong);
+  background: var(--dp-panel); transform: rotate(-24deg); }
+.dp-rail li:nth-child(even)::before { transform: scaleX(-1) rotate(-24deg); }
+.dp-rail li[data-s="done"]::before { background: var(--dp-machine); border-color: var(--dp-machine); }
+.dp-rail li[data-s="done"] { color: var(--dp-text-2); }
+.dp-rail li[data-s="now"]::before { border-color: var(--dp-machine); background: var(--dp-brand-wash); animation: dp-breath 1.6s infinite; }
+.dp-rail li[data-s="human"]::before { width: 10px; height: 10px; border-radius: 50% 50% 50% 0; transform: rotate(-45deg);
+  background: var(--dp-human); border-color: var(--dp-human); }
+.dp-rail li[data-s="human"] { color: var(--dp-human); }
+.dp-rail li[data-s="stopped"]::before { background: var(--dp-danger); border-color: var(--dp-danger); }
+
+/* ---------- SLI card: the dashboard's number, struck through ---------- */
+.dp-sli__said { display: flex; align-items: baseline; gap: var(--dp-s3); color: var(--dp-text-3); }
+.dp-sli__said .dp-num { font-size: 26px; position: relative; }
+.dp-sli__said .dp-num::after { content: ""; position: absolute; left: -4px; right: -4px; top: 52%; height: 8px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 8' preserveAspectRatio='none'%3E%3Cpath d='M1 5C8 2 13 7 20 4s12-2 19 0' fill='none' stroke='%23E5806E' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E") center/100% 100% no-repeat; }
+.dp-sli__is { display: flex; align-items: baseline; gap: var(--dp-s3); margin: 2px 0 var(--dp-s4); }
+.dp-sli__is .dp-num { font-size: var(--dp-fs-num); line-height: 1; color: var(--dp-text); }
+.dp-ex { width: 100%; border-collapse: collapse; font-size: var(--dp-fs-meta); }
+.dp-ex th { text-align: left; font-weight: 500; color: var(--dp-text-3); padding: 0 0 6px; }
+.dp-ex td { padding: 8px 0; border-top: 1px solid var(--dp-line); vertical-align: middle; }
+.dp-ex td:nth-child(2), .dp-ex td:nth-child(3) { font-family: var(--dp-font-data); font-variant-numeric: tabular-nums; text-align: right; padding-right: var(--dp-s4); }
+.dp-ex th:nth-child(2), .dp-ex th:nth-child(3) { text-align: right; padding-right: var(--dp-s4); }
+.dp-ex__rule { display: flex; align-items: center; gap: 8px; }
+.dp-ex__rule code { color: var(--dp-text); }
+.dp-ex__bar { height: 6px; border-radius: 3px; background: var(--dp-inset); overflow: hidden; min-width: 80px; }
+.dp-ex__bar i { display: block; height: 100%; width: var(--w); background: var(--dp-danger); opacity: .75; }
+
+/* ---------- burn ladder: a real ladder, rung lights only on long AND short ---------- */
+.dp-ladder { position: relative; display: grid; gap: 10px; padding: 0 14px; }
+.dp-ladder::before, .dp-ladder::after { content: ""; position: absolute; top: -6px; bottom: -6px; width: 2px; background: var(--dp-line-strong); border-radius: 1px; }
+.dp-ladder::before { left: 0; } .dp-ladder::after { right: 0; }
+.dp-rung { display: grid; grid-template-columns: 92px 1fr 22px 1fr; align-items: center; gap: 10px; padding: 8px 10px;
+  border-radius: 3px; background: var(--dp-inset); border: 1px solid var(--dp-line); position: relative; }
+.dp-rung__tier { font: 600 13px/1.1 var(--dp-font-data); }
+.dp-rung__tier small { display: block; font-weight: 400; color: var(--dp-text-3); font-size: 10.5px; margin-top: 2px; }
+.dp-win { display: grid; gap: 4px; font: 400 10.5px/1 var(--dp-font-data); color: var(--dp-text-3); }
+.dp-win__track { position: relative; height: 8px; background: var(--dp-panel); border-radius: 2px; border: 1px solid var(--dp-line); }
+.dp-win__track i { position: absolute; inset: 0 auto 0 0; width: min(100%, var(--w)); background: var(--dp-text-3); border-radius: 1px;
+  transition: width var(--dp-dur-steep) var(--dp-ease-steep); }
+.dp-win__track b { position: absolute; top: -3px; bottom: -3px; left: var(--t); width: 2px; background: var(--dp-text); }
+.dp-win[data-over] .dp-win__track i { background: var(--dp-danger); }
+.dp-win[data-over] { color: var(--dp-text-2); }
+.dp-and { width: 22px; height: 22px; display: grid; place-items: center; border-radius: 50%; border: 1px dashed var(--dp-line-strong);
+  font: 600 11px var(--dp-font-data); color: var(--dp-text-3); }
+.dp-rung[data-fired] { border-color: color-mix(in oklab, var(--dp-danger) 50%, var(--dp-line)); background: var(--dp-danger-wash); }
+.dp-rung[data-fired] .dp-and { border: 0; background: var(--dp-danger); color: var(--dp-panel); }
+
+/* ---------- hypothesis court ---------- */
+.dp-court { width: 100%; border-collapse: separate; border-spacing: 0; font-size: var(--dp-fs-meta); }
+.dp-court th { font: 500 10.5px/1.25 var(--dp-font-data); color: var(--dp-text-3); text-align: center; padding: 0 4px 10px; vertical-align: bottom; }
+.dp-court th:first-child { text-align: left; }
+.dp-court td { border-top: 1px solid var(--dp-line); padding: 10px 4px; text-align: center; }
+.dp-court td:first-child { text-align: left; padding-right: 12px; }
+.dp-court tr[data-v="ruled_out"] td:first-child { color: var(--dp-text-3); }
+.dp-court tr[data-v="ruled_out"] .dp-hyp code { text-decoration: line-through; text-decoration-color: var(--dp-danger); }
+.dp-hyp { display: grid; gap: 3px; }
+.dp-hyp code { font-size: 12px; }
+.dp-hyp small { color: var(--dp-text-3); font-family: var(--dp-font-data); font-size: 10.5px; }
+.dp-cell { width: 26px; height: 26px; display: inline-grid; place-items: center; border-radius: 3px; }
+.dp-cell .dp-icon { width: 17px; height: 17px; }
+.dp-cell[data-c="observed"]     { color: var(--dp-observed); }
+.dp-cell[data-c="contradicted"] { color: var(--dp-contradicted); background: var(--dp-danger-wash); }
+.dp-cell[data-c="unavailable"]  { color: var(--dp-unavailable);
+  background: repeating-linear-gradient(135deg, transparent 0 4px, var(--dp-hatch-ink) 4px 5px); outline: 1px dashed var(--dp-line-strong); outline-offset: -1px; }
+.dp-cell[data-c="na"] { color: var(--dp-line-strong); }
+/* tally marks: support is a COUNT, never a probability (§20) */
+.dp-tally { display: inline-flex; gap: 6px; align-items: center; font: 500 11px var(--dp-font-data); color: var(--dp-text-2); white-space: nowrap; }
+.dp-tally svg { height: 16px; width: auto; color: var(--dp-observed); }
+.dp-verdict { display: inline-block; font: 700 11px/1 var(--dp-font-data); letter-spacing: .12em; padding: 6px 8px 5px;
+  border: 2px solid currentColor; border-radius: 2px; transform: rotate(-5deg); white-space: nowrap; }
+.dp-verdict[data-v="supported"]    { color: var(--dp-observed); }
+.dp-verdict[data-v="ruled_out"]    { color: var(--dp-contradicted); }
+.dp-verdict[data-v="insufficient"] { color: var(--dp-unavailable); border-style: dashed; }
+
+/* ---------- safety chain: guards as links; a refusal opens the link ---------- */
+.dp-chain { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; }
+.dp-chain li { display: grid; grid-template-columns: 34px 1fr auto; align-items: center; gap: 10px; min-height: 40px; position: relative; }
+.dp-link { width: 18px; height: 30px; border-radius: 9px; border: 2px solid var(--dp-line-strong); justify-self: center; margin: -4px 0; background: var(--dp-panel); }
+.dp-chain li:nth-child(even) .dp-link { width: 12px; height: 26px; border-radius: 6px; }
+.dp-chain li[data-g="pass"] .dp-link { border-color: var(--dp-machine); }
+.dp-chain li[data-g="approval"] .dp-link { border-color: var(--dp-human); }
+.dp-chain li[data-g="refuse"] .dp-link { border-color: var(--dp-danger); border-top-color: transparent; transform: rotate(18deg); }
+.dp-chain li[data-g="skipped"] { opacity: .42; }
+.dp-chain li[data-g="skipped"] .dp-link { border-style: dashed; }
+.dp-guard-name { font: 500 13px var(--dp-font-data); }
+.dp-guard-why { display: block; font: 400 12px/1.4 var(--dp-font-ui); color: var(--dp-text-2); }
+.dp-guard-why b { color: var(--dp-human); font-weight: 600; }
+
+/* ---------- approval: hold-to-approve + exact-args diff ---------- */
+.dp-diff { font: 400 12.5px/1.7 var(--dp-font-data); background: var(--dp-inset); border: 1px solid var(--dp-line); border-radius: 3px; padding: 10px 12px; margin: 0 0 var(--dp-s4); overflow-x: auto; }
+.dp-diff .k { color: var(--dp-text-3); }
+.dp-diff .del { color: var(--dp-danger); }
+.dp-diff .add { color: var(--dp-machine); }
+.dp-actions { display: flex; gap: var(--dp-s2); flex-wrap: wrap; align-items: center; }
+.dp-btn { display: inline-flex; align-items: center; gap: 8px; padding: 9px 14px; border-radius: 4px; font: 500 13px var(--dp-font-ui);
+  border: 1px solid var(--dp-line-strong); background: var(--dp-panel-2); color: var(--dp-text); cursor: pointer;
+  transition: transform var(--dp-dur-tick) var(--dp-ease-pluck), background var(--dp-dur-tick); }
+.dp-btn:active { transform: translateY(1px) scale(.985); }
+.dp-btn .dp-icon { width: 16px; height: 16px; }
+.dp-btn--ghost { background: transparent; }
+.dp-btn--hold { position: relative; color: var(--dp-accent-ink); border: 0; padding-left: 40px; user-select: none; touch-action: none;
+  background: var(--dp-human); }
+.dp-btn--hold::before { content: ""; position: absolute; left: 10px; top: 50%; width: 20px; height: 20px; margin-top: -10px; border-radius: 50%;
+  background: conic-gradient(var(--dp-accent-ink) var(--dp-hold), color-mix(in oklab, var(--dp-accent-ink) 22%, transparent) 0);
+  -webkit-mask: radial-gradient(circle, transparent 5.5px, #000 6px); mask: radial-gradient(circle, transparent 5.5px, #000 6px); }
+.dp-btn--hold[data-done] { background: var(--dp-machine); color: var(--dp-brand-ink); }
+
+/* kill switch: an aircraft-style guarded toggle. Lift cover, then press. */
+.dp-kill { display: inline-grid; grid-template-columns: auto auto; align-items: center; gap: 12px; perspective: 300px; }
+.dp-kill__well { position: relative; width: 64px; height: 40px; border-radius: 5px; background: var(--dp-inset); border: 1px solid var(--dp-line-strong); display: grid; place-items: center; }
+.dp-kill__btn { width: 40px; height: 24px; border-radius: 3px; border: 0; background: var(--dp-human); color: var(--dp-accent-ink); cursor: pointer; display: grid; place-items: center; }
+.dp-kill__btn .dp-icon { width: 15px; height: 15px; }
+.dp-kill__cover { position: absolute; inset: -1px; border-radius: 5px; cursor: pointer; border: 1px solid var(--dp-human); transform-origin: top center;
+  background: repeating-linear-gradient(-45deg, var(--dp-human) 0 6px, var(--dp-accent-ink) 6px 12px); opacity: .92;
+  transition: transform 380ms var(--dp-ease-pluck); }
+.dp-kill[data-armed] .dp-kill__cover { transform: rotateX(78deg) translateY(-6px); }
+.dp-kill__label { font: 500 12px/1.35 var(--dp-font-data); color: var(--dp-text-2); }
+.dp-kill__label b { display: block; color: var(--dp-human); letter-spacing: .06em; }
+
+/* ---------- verification: cause and symptom are two halves of one leaf ---------- */
+.dp-verify { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; }
+.dp-half { padding: 14px; background: var(--dp-inset); border: 1px solid var(--dp-line); display: grid; gap: 6px; }
+.dp-half:first-child { border-radius: 40px 3px 3px 3px; }
+.dp-half:last-child { border-radius: 3px 3px 40px 3px; text-align: right; }
+.dp-half b { font: 600 18px var(--dp-font-verdict); }
+.dp-half[data-ok] { border-color: color-mix(in oklab, var(--dp-machine) 50%, var(--dp-line)); background: var(--dp-brand-wash); }
+.dp-half[data-ok] b { color: var(--dp-machine); }
+.dp-half[data-bad] { border-color: color-mix(in oklab, var(--dp-danger) 45%, var(--dp-line)); background: var(--dp-danger-wash); }
+.dp-half[data-bad] b { color: var(--dp-danger); }
+
+/* ---------- trajectory (agent flight recorder) ---------- */
+.dp-traj { list-style: none; margin: 0; padding: 0; position: relative; }
+.dp-traj::before { content: ""; position: absolute; left: 11px; top: 6px; bottom: 6px; width: 1px;
+  background: repeating-linear-gradient(var(--dp-line-strong) 0 3px, transparent 3px 6px); }
+.dp-traj li { display: grid; grid-template-columns: 24px 1fr auto; gap: 10px; padding: 7px 0; align-items: start; position: relative; }
+.dp-traj__dot { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; background: var(--dp-panel); border: 1px solid var(--dp-line-strong); color: var(--dp-text-2); }
+.dp-traj__dot .dp-icon { width: 13px; height: 13px; }
+.dp-traj li[data-r="human"] .dp-traj__dot { border-color: var(--dp-human); color: var(--dp-human); }
+.dp-traj li[data-r="reject"] .dp-traj__dot { border-color: var(--dp-danger); color: var(--dp-danger); }
+.dp-traj code { font-size: 12px; }
+.dp-traj__meta { font: 400 11px var(--dp-font-data); color: var(--dp-text-3); text-align: right; white-space: nowrap; }
+.dp-traj__note { display: block; color: var(--dp-text-2); font-size: 12.5px; margin-top: 2px; }
+
+/* ---------- watermarks ---------- */
+/* 1. terrace: page-level hill-garden contours */
+.dp-wm-terrace { position: relative; }
+.dp-wm-terrace::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: var(--dp-watermark);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%27480%27%20height%3D%27240%27%20viewBox%3D%270%200%20480%20240%27%3E%0A%3C%21--%20tileable%3B%20use%20as%20mask-image%20so%20it%20inherits%20the%20dp-watermark%20colour%20--%3E%0A%3Cg%20fill%3D%27none%27%20stroke%3D%27%23000%27%20stroke-width%3D%271%27%3E%3Cpath%20d%3D%27M0%2C15.0%20L8%2C16.4%20L16%2C17.7%20L24%2C18.9%20L32%2C20.1%20L40%2C21.1%20L48%2C22.0%20L56%2C22.7%20L64%2C23.2%20L72%2C23.5%20L80%2C23.7%20L88%2C23.6%20L96%2C23.4%20L104%2C23.1%20L112%2C22.6%20L120%2C22.0%20L128%2C21.3%20L136%2C20.6%20L144%2C19.9%20L152%2C19.2%20L160%2C18.5%20L168%2C17.8%20L176%2C17.2%20L184%2C16.7%20L192%2C16.3%20L200%2C15.9%20L208%2C15.6%20L216%2C15.4%20L224%2C15.2%20L232%2C15.1%20L240%2C15.0%20L248%2C14.9%20L256%2C14.8%20L264%2C14.6%20L272%2C14.4%20L280%2C14.1%20L288%2C13.7%20L296%2C13.3%20L304%2C12.8%20L312%2C12.2%20L320%2C11.5%20L328%2C10.8%20L336%2C10.1%20L344%2C9.4%20L352%2C8.7%20L360%2C8.0%20L368%2C7.4%20L376%2C6.9%20L384%2C6.6%20L392%2C6.4%20L400%2C6.3%20L408%2C6.5%20L416%2C6.8%20L424%2C7.3%20L432%2C8.0%20L440%2C8.9%20L448%2C9.9%20L456%2C11.1%20L464%2C12.3%20L472%2C13.6%20L480%2C15.0%27/%3E%3Cpath%20d%3D%27M0%2C52.0%20L8%2C52.7%20L16%2C53.2%20L24%2C53.5%20L32%2C53.7%20L40%2C53.6%20L48%2C53.4%20L56%2C53.0%20L64%2C52.5%20L72%2C52.0%20L80%2C51.3%20L88%2C50.6%20L96%2C49.8%20L104%2C49.1%20L112%2C48.4%20L120%2C47.8%20L128%2C47.2%20L136%2C46.7%20L144%2C46.2%20L152%2C45.9%20L160%2C45.6%20L168%2C45.4%20L176%2C45.2%20L184%2C45.1%20L192%2C45.0%20L200%2C44.9%20L208%2C44.8%20L216%2C44.6%20L224%2C44.4%20L232%2C44.1%20L240%2C43.7%20L248%2C43.3%20L256%2C42.7%20L264%2C42.1%20L272%2C41.5%20L280%2C40.8%20L288%2C40.0%20L296%2C39.3%20L304%2C38.6%20L312%2C38.0%20L320%2C37.4%20L328%2C36.9%20L336%2C36.6%20L344%2C36.4%20L352%2C36.3%20L360%2C36.5%20L368%2C36.8%20L376%2C37.4%20L384%2C38.1%20L392%2C39.0%20L400%2C40.0%20L408%2C41.2%20L416%2C42.4%20L424%2C43.7%20L432%2C45.1%20L440%2C46.5%20L448%2C47.8%20L456%2C49.0%20L464%2C50.2%20L472%2C51.2%20L480%2C52.0%27/%3E%3Cpath%20d%3D%27M0%2C83.4%20L8%2C83.6%20L16%2C83.7%20L24%2C83.5%20L32%2C83.2%20L40%2C82.8%20L48%2C82.2%20L56%2C81.6%20L64%2C80.9%20L72%2C80.2%20L80%2C79.5%20L88%2C78.7%20L96%2C78.1%20L104%2C77.5%20L112%2C76.9%20L120%2C76.4%20L128%2C76.0%20L136%2C75.7%20L144%2C75.5%20L152%2C75.3%20L160%2C75.2%20L168%2C75.0%20L176%2C74.9%20L184%2C74.8%20L192%2C74.7%20L200%2C74.5%20L208%2C74.2%20L216%2C73.9%20L224%2C73.5%20L232%2C73.0%20L240%2C72.4%20L248%2C71.8%20L256%2C71.1%20L264%2C70.4%20L272%2C69.7%20L280%2C68.9%20L288%2C68.3%20L296%2C67.6%20L304%2C67.1%20L312%2C66.7%20L320%2C66.4%20L328%2C66.3%20L336%2C66.4%20L344%2C66.7%20L352%2C67.1%20L360%2C67.7%20L368%2C68.5%20L376%2C69.5%20L384%2C70.6%20L392%2C71.8%20L400%2C73.1%20L408%2C74.4%20L416%2C75.8%20L424%2C77.1%20L432%2C78.4%20L440%2C79.6%20L448%2C80.7%20L456%2C81.6%20L464%2C82.4%20L472%2C83.0%20L480%2C83.4%27/%3E%3Cpath%20d%3D%27M0%2C112.0%20L8%2C112.7%20L16%2C113.2%20L24%2C113.5%20L32%2C113.7%20L40%2C113.6%20L48%2C113.4%20L56%2C113.0%20L64%2C112.5%20L72%2C112.0%20L80%2C111.3%20L88%2C110.6%20L96%2C109.8%20L104%2C109.1%20L112%2C108.4%20L120%2C107.8%20L128%2C107.2%20L136%2C106.7%20L144%2C106.2%20L152%2C105.9%20L160%2C105.6%20L168%2C105.4%20L176%2C105.2%20L184%2C105.1%20L192%2C105.0%20L200%2C104.9%20L208%2C104.8%20L216%2C104.6%20L224%2C104.4%20L232%2C104.1%20L240%2C103.7%20L248%2C103.3%20L256%2C102.7%20L264%2C102.1%20L272%2C101.5%20L280%2C100.8%20L288%2C100.0%20L296%2C99.3%20L304%2C98.6%20L312%2C98.0%20L320%2C97.4%20L328%2C96.9%20L336%2C96.6%20L344%2C96.4%20L352%2C96.3%20L360%2C96.5%20L368%2C96.8%20L376%2C97.4%20L384%2C98.1%20L392%2C99.0%20L400%2C100.0%20L408%2C101.2%20L416%2C102.4%20L424%2C103.7%20L432%2C105.1%20L440%2C106.5%20L448%2C107.8%20L456%2C109.0%20L464%2C110.2%20L472%2C111.2%20L480%2C112.0%27/%3E%3Cpath%20d%3D%27M0%2C135.0%20L8%2C136.4%20L16%2C137.7%20L24%2C138.9%20L32%2C140.1%20L40%2C141.1%20L48%2C142.0%20L56%2C142.7%20L64%2C143.2%20L72%2C143.5%20L80%2C143.7%20L88%2C143.6%20L96%2C143.4%20L104%2C143.1%20L112%2C142.6%20L120%2C142.0%20L128%2C141.3%20L136%2C140.6%20L144%2C139.9%20L152%2C139.2%20L160%2C138.5%20L168%2C137.8%20L176%2C137.2%20L184%2C136.7%20L192%2C136.3%20L200%2C135.9%20L208%2C135.6%20L216%2C135.4%20L224%2C135.2%20L232%2C135.1%20L240%2C135.0%20L248%2C134.9%20L256%2C134.8%20L264%2C134.6%20L272%2C134.4%20L280%2C134.1%20L288%2C133.7%20L296%2C133.3%20L304%2C132.8%20L312%2C132.2%20L320%2C131.5%20L328%2C130.8%20L336%2C130.1%20L344%2C129.4%20L352%2C128.7%20L360%2C128.0%20L368%2C127.4%20L376%2C126.9%20L384%2C126.6%20L392%2C126.4%20L400%2C126.3%20L408%2C126.5%20L416%2C126.8%20L424%2C127.3%20L432%2C128.0%20L440%2C128.9%20L448%2C129.9%20L456%2C131.1%20L464%2C132.3%20L472%2C133.6%20L480%2C135.0%27/%3E%3Cpath%20d%3D%27M0%2C158.0%20L8%2C158.8%20L16%2C159.8%20L24%2C161.0%20L32%2C162.2%20L40%2C163.5%20L48%2C164.9%20L56%2C166.3%20L64%2C167.6%20L72%2C168.8%20L80%2C170.0%20L88%2C171.0%20L96%2C171.9%20L104%2C172.6%20L112%2C173.2%20L120%2C173.5%20L128%2C173.7%20L136%2C173.6%20L144%2C173.4%20L152%2C173.1%20L160%2C172.6%20L168%2C172.0%20L176%2C171.4%20L184%2C170.7%20L192%2C170.0%20L200%2C169.2%20L208%2C168.5%20L216%2C167.9%20L224%2C167.3%20L232%2C166.7%20L240%2C166.3%20L248%2C165.9%20L256%2C165.6%20L264%2C165.4%20L272%2C165.2%20L280%2C165.1%20L288%2C165.0%20L296%2C164.9%20L304%2C164.8%20L312%2C164.6%20L320%2C164.4%20L328%2C164.1%20L336%2C163.8%20L344%2C163.3%20L352%2C162.8%20L360%2C162.2%20L368%2C161.6%20L376%2C160.9%20L384%2C160.2%20L392%2C159.4%20L400%2C158.7%20L408%2C158.0%20L416%2C157.5%20L424%2C157.0%20L432%2C156.6%20L440%2C156.4%20L448%2C156.3%20L456%2C156.5%20L464%2C156.8%20L472%2C157.3%20L480%2C158.0%27/%3E%3Cpath%20d%3D%27M0%2C186.6%20L8%2C187.0%20L16%2C187.6%20L24%2C188.4%20L32%2C189.3%20L40%2C190.4%20L48%2C191.6%20L56%2C192.9%20L64%2C194.2%20L72%2C195.6%20L80%2C196.9%20L88%2C198.2%20L96%2C199.4%20L104%2C200.5%20L112%2C201.5%20L120%2C202.3%20L128%2C202.9%20L136%2C203.3%20L144%2C203.6%20L152%2C203.7%20L160%2C203.6%20L168%2C203.3%20L176%2C202.9%20L184%2C202.4%20L192%2C201.7%20L200%2C201.1%20L208%2C200.3%20L216%2C199.6%20L224%2C198.9%20L232%2C198.2%20L240%2C197.6%20L248%2C197.0%20L256%2C196.5%20L264%2C196.1%20L272%2C195.8%20L280%2C195.5%20L288%2C195.3%20L296%2C195.2%20L304%2C195.1%20L312%2C195.0%20L320%2C194.8%20L328%2C194.7%20L336%2C194.5%20L344%2C194.3%20L352%2C194.0%20L360%2C193.6%20L368%2C193.1%20L376%2C192.5%20L384%2C191.9%20L392%2C191.3%20L400%2C190.5%20L408%2C189.8%20L416%2C189.1%20L424%2C188.4%20L432%2C187.8%20L440%2C187.2%20L448%2C186.8%20L456%2C186.5%20L464%2C186.3%20L472%2C186.4%20L480%2C186.6%27/%3E%3Cpath%20d%3D%27M0%2C218.0%20L8%2C218.8%20L16%2C219.8%20L24%2C221.0%20L32%2C222.2%20L40%2C223.5%20L48%2C224.9%20L56%2C226.3%20L64%2C227.6%20L72%2C228.8%20L80%2C230.0%20L88%2C231.0%20L96%2C231.9%20L104%2C232.6%20L112%2C233.2%20L120%2C233.5%20L128%2C233.7%20L136%2C233.6%20L144%2C233.4%20L152%2C233.1%20L160%2C232.6%20L168%2C232.0%20L176%2C231.4%20L184%2C230.7%20L192%2C230.0%20L200%2C229.2%20L208%2C228.5%20L216%2C227.9%20L224%2C227.3%20L232%2C226.7%20L240%2C226.3%20L248%2C225.9%20L256%2C225.6%20L264%2C225.4%20L272%2C225.2%20L280%2C225.1%20L288%2C225.0%20L296%2C224.9%20L304%2C224.8%20L312%2C224.6%20L320%2C224.4%20L328%2C224.1%20L336%2C223.8%20L344%2C223.3%20L352%2C222.8%20L360%2C222.2%20L368%2C221.6%20L376%2C220.9%20L384%2C220.2%20L392%2C219.4%20L400%2C218.7%20L408%2C218.0%20L416%2C217.5%20L424%2C217.0%20L432%2C216.6%20L440%2C216.4%20L448%2C216.3%20L456%2C216.5%20L464%2C216.8%20L472%2C217.3%20L480%2C218.0%27/%3E%3C/g%3E%0A%3Cg%20fill%3D%27%23000%27%3E%3Cellipse%20cx%3D%2712%27%20cy%3D%2713.8%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%2740%27%20cy%3D%2717.9%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%2768%27%20cy%3D%2720.2%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%2796%27%20cy%3D%2720.2%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27124%27%20cy%3D%2718.5%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27152%27%20cy%3D%2716.0%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27180%27%20cy%3D%2713.7%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27208%27%20cy%3D%2712.4%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27236%27%20cy%3D%2711.9%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27264%27%20cy%3D%2711.4%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27292%27%20cy%3D%2710.3%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27320%27%20cy%3D%278.3%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27348%27%20cy%3D%275.8%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27376%27%20cy%3D%273.7%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27404%27%20cy%3D%273.2%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27432%27%20cy%3D%274.8%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27460%27%20cy%3D%278.5%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%2726%27%20cy%3D%2750.4%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%2754%27%20cy%3D%2749.9%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%2782%27%20cy%3D%2747.9%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27110%27%20cy%3D%2745.4%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27138%27%20cy%3D%2743.3%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27166%27%20cy%3D%2742.2%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27194%27%20cy%3D%2741.8%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27222%27%20cy%3D%2741.2%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27250%27%20cy%3D%2739.9%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27278%27%20cy%3D%2737.8%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27306%27%20cy%3D%2735.2%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27334%27%20cy%3D%2733.4%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27362%27%20cy%3D%2733.4%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27390%27%20cy%3D%2735.5%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27418%27%20cy%3D%2739.6%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27446%27%20cy%3D%2744.3%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27474%27%20cy%3D%2748.2%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%2712%27%20cy%3D%2780.5%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%2740%27%20cy%3D%2779.6%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%2768%27%20cy%3D%2777.4%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%2796%27%20cy%3D%2774.9%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27124%27%20cy%3D%2773.0%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27152%27%20cy%3D%2772.1%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27180%27%20cy%3D%2771.7%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27208%27%20cy%3D%2771.0%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27236%27%20cy%3D%2769.5%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27264%27%20cy%3D%2767.2%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27292%27%20cy%3D%2764.7%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27320%27%20cy%3D%2763.2%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27348%27%20cy%3D%2763.7%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27376%27%20cy%3D%2766.3%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27404%27%20cy%3D%2770.6%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27432%27%20cy%3D%2775.2%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27460%27%20cy%3D%2778.8%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%2726%27%20cy%3D%27110.4%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%2754%27%20cy%3D%27109.9%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%2782%27%20cy%3D%27107.9%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27110%27%20cy%3D%27105.4%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27138%27%20cy%3D%27103.3%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27166%27%20cy%3D%27102.2%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27194%27%20cy%3D%27101.8%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27222%27%20cy%3D%27101.2%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27250%27%20cy%3D%2799.9%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27278%27%20cy%3D%2797.8%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27306%27%20cy%3D%2795.2%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27334%27%20cy%3D%2793.4%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27362%27%20cy%3D%2793.4%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27390%27%20cy%3D%2795.5%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27418%27%20cy%3D%2799.6%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27446%27%20cy%3D%27104.3%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27474%27%20cy%3D%27108.2%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%2712%27%20cy%3D%27133.8%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%2740%27%20cy%3D%27137.9%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%2768%27%20cy%3D%27140.2%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%2796%27%20cy%3D%27140.2%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27124%27%20cy%3D%27138.5%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27152%27%20cy%3D%27136.0%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27180%27%20cy%3D%27133.7%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27208%27%20cy%3D%27132.4%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27236%27%20cy%3D%27131.9%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27264%27%20cy%3D%27131.4%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27292%27%20cy%3D%27130.3%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27320%27%20cy%3D%27128.3%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27348%27%20cy%3D%27125.8%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27376%27%20cy%3D%27123.7%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27404%27%20cy%3D%27123.2%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27432%27%20cy%3D%27124.8%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27460%27%20cy%3D%27128.5%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%2726%27%20cy%3D%27158.1%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%2754%27%20cy%3D%27162.7%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%2782%27%20cy%3D%27167.1%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27110%27%20cy%3D%27169.8%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27138%27%20cy%3D%27170.4%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27166%27%20cy%3D%27169.0%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27194%27%20cy%3D%27166.6%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27222%27%20cy%3D%27164.2%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27250%27%20cy%3D%27162.6%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27278%27%20cy%3D%27161.9%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27306%27%20cy%3D%27161.5%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27334%27%20cy%3D%27160.7%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27362%27%20cy%3D%27158.9%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27390%27%20cy%3D%27156.4%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27418%27%20cy%3D%27154.1%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27446%27%20cy%3D%27153.1%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27474%27%20cy%3D%27154.2%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%2712%27%20cy%3D%27184.1%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%2740%27%20cy%3D%27187.2%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%2768%27%20cy%3D%27191.7%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%2796%27%20cy%3D%27196.2%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27124%27%20cy%3D%27199.4%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27152%27%20cy%3D%27200.5%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27180%27%20cy%3D%27199.4%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27208%27%20cy%3D%27197.1%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27236%27%20cy%3D%27194.7%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27264%27%20cy%3D%27192.9%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27292%27%20cy%3D%27192.0%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27320%27%20cy%3D%27191.6%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27348%27%20cy%3D%27190.9%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27376%27%20cy%3D%27189.3%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27404%27%20cy%3D%27187.0%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27432%27%20cy%3D%27184.6%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27460%27%20cy%3D%27183.2%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%2726%27%20cy%3D%27218.1%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%2754%27%20cy%3D%27222.7%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%2782%27%20cy%3D%27227.1%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27110%27%20cy%3D%27229.8%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27138%27%20cy%3D%27230.4%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27166%27%20cy%3D%27229.0%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27194%27%20cy%3D%27226.6%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27222%27%20cy%3D%27224.2%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27250%27%20cy%3D%27222.6%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27278%27%20cy%3D%27221.9%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27306%27%20cy%3D%27221.5%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27334%27%20cy%3D%27220.7%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27362%27%20cy%3D%27218.9%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27390%27%20cy%3D%27216.4%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27418%27%20cy%3D%27214.1%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27446%27%20cy%3D%27213.1%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27474%27%20cy%3D%27214.2%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3C/g%3E%0A%3C/svg%3E%0A") 0 0 / 480px 240px repeat; mask: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%27480%27%20height%3D%27240%27%20viewBox%3D%270%200%20480%20240%27%3E%0A%3C%21--%20tileable%3B%20use%20as%20mask-image%20so%20it%20inherits%20the%20dp-watermark%20colour%20--%3E%0A%3Cg%20fill%3D%27none%27%20stroke%3D%27%23000%27%20stroke-width%3D%271%27%3E%3Cpath%20d%3D%27M0%2C15.0%20L8%2C16.4%20L16%2C17.7%20L24%2C18.9%20L32%2C20.1%20L40%2C21.1%20L48%2C22.0%20L56%2C22.7%20L64%2C23.2%20L72%2C23.5%20L80%2C23.7%20L88%2C23.6%20L96%2C23.4%20L104%2C23.1%20L112%2C22.6%20L120%2C22.0%20L128%2C21.3%20L136%2C20.6%20L144%2C19.9%20L152%2C19.2%20L160%2C18.5%20L168%2C17.8%20L176%2C17.2%20L184%2C16.7%20L192%2C16.3%20L200%2C15.9%20L208%2C15.6%20L216%2C15.4%20L224%2C15.2%20L232%2C15.1%20L240%2C15.0%20L248%2C14.9%20L256%2C14.8%20L264%2C14.6%20L272%2C14.4%20L280%2C14.1%20L288%2C13.7%20L296%2C13.3%20L304%2C12.8%20L312%2C12.2%20L320%2C11.5%20L328%2C10.8%20L336%2C10.1%20L344%2C9.4%20L352%2C8.7%20L360%2C8.0%20L368%2C7.4%20L376%2C6.9%20L384%2C6.6%20L392%2C6.4%20L400%2C6.3%20L408%2C6.5%20L416%2C6.8%20L424%2C7.3%20L432%2C8.0%20L440%2C8.9%20L448%2C9.9%20L456%2C11.1%20L464%2C12.3%20L472%2C13.6%20L480%2C15.0%27/%3E%3Cpath%20d%3D%27M0%2C52.0%20L8%2C52.7%20L16%2C53.2%20L24%2C53.5%20L32%2C53.7%20L40%2C53.6%20L48%2C53.4%20L56%2C53.0%20L64%2C52.5%20L72%2C52.0%20L80%2C51.3%20L88%2C50.6%20L96%2C49.8%20L104%2C49.1%20L112%2C48.4%20L120%2C47.8%20L128%2C47.2%20L136%2C46.7%20L144%2C46.2%20L152%2C45.9%20L160%2C45.6%20L168%2C45.4%20L176%2C45.2%20L184%2C45.1%20L192%2C45.0%20L200%2C44.9%20L208%2C44.8%20L216%2C44.6%20L224%2C44.4%20L232%2C44.1%20L240%2C43.7%20L248%2C43.3%20L256%2C42.7%20L264%2C42.1%20L272%2C41.5%20L280%2C40.8%20L288%2C40.0%20L296%2C39.3%20L304%2C38.6%20L312%2C38.0%20L320%2C37.4%20L328%2C36.9%20L336%2C36.6%20L344%2C36.4%20L352%2C36.3%20L360%2C36.5%20L368%2C36.8%20L376%2C37.4%20L384%2C38.1%20L392%2C39.0%20L400%2C40.0%20L408%2C41.2%20L416%2C42.4%20L424%2C43.7%20L432%2C45.1%20L440%2C46.5%20L448%2C47.8%20L456%2C49.0%20L464%2C50.2%20L472%2C51.2%20L480%2C52.0%27/%3E%3Cpath%20d%3D%27M0%2C83.4%20L8%2C83.6%20L16%2C83.7%20L24%2C83.5%20L32%2C83.2%20L40%2C82.8%20L48%2C82.2%20L56%2C81.6%20L64%2C80.9%20L72%2C80.2%20L80%2C79.5%20L88%2C78.7%20L96%2C78.1%20L104%2C77.5%20L112%2C76.9%20L120%2C76.4%20L128%2C76.0%20L136%2C75.7%20L144%2C75.5%20L152%2C75.3%20L160%2C75.2%20L168%2C75.0%20L176%2C74.9%20L184%2C74.8%20L192%2C74.7%20L200%2C74.5%20L208%2C74.2%20L216%2C73.9%20L224%2C73.5%20L232%2C73.0%20L240%2C72.4%20L248%2C71.8%20L256%2C71.1%20L264%2C70.4%20L272%2C69.7%20L280%2C68.9%20L288%2C68.3%20L296%2C67.6%20L304%2C67.1%20L312%2C66.7%20L320%2C66.4%20L328%2C66.3%20L336%2C66.4%20L344%2C66.7%20L352%2C67.1%20L360%2C67.7%20L368%2C68.5%20L376%2C69.5%20L384%2C70.6%20L392%2C71.8%20L400%2C73.1%20L408%2C74.4%20L416%2C75.8%20L424%2C77.1%20L432%2C78.4%20L440%2C79.6%20L448%2C80.7%20L456%2C81.6%20L464%2C82.4%20L472%2C83.0%20L480%2C83.4%27/%3E%3Cpath%20d%3D%27M0%2C112.0%20L8%2C112.7%20L16%2C113.2%20L24%2C113.5%20L32%2C113.7%20L40%2C113.6%20L48%2C113.4%20L56%2C113.0%20L64%2C112.5%20L72%2C112.0%20L80%2C111.3%20L88%2C110.6%20L96%2C109.8%20L104%2C109.1%20L112%2C108.4%20L120%2C107.8%20L128%2C107.2%20L136%2C106.7%20L144%2C106.2%20L152%2C105.9%20L160%2C105.6%20L168%2C105.4%20L176%2C105.2%20L184%2C105.1%20L192%2C105.0%20L200%2C104.9%20L208%2C104.8%20L216%2C104.6%20L224%2C104.4%20L232%2C104.1%20L240%2C103.7%20L248%2C103.3%20L256%2C102.7%20L264%2C102.1%20L272%2C101.5%20L280%2C100.8%20L288%2C100.0%20L296%2C99.3%20L304%2C98.6%20L312%2C98.0%20L320%2C97.4%20L328%2C96.9%20L336%2C96.6%20L344%2C96.4%20L352%2C96.3%20L360%2C96.5%20L368%2C96.8%20L376%2C97.4%20L384%2C98.1%20L392%2C99.0%20L400%2C100.0%20L408%2C101.2%20L416%2C102.4%20L424%2C103.7%20L432%2C105.1%20L440%2C106.5%20L448%2C107.8%20L456%2C109.0%20L464%2C110.2%20L472%2C111.2%20L480%2C112.0%27/%3E%3Cpath%20d%3D%27M0%2C135.0%20L8%2C136.4%20L16%2C137.7%20L24%2C138.9%20L32%2C140.1%20L40%2C141.1%20L48%2C142.0%20L56%2C142.7%20L64%2C143.2%20L72%2C143.5%20L80%2C143.7%20L88%2C143.6%20L96%2C143.4%20L104%2C143.1%20L112%2C142.6%20L120%2C142.0%20L128%2C141.3%20L136%2C140.6%20L144%2C139.9%20L152%2C139.2%20L160%2C138.5%20L168%2C137.8%20L176%2C137.2%20L184%2C136.7%20L192%2C136.3%20L200%2C135.9%20L208%2C135.6%20L216%2C135.4%20L224%2C135.2%20L232%2C135.1%20L240%2C135.0%20L248%2C134.9%20L256%2C134.8%20L264%2C134.6%20L272%2C134.4%20L280%2C134.1%20L288%2C133.7%20L296%2C133.3%20L304%2C132.8%20L312%2C132.2%20L320%2C131.5%20L328%2C130.8%20L336%2C130.1%20L344%2C129.4%20L352%2C128.7%20L360%2C128.0%20L368%2C127.4%20L376%2C126.9%20L384%2C126.6%20L392%2C126.4%20L400%2C126.3%20L408%2C126.5%20L416%2C126.8%20L424%2C127.3%20L432%2C128.0%20L440%2C128.9%20L448%2C129.9%20L456%2C131.1%20L464%2C132.3%20L472%2C133.6%20L480%2C135.0%27/%3E%3Cpath%20d%3D%27M0%2C158.0%20L8%2C158.8%20L16%2C159.8%20L24%2C161.0%20L32%2C162.2%20L40%2C163.5%20L48%2C164.9%20L56%2C166.3%20L64%2C167.6%20L72%2C168.8%20L80%2C170.0%20L88%2C171.0%20L96%2C171.9%20L104%2C172.6%20L112%2C173.2%20L120%2C173.5%20L128%2C173.7%20L136%2C173.6%20L144%2C173.4%20L152%2C173.1%20L160%2C172.6%20L168%2C172.0%20L176%2C171.4%20L184%2C170.7%20L192%2C170.0%20L200%2C169.2%20L208%2C168.5%20L216%2C167.9%20L224%2C167.3%20L232%2C166.7%20L240%2C166.3%20L248%2C165.9%20L256%2C165.6%20L264%2C165.4%20L272%2C165.2%20L280%2C165.1%20L288%2C165.0%20L296%2C164.9%20L304%2C164.8%20L312%2C164.6%20L320%2C164.4%20L328%2C164.1%20L336%2C163.8%20L344%2C163.3%20L352%2C162.8%20L360%2C162.2%20L368%2C161.6%20L376%2C160.9%20L384%2C160.2%20L392%2C159.4%20L400%2C158.7%20L408%2C158.0%20L416%2C157.5%20L424%2C157.0%20L432%2C156.6%20L440%2C156.4%20L448%2C156.3%20L456%2C156.5%20L464%2C156.8%20L472%2C157.3%20L480%2C158.0%27/%3E%3Cpath%20d%3D%27M0%2C186.6%20L8%2C187.0%20L16%2C187.6%20L24%2C188.4%20L32%2C189.3%20L40%2C190.4%20L48%2C191.6%20L56%2C192.9%20L64%2C194.2%20L72%2C195.6%20L80%2C196.9%20L88%2C198.2%20L96%2C199.4%20L104%2C200.5%20L112%2C201.5%20L120%2C202.3%20L128%2C202.9%20L136%2C203.3%20L144%2C203.6%20L152%2C203.7%20L160%2C203.6%20L168%2C203.3%20L176%2C202.9%20L184%2C202.4%20L192%2C201.7%20L200%2C201.1%20L208%2C200.3%20L216%2C199.6%20L224%2C198.9%20L232%2C198.2%20L240%2C197.6%20L248%2C197.0%20L256%2C196.5%20L264%2C196.1%20L272%2C195.8%20L280%2C195.5%20L288%2C195.3%20L296%2C195.2%20L304%2C195.1%20L312%2C195.0%20L320%2C194.8%20L328%2C194.7%20L336%2C194.5%20L344%2C194.3%20L352%2C194.0%20L360%2C193.6%20L368%2C193.1%20L376%2C192.5%20L384%2C191.9%20L392%2C191.3%20L400%2C190.5%20L408%2C189.8%20L416%2C189.1%20L424%2C188.4%20L432%2C187.8%20L440%2C187.2%20L448%2C186.8%20L456%2C186.5%20L464%2C186.3%20L472%2C186.4%20L480%2C186.6%27/%3E%3Cpath%20d%3D%27M0%2C218.0%20L8%2C218.8%20L16%2C219.8%20L24%2C221.0%20L32%2C222.2%20L40%2C223.5%20L48%2C224.9%20L56%2C226.3%20L64%2C227.6%20L72%2C228.8%20L80%2C230.0%20L88%2C231.0%20L96%2C231.9%20L104%2C232.6%20L112%2C233.2%20L120%2C233.5%20L128%2C233.7%20L136%2C233.6%20L144%2C233.4%20L152%2C233.1%20L160%2C232.6%20L168%2C232.0%20L176%2C231.4%20L184%2C230.7%20L192%2C230.0%20L200%2C229.2%20L208%2C228.5%20L216%2C227.9%20L224%2C227.3%20L232%2C226.7%20L240%2C226.3%20L248%2C225.9%20L256%2C225.6%20L264%2C225.4%20L272%2C225.2%20L280%2C225.1%20L288%2C225.0%20L296%2C224.9%20L304%2C224.8%20L312%2C224.6%20L320%2C224.4%20L328%2C224.1%20L336%2C223.8%20L344%2C223.3%20L352%2C222.8%20L360%2C222.2%20L368%2C221.6%20L376%2C220.9%20L384%2C220.2%20L392%2C219.4%20L400%2C218.7%20L408%2C218.0%20L416%2C217.5%20L424%2C217.0%20L432%2C216.6%20L440%2C216.4%20L448%2C216.3%20L456%2C216.5%20L464%2C216.8%20L472%2C217.3%20L480%2C218.0%27/%3E%3C/g%3E%0A%3Cg%20fill%3D%27%23000%27%3E%3Cellipse%20cx%3D%2712%27%20cy%3D%2713.8%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%2740%27%20cy%3D%2717.9%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%2768%27%20cy%3D%2720.2%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%2796%27%20cy%3D%2720.2%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27124%27%20cy%3D%2718.5%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27152%27%20cy%3D%2716.0%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27180%27%20cy%3D%2713.7%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27208%27%20cy%3D%2712.4%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27236%27%20cy%3D%2711.9%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27264%27%20cy%3D%2711.4%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27292%27%20cy%3D%2710.3%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27320%27%20cy%3D%278.3%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27348%27%20cy%3D%275.8%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27376%27%20cy%3D%273.7%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27404%27%20cy%3D%273.2%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27432%27%20cy%3D%274.8%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27460%27%20cy%3D%278.5%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%2726%27%20cy%3D%2750.4%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%2754%27%20cy%3D%2749.9%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%2782%27%20cy%3D%2747.9%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27110%27%20cy%3D%2745.4%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27138%27%20cy%3D%2743.3%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27166%27%20cy%3D%2742.2%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27194%27%20cy%3D%2741.8%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27222%27%20cy%3D%2741.2%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27250%27%20cy%3D%2739.9%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27278%27%20cy%3D%2737.8%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27306%27%20cy%3D%2735.2%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27334%27%20cy%3D%2733.4%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27362%27%20cy%3D%2733.4%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27390%27%20cy%3D%2735.5%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27418%27%20cy%3D%2739.6%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27446%27%20cy%3D%2744.3%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27474%27%20cy%3D%2748.2%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%2712%27%20cy%3D%2780.5%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%2740%27%20cy%3D%2779.6%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%2768%27%20cy%3D%2777.4%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%2796%27%20cy%3D%2774.9%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27124%27%20cy%3D%2773.0%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27152%27%20cy%3D%2772.1%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27180%27%20cy%3D%2771.7%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27208%27%20cy%3D%2771.0%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27236%27%20cy%3D%2769.5%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27264%27%20cy%3D%2767.2%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27292%27%20cy%3D%2764.7%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27320%27%20cy%3D%2763.2%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27348%27%20cy%3D%2763.7%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27376%27%20cy%3D%2766.3%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27404%27%20cy%3D%2770.6%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27432%27%20cy%3D%2775.2%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27460%27%20cy%3D%2778.8%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%2726%27%20cy%3D%27110.4%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%2754%27%20cy%3D%27109.9%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%2782%27%20cy%3D%27107.9%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27110%27%20cy%3D%27105.4%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27138%27%20cy%3D%27103.3%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27166%27%20cy%3D%27102.2%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27194%27%20cy%3D%27101.8%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27222%27%20cy%3D%27101.2%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27250%27%20cy%3D%2799.9%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27278%27%20cy%3D%2797.8%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27306%27%20cy%3D%2795.2%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27334%27%20cy%3D%2793.4%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27362%27%20cy%3D%2793.4%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27390%27%20cy%3D%2795.5%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27418%27%20cy%3D%2799.6%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27446%27%20cy%3D%27104.3%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27474%27%20cy%3D%27108.2%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%2712%27%20cy%3D%27133.8%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%2740%27%20cy%3D%27137.9%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%2768%27%20cy%3D%27140.2%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%2796%27%20cy%3D%27140.2%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27124%27%20cy%3D%27138.5%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27152%27%20cy%3D%27136.0%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27180%27%20cy%3D%27133.7%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27208%27%20cy%3D%27132.4%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27236%27%20cy%3D%27131.9%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27264%27%20cy%3D%27131.4%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27292%27%20cy%3D%27130.3%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27320%27%20cy%3D%27128.3%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27348%27%20cy%3D%27125.8%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27376%27%20cy%3D%27123.7%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27404%27%20cy%3D%27123.2%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27432%27%20cy%3D%27124.8%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27460%27%20cy%3D%27128.5%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%2726%27%20cy%3D%27158.1%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%2754%27%20cy%3D%27162.7%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%2782%27%20cy%3D%27167.1%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27110%27%20cy%3D%27169.8%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27138%27%20cy%3D%27170.4%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27166%27%20cy%3D%27169.0%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27194%27%20cy%3D%27166.6%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27222%27%20cy%3D%27164.2%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27250%27%20cy%3D%27162.6%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27278%27%20cy%3D%27161.9%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27306%27%20cy%3D%27161.5%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27334%27%20cy%3D%27160.7%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27362%27%20cy%3D%27158.9%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27390%27%20cy%3D%27156.4%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27418%27%20cy%3D%27154.1%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27446%27%20cy%3D%27153.1%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27474%27%20cy%3D%27154.2%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%2712%27%20cy%3D%27184.1%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%2740%27%20cy%3D%27187.2%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%2768%27%20cy%3D%27191.7%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%2796%27%20cy%3D%27196.2%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27124%27%20cy%3D%27199.4%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27152%27%20cy%3D%27200.5%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27180%27%20cy%3D%27199.4%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27208%27%20cy%3D%27197.1%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27236%27%20cy%3D%27194.7%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27264%27%20cy%3D%27192.9%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27292%27%20cy%3D%27192.0%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27320%27%20cy%3D%27191.6%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27348%27%20cy%3D%27190.9%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27376%27%20cy%3D%27189.3%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27404%27%20cy%3D%27187.0%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27432%27%20cy%3D%27184.6%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27460%27%20cy%3D%27183.2%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%2726%27%20cy%3D%27218.1%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%2754%27%20cy%3D%27222.7%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%2782%27%20cy%3D%27227.1%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27110%27%20cy%3D%27229.8%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27138%27%20cy%3D%27230.4%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27166%27%20cy%3D%27229.0%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27194%27%20cy%3D%27226.6%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27222%27%20cy%3D%27224.2%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27250%27%20cy%3D%27222.6%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27278%27%20cy%3D%27221.9%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27306%27%20cy%3D%27221.5%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27334%27%20cy%3D%27220.7%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27362%27%20cy%3D%27218.9%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27390%27%20cy%3D%27216.4%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27418%27%20cy%3D%27214.1%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27446%27%20cy%3D%27213.1%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27474%27%20cy%3D%27214.2%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3C/g%3E%0A%3C/svg%3E%0A") 0 0 / 480px 240px repeat; }
+/* 2. stencil stamp (CSS version of stamp-*.svg, any text) */
+.dp-stamp { display: inline-grid; gap: 2px; justify-items: center; padding: 8px 14px 7px; color: var(--c, var(--dp-human));
+  border: 2px solid currentColor; outline: 1px dashed currentColor; outline-offset: -6px; border-radius: 2px; transform: rotate(-4deg);
+  font: 600 18px/1 var(--dp-font-data); letter-spacing: .16em; text-transform: uppercase; opacity: .85;
+  -webkit-mask: repeating-linear-gradient(90deg, #000 0 31px, transparent 31px 33px); mask: repeating-linear-gradient(90deg, #000 0 31px, transparent 31px 33px); }
+.dp-stamp small { font-size: 8.5px; letter-spacing: .14em; font-weight: 500; }
+.dp-stamp--corner { position: absolute; right: 22px; top: 18px; pointer-events: none; transform: rotate(6deg) scale(.8); transform-origin: top right; }
+/* 3. replay ribbon: diagonal seed text behind a card's content */
+.dp-wm-replay { position: relative; }
+.dp-wm-replay::after { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; border-radius: inherit;
+  background: color-mix(in oklab, var(--dp-text) 4.5%, transparent);
+  -webkit-mask: var(--dp-replay-url, url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%27360%27%20height%3D%27160%27%20viewBox%3D%270%200%20360%20160%27%3E%0A%3C%21--%20tile%3B%20JS%20helper%20dpReplayWatermark%28%29%20rebuilds%20it%20with%20the%20live%20seed%20--%3E%0A%3Cg%20transform%3D%27rotate%28-18%20180%2080%29%27%20font-family%3D%27%27IBM%20Plex%20Mono%27%2Cmonospace%27%20font-size%3D%2712%27%20letter-spacing%3D%272%27%20fill%3D%27%23000%27%3E%0A%20%3Ctext%20x%3D%2710%27%20y%3D%2760%27%3EFIXTURE%20REPLAY%20%C2%B7%20SEED%2020261203%3C/text%3E%0A%20%3Ctext%20x%3D%27-80%27%20y%3D%27130%27%3ENOT%20LIVE%20TRAFFIC%20%C2%B7%20BST%20%2B06%3A00%3C/text%3E%0A%3C/g%3E%3C/svg%3E%0A")) 0 0 / 360px 160px repeat;
+          mask: var(--dp-replay-url, url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%27360%27%20height%3D%27160%27%20viewBox%3D%270%200%20360%20160%27%3E%0A%3C%21--%20tile%3B%20JS%20helper%20dpReplayWatermark%28%29%20rebuilds%20it%20with%20the%20live%20seed%20--%3E%0A%3Cg%20transform%3D%27rotate%28-18%20180%2080%29%27%20font-family%3D%27%27IBM%20Plex%20Mono%27%2Cmonospace%27%20font-size%3D%2712%27%20letter-spacing%3D%272%27%20fill%3D%27%23000%27%3E%0A%20%3Ctext%20x%3D%2710%27%20y%3D%2760%27%3EFIXTURE%20REPLAY%20%C2%B7%20SEED%2020261203%3C/text%3E%0A%20%3Ctext%20x%3D%27-80%27%20y%3D%27130%27%3ENOT%20LIVE%20TRAFFIC%20%C2%B7%20BST%20%2B06%3A00%3C/text%3E%0A%3C/g%3E%3C/svg%3E%0A")) 0 0 / 360px 160px repeat; }
+/* 4. degraded / read-only hatch */
+.dp-wm-degraded { position: relative; }
+.dp-wm-degraded::after { content: "READ-ONLY · STATE STORE UNREACHABLE"; position: absolute; inset: 0; z-index: 3; pointer-events: none;
+  display: grid; place-items: end start; padding: 10px 14px; border-radius: inherit;
+  font: 600 10.5px var(--dp-font-data); letter-spacing: .14em; color: var(--dp-danger);
+  background: repeating-linear-gradient(-45deg, transparent 0 9px, color-mix(in oklab, var(--dp-danger) 10%, transparent) 9px 11px);
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--dp-danger) 40%, transparent); }
+/* 5. agent halted (kill switch) — whole app */
+[data-agent="halted"] .dp-wm-halt { position: fixed; inset: 0; pointer-events: none; z-index: 50;
+  box-shadow: inset 0 0 0 4px var(--dp-human);
+  background: linear-gradient(var(--dp-human), var(--dp-human)) top / 100% 26px no-repeat; }
+[data-agent="halted"] .dp-wm-halt::before { content: "AGENT HALTED · ALL INCIDENTS AT L0 · OBSERVE ONLY"; position: absolute; top: 0; left: 0; right: 0;
+  height: 26px; display: grid; place-items: center; font: 600 11px var(--dp-font-data); letter-spacing: .18em; color: var(--dp-accent-ink); }
+
+:root{--terrace:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%27480%27%20height%3D%27240%27%20viewBox%3D%270%200%20480%20240%27%3E%0A%3C%21--%20tileable%3B%20use%20as%20mask-image%20so%20it%20inherits%20the%20dp-watermark%20colour%20--%3E%0A%3Cg%20fill%3D%27none%27%20stroke%3D%27%23000%27%20stroke-width%3D%271%27%3E%3Cpath%20d%3D%27M0%2C15.0%20L8%2C16.4%20L16%2C17.7%20L24%2C18.9%20L32%2C20.1%20L40%2C21.1%20L48%2C22.0%20L56%2C22.7%20L64%2C23.2%20L72%2C23.5%20L80%2C23.7%20L88%2C23.6%20L96%2C23.4%20L104%2C23.1%20L112%2C22.6%20L120%2C22.0%20L128%2C21.3%20L136%2C20.6%20L144%2C19.9%20L152%2C19.2%20L160%2C18.5%20L168%2C17.8%20L176%2C17.2%20L184%2C16.7%20L192%2C16.3%20L200%2C15.9%20L208%2C15.6%20L216%2C15.4%20L224%2C15.2%20L232%2C15.1%20L240%2C15.0%20L248%2C14.9%20L256%2C14.8%20L264%2C14.6%20L272%2C14.4%20L280%2C14.1%20L288%2C13.7%20L296%2C13.3%20L304%2C12.8%20L312%2C12.2%20L320%2C11.5%20L328%2C10.8%20L336%2C10.1%20L344%2C9.4%20L352%2C8.7%20L360%2C8.0%20L368%2C7.4%20L376%2C6.9%20L384%2C6.6%20L392%2C6.4%20L400%2C6.3%20L408%2C6.5%20L416%2C6.8%20L424%2C7.3%20L432%2C8.0%20L440%2C8.9%20L448%2C9.9%20L456%2C11.1%20L464%2C12.3%20L472%2C13.6%20L480%2C15.0%27/%3E%3Cpath%20d%3D%27M0%2C52.0%20L8%2C52.7%20L16%2C53.2%20L24%2C53.5%20L32%2C53.7%20L40%2C53.6%20L48%2C53.4%20L56%2C53.0%20L64%2C52.5%20L72%2C52.0%20L80%2C51.3%20L88%2C50.6%20L96%2C49.8%20L104%2C49.1%20L112%2C48.4%20L120%2C47.8%20L128%2C47.2%20L136%2C46.7%20L144%2C46.2%20L152%2C45.9%20L160%2C45.6%20L168%2C45.4%20L176%2C45.2%20L184%2C45.1%20L192%2C45.0%20L200%2C44.9%20L208%2C44.8%20L216%2C44.6%20L224%2C44.4%20L232%2C44.1%20L240%2C43.7%20L248%2C43.3%20L256%2C42.7%20L264%2C42.1%20L272%2C41.5%20L280%2C40.8%20L288%2C40.0%20L296%2C39.3%20L304%2C38.6%20L312%2C38.0%20L320%2C37.4%20L328%2C36.9%20L336%2C36.6%20L344%2C36.4%20L352%2C36.3%20L360%2C36.5%20L368%2C36.8%20L376%2C37.4%20L384%2C38.1%20L392%2C39.0%20L400%2C40.0%20L408%2C41.2%20L416%2C42.4%20L424%2C43.7%20L432%2C45.1%20L440%2C46.5%20L448%2C47.8%20L456%2C49.0%20L464%2C50.2%20L472%2C51.2%20L480%2C52.0%27/%3E%3Cpath%20d%3D%27M0%2C83.4%20L8%2C83.6%20L16%2C83.7%20L24%2C83.5%20L32%2C83.2%20L40%2C82.8%20L48%2C82.2%20L56%2C81.6%20L64%2C80.9%20L72%2C80.2%20L80%2C79.5%20L88%2C78.7%20L96%2C78.1%20L104%2C77.5%20L112%2C76.9%20L120%2C76.4%20L128%2C76.0%20L136%2C75.7%20L144%2C75.5%20L152%2C75.3%20L160%2C75.2%20L168%2C75.0%20L176%2C74.9%20L184%2C74.8%20L192%2C74.7%20L200%2C74.5%20L208%2C74.2%20L216%2C73.9%20L224%2C73.5%20L232%2C73.0%20L240%2C72.4%20L248%2C71.8%20L256%2C71.1%20L264%2C70.4%20L272%2C69.7%20L280%2C68.9%20L288%2C68.3%20L296%2C67.6%20L304%2C67.1%20L312%2C66.7%20L320%2C66.4%20L328%2C66.3%20L336%2C66.4%20L344%2C66.7%20L352%2C67.1%20L360%2C67.7%20L368%2C68.5%20L376%2C69.5%20L384%2C70.6%20L392%2C71.8%20L400%2C73.1%20L408%2C74.4%20L416%2C75.8%20L424%2C77.1%20L432%2C78.4%20L440%2C79.6%20L448%2C80.7%20L456%2C81.6%20L464%2C82.4%20L472%2C83.0%20L480%2C83.4%27/%3E%3Cpath%20d%3D%27M0%2C112.0%20L8%2C112.7%20L16%2C113.2%20L24%2C113.5%20L32%2C113.7%20L40%2C113.6%20L48%2C113.4%20L56%2C113.0%20L64%2C112.5%20L72%2C112.0%20L80%2C111.3%20L88%2C110.6%20L96%2C109.8%20L104%2C109.1%20L112%2C108.4%20L120%2C107.8%20L128%2C107.2%20L136%2C106.7%20L144%2C106.2%20L152%2C105.9%20L160%2C105.6%20L168%2C105.4%20L176%2C105.2%20L184%2C105.1%20L192%2C105.0%20L200%2C104.9%20L208%2C104.8%20L216%2C104.6%20L224%2C104.4%20L232%2C104.1%20L240%2C103.7%20L248%2C103.3%20L256%2C102.7%20L264%2C102.1%20L272%2C101.5%20L280%2C100.8%20L288%2C100.0%20L296%2C99.3%20L304%2C98.6%20L312%2C98.0%20L320%2C97.4%20L328%2C96.9%20L336%2C96.6%20L344%2C96.4%20L352%2C96.3%20L360%2C96.5%20L368%2C96.8%20L376%2C97.4%20L384%2C98.1%20L392%2C99.0%20L400%2C100.0%20L408%2C101.2%20L416%2C102.4%20L424%2C103.7%20L432%2C105.1%20L440%2C106.5%20L448%2C107.8%20L456%2C109.0%20L464%2C110.2%20L472%2C111.2%20L480%2C112.0%27/%3E%3Cpath%20d%3D%27M0%2C135.0%20L8%2C136.4%20L16%2C137.7%20L24%2C138.9%20L32%2C140.1%20L40%2C141.1%20L48%2C142.0%20L56%2C142.7%20L64%2C143.2%20L72%2C143.5%20L80%2C143.7%20L88%2C143.6%20L96%2C143.4%20L104%2C143.1%20L112%2C142.6%20L120%2C142.0%20L128%2C141.3%20L136%2C140.6%20L144%2C139.9%20L152%2C139.2%20L160%2C138.5%20L168%2C137.8%20L176%2C137.2%20L184%2C136.7%20L192%2C136.3%20L200%2C135.9%20L208%2C135.6%20L216%2C135.4%20L224%2C135.2%20L232%2C135.1%20L240%2C135.0%20L248%2C134.9%20L256%2C134.8%20L264%2C134.6%20L272%2C134.4%20L280%2C134.1%20L288%2C133.7%20L296%2C133.3%20L304%2C132.8%20L312%2C132.2%20L320%2C131.5%20L328%2C130.8%20L336%2C130.1%20L344%2C129.4%20L352%2C128.7%20L360%2C128.0%20L368%2C127.4%20L376%2C126.9%20L384%2C126.6%20L392%2C126.4%20L400%2C126.3%20L408%2C126.5%20L416%2C126.8%20L424%2C127.3%20L432%2C128.0%20L440%2C128.9%20L448%2C129.9%20L456%2C131.1%20L464%2C132.3%20L472%2C133.6%20L480%2C135.0%27/%3E%3Cpath%20d%3D%27M0%2C158.0%20L8%2C158.8%20L16%2C159.8%20L24%2C161.0%20L32%2C162.2%20L40%2C163.5%20L48%2C164.9%20L56%2C166.3%20L64%2C167.6%20L72%2C168.8%20L80%2C170.0%20L88%2C171.0%20L96%2C171.9%20L104%2C172.6%20L112%2C173.2%20L120%2C173.5%20L128%2C173.7%20L136%2C173.6%20L144%2C173.4%20L152%2C173.1%20L160%2C172.6%20L168%2C172.0%20L176%2C171.4%20L184%2C170.7%20L192%2C170.0%20L200%2C169.2%20L208%2C168.5%20L216%2C167.9%20L224%2C167.3%20L232%2C166.7%20L240%2C166.3%20L248%2C165.9%20L256%2C165.6%20L264%2C165.4%20L272%2C165.2%20L280%2C165.1%20L288%2C165.0%20L296%2C164.9%20L304%2C164.8%20L312%2C164.6%20L320%2C164.4%20L328%2C164.1%20L336%2C163.8%20L344%2C163.3%20L352%2C162.8%20L360%2C162.2%20L368%2C161.6%20L376%2C160.9%20L384%2C160.2%20L392%2C159.4%20L400%2C158.7%20L408%2C158.0%20L416%2C157.5%20L424%2C157.0%20L432%2C156.6%20L440%2C156.4%20L448%2C156.3%20L456%2C156.5%20L464%2C156.8%20L472%2C157.3%20L480%2C158.0%27/%3E%3Cpath%20d%3D%27M0%2C186.6%20L8%2C187.0%20L16%2C187.6%20L24%2C188.4%20L32%2C189.3%20L40%2C190.4%20L48%2C191.6%20L56%2C192.9%20L64%2C194.2%20L72%2C195.6%20L80%2C196.9%20L88%2C198.2%20L96%2C199.4%20L104%2C200.5%20L112%2C201.5%20L120%2C202.3%20L128%2C202.9%20L136%2C203.3%20L144%2C203.6%20L152%2C203.7%20L160%2C203.6%20L168%2C203.3%20L176%2C202.9%20L184%2C202.4%20L192%2C201.7%20L200%2C201.1%20L208%2C200.3%20L216%2C199.6%20L224%2C198.9%20L232%2C198.2%20L240%2C197.6%20L248%2C197.0%20L256%2C196.5%20L264%2C196.1%20L272%2C195.8%20L280%2C195.5%20L288%2C195.3%20L296%2C195.2%20L304%2C195.1%20L312%2C195.0%20L320%2C194.8%20L328%2C194.7%20L336%2C194.5%20L344%2C194.3%20L352%2C194.0%20L360%2C193.6%20L368%2C193.1%20L376%2C192.5%20L384%2C191.9%20L392%2C191.3%20L400%2C190.5%20L408%2C189.8%20L416%2C189.1%20L424%2C188.4%20L432%2C187.8%20L440%2C187.2%20L448%2C186.8%20L456%2C186.5%20L464%2C186.3%20L472%2C186.4%20L480%2C186.6%27/%3E%3Cpath%20d%3D%27M0%2C218.0%20L8%2C218.8%20L16%2C219.8%20L24%2C221.0%20L32%2C222.2%20L40%2C223.5%20L48%2C224.9%20L56%2C226.3%20L64%2C227.6%20L72%2C228.8%20L80%2C230.0%20L88%2C231.0%20L96%2C231.9%20L104%2C232.6%20L112%2C233.2%20L120%2C233.5%20L128%2C233.7%20L136%2C233.6%20L144%2C233.4%20L152%2C233.1%20L160%2C232.6%20L168%2C232.0%20L176%2C231.4%20L184%2C230.7%20L192%2C230.0%20L200%2C229.2%20L208%2C228.5%20L216%2C227.9%20L224%2C227.3%20L232%2C226.7%20L240%2C226.3%20L248%2C225.9%20L256%2C225.6%20L264%2C225.4%20L272%2C225.2%20L280%2C225.1%20L288%2C225.0%20L296%2C224.9%20L304%2C224.8%20L312%2C224.6%20L320%2C224.4%20L328%2C224.1%20L336%2C223.8%20L344%2C223.3%20L352%2C222.8%20L360%2C222.2%20L368%2C221.6%20L376%2C220.9%20L384%2C220.2%20L392%2C219.4%20L400%2C218.7%20L408%2C218.0%20L416%2C217.5%20L424%2C217.0%20L432%2C216.6%20L440%2C216.4%20L448%2C216.3%20L456%2C216.5%20L464%2C216.8%20L472%2C217.3%20L480%2C218.0%27/%3E%3C/g%3E%0A%3Cg%20fill%3D%27%23000%27%3E%3Cellipse%20cx%3D%2712%27%20cy%3D%2713.8%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%2740%27%20cy%3D%2717.9%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%2768%27%20cy%3D%2720.2%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%2796%27%20cy%3D%2720.2%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27124%27%20cy%3D%2718.5%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27152%27%20cy%3D%2716.0%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27180%27%20cy%3D%2713.7%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27208%27%20cy%3D%2712.4%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27236%27%20cy%3D%2711.9%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27264%27%20cy%3D%2711.4%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27292%27%20cy%3D%2710.3%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27320%27%20cy%3D%278.3%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27348%27%20cy%3D%275.8%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27376%27%20cy%3D%273.7%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27404%27%20cy%3D%273.2%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27432%27%20cy%3D%274.8%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27460%27%20cy%3D%278.5%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%2726%27%20cy%3D%2750.4%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%2754%27%20cy%3D%2749.9%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%2782%27%20cy%3D%2747.9%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27110%27%20cy%3D%2745.4%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27138%27%20cy%3D%2743.3%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27166%27%20cy%3D%2742.2%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27194%27%20cy%3D%2741.8%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27222%27%20cy%3D%2741.2%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27250%27%20cy%3D%2739.9%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27278%27%20cy%3D%2737.8%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27306%27%20cy%3D%2735.2%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27334%27%20cy%3D%2733.4%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27362%27%20cy%3D%2733.4%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27390%27%20cy%3D%2735.5%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27418%27%20cy%3D%2739.6%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27446%27%20cy%3D%2744.3%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27474%27%20cy%3D%2748.2%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%2712%27%20cy%3D%2780.5%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%2740%27%20cy%3D%2779.6%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%2768%27%20cy%3D%2777.4%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%2796%27%20cy%3D%2774.9%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27124%27%20cy%3D%2773.0%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27152%27%20cy%3D%2772.1%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27180%27%20cy%3D%2771.7%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27208%27%20cy%3D%2771.0%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27236%27%20cy%3D%2769.5%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27264%27%20cy%3D%2767.2%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27292%27%20cy%3D%2764.7%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27320%27%20cy%3D%2763.2%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27348%27%20cy%3D%2763.7%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27376%27%20cy%3D%2766.3%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27404%27%20cy%3D%2770.6%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27432%27%20cy%3D%2775.2%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27460%27%20cy%3D%2778.8%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%2726%27%20cy%3D%27110.4%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%2754%27%20cy%3D%27109.9%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%2782%27%20cy%3D%27107.9%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27110%27%20cy%3D%27105.4%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27138%27%20cy%3D%27103.3%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27166%27%20cy%3D%27102.2%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27194%27%20cy%3D%27101.8%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27222%27%20cy%3D%27101.2%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27250%27%20cy%3D%2799.9%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27278%27%20cy%3D%2797.8%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27306%27%20cy%3D%2795.2%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27334%27%20cy%3D%2793.4%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27362%27%20cy%3D%2793.4%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27390%27%20cy%3D%2795.5%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27418%27%20cy%3D%2799.6%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27446%27%20cy%3D%27104.3%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27474%27%20cy%3D%27108.2%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%2712%27%20cy%3D%27133.8%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%2740%27%20cy%3D%27137.9%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%2768%27%20cy%3D%27140.2%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%2796%27%20cy%3D%27140.2%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27124%27%20cy%3D%27138.5%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27152%27%20cy%3D%27136.0%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27180%27%20cy%3D%27133.7%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27208%27%20cy%3D%27132.4%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27236%27%20cy%3D%27131.9%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27264%27%20cy%3D%27131.4%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27292%27%20cy%3D%27130.3%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27320%27%20cy%3D%27128.3%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27348%27%20cy%3D%27125.8%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27376%27%20cy%3D%27123.7%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27404%27%20cy%3D%27123.2%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27432%27%20cy%3D%27124.8%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27460%27%20cy%3D%27128.5%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%2726%27%20cy%3D%27158.1%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%2754%27%20cy%3D%27162.7%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%2782%27%20cy%3D%27167.1%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27110%27%20cy%3D%27169.8%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27138%27%20cy%3D%27170.4%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27166%27%20cy%3D%27169.0%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27194%27%20cy%3D%27166.6%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27222%27%20cy%3D%27164.2%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27250%27%20cy%3D%27162.6%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27278%27%20cy%3D%27161.9%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27306%27%20cy%3D%27161.5%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27334%27%20cy%3D%27160.7%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27362%27%20cy%3D%27158.9%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27390%27%20cy%3D%27156.4%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27418%27%20cy%3D%27154.1%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27446%27%20cy%3D%27153.1%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27474%27%20cy%3D%27154.2%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%2712%27%20cy%3D%27184.1%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%2740%27%20cy%3D%27187.2%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%2768%27%20cy%3D%27191.7%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%2796%27%20cy%3D%27196.2%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27124%27%20cy%3D%27199.4%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27152%27%20cy%3D%27200.5%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27180%27%20cy%3D%27199.4%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27208%27%20cy%3D%27197.1%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27236%27%20cy%3D%27194.7%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27264%27%20cy%3D%27192.9%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27292%27%20cy%3D%27192.0%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27320%27%20cy%3D%27191.6%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27348%27%20cy%3D%27190.9%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27376%27%20cy%3D%27189.3%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27404%27%20cy%3D%27187.0%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27432%27%20cy%3D%27184.6%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27460%27%20cy%3D%27183.2%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%2726%27%20cy%3D%27218.1%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%2754%27%20cy%3D%27222.7%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%2782%27%20cy%3D%27227.1%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27110%27%20cy%3D%27229.8%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27138%27%20cy%3D%27230.4%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27166%27%20cy%3D%27229.0%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27194%27%20cy%3D%27226.6%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27222%27%20cy%3D%27224.2%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27250%27%20cy%3D%27222.6%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27278%27%20cy%3D%27221.9%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27306%27%20cy%3D%27221.5%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27334%27%20cy%3D%27220.7%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27362%27%20cy%3D%27218.9%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27390%27%20cy%3D%27216.4%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27418%27%20cy%3D%27214.1%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27446%27%20cy%3D%27213.1%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3Cellipse%20cx%3D%27474%27%20cy%3D%27214.2%27%20rx%3D%274.2%27%20ry%3D%272.6%27/%3E%3C/g%3E%0A%3C/svg%3E%0A");--unfurl:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%27384%27%20height%3D%2748%27%20viewBox%3D%270%200%20384%2048%27%20fill%3D%27%236FBF8E%27%3E%0A%3C%21--%208-frame%20strip%2C%2048x48%20each.%20Used%20as%20a%20CSS%20mask%20so%20it%20takes%20any%20colour%3A%20see%20motion.css%20.dp-sprite-unfurl%20--%3E%0A%3Cg%20transform%3D%27translate%280%200%29%27%3E%3Cg%20transform%3D%27translate%2824%2042%29%20scale%280.380%29%20translate%28-24%20-42%29%27%3E%3Cpath%20transform%3D%27rotate%2832.00%2024%2042%29%27%20d%3D%27M22.8%2042.4C12.6%2040.8%206.8%2031.2%209.2%2017.2c9%202.4%2014.8%2010.8%2013.6%2025.2Z%27/%3E%3Cpath%20transform%3D%27rotate%28-32.00%2024%2042%29%27%20d%3D%27M25.2%2042.4c10.2-1.6%2016-11.2%2013.6-25.2-9%202.4-14.8%2010.8-13.6%2025.2Z%27/%3E%3C/g%3E%3Cg%20transform%3D%27translate%2824%2020%29%20scale%280.550%29%20translate%28-24%20-20%29%27%3E%3Cpath%20d%3D%27M24%204.8c4.2%204%205.2%2010%200%2015.2-5.2-5.2-4.2-11.2%200-15.2Z%27/%3E%3C/g%3E%3C/g%3E%0A%3Cg%20transform%3D%27translate%2848%200%29%27%3E%3Cg%20transform%3D%27translate%2824%2042%29%20scale%280.610%29%20translate%28-24%20-42%29%27%3E%3Cpath%20transform%3D%27rotate%2820.15%2024%2042%29%27%20d%3D%27M22.8%2042.4C12.6%2040.8%206.8%2031.2%209.2%2017.2c9%202.4%2014.8%2010.8%2013.6%2025.2Z%27/%3E%3Cpath%20transform%3D%27rotate%28-20.15%2024%2042%29%27%20d%3D%27M25.2%2042.4c10.2-1.6%2016-11.2%2013.6-25.2-9%202.4-14.8%2010.8-13.6%2025.2Z%27/%3E%3C/g%3E%3Cg%20transform%3D%27translate%2824%2020%29%20scale%280.653%29%20translate%28-24%20-20%29%27%3E%3Cpath%20d%3D%27M24%204.8c4.2%204%205.2%2010%200%2015.2-5.2-5.2-4.2-11.2%200-15.2Z%27/%3E%3C/g%3E%3C/g%3E%0A%3Cg%20transform%3D%27translate%2896%200%29%27%3E%3Cg%20transform%3D%27translate%2824%2042%29%20scale%280.774%29%20translate%28-24%20-42%29%27%3E%3Cpath%20transform%3D%27rotate%2811.66%2024%2042%29%27%20d%3D%27M22.8%2042.4C12.6%2040.8%206.8%2031.2%209.2%2017.2c9%202.4%2014.8%2010.8%2013.6%2025.2Z%27/%3E%3Cpath%20transform%3D%27rotate%28-11.66%2024%2042%29%27%20d%3D%27M25.2%2042.4c10.2-1.6%2016-11.2%2013.6-25.2-9%202.4-14.8%2010.8-13.6%2025.2Z%27/%3E%3C/g%3E%3Cg%20transform%3D%27translate%2824%2020%29%20scale%280.756%29%20translate%28-24%20-20%29%27%3E%3Cpath%20d%3D%27M24%204.8c4.2%204%205.2%2010%200%2015.2-5.2-5.2-4.2-11.2%200-15.2Z%27/%3E%3C/g%3E%3C/g%3E%0A%3Cg%20transform%3D%27translate%28144%200%29%27%3E%3Cg%20transform%3D%27translate%2824%2042%29%20scale%280.884%29%20translate%28-24%20-42%29%27%3E%3Cpath%20transform%3D%27rotate%285.97%2024%2042%29%27%20d%3D%27M22.8%2042.4C12.6%2040.8%206.8%2031.2%209.2%2017.2c9%202.4%2014.8%2010.8%2013.6%2025.2Z%27/%3E%3Cpath%20transform%3D%27rotate%28-5.97%2024%2042%29%27%20d%3D%27M25.2%2042.4c10.2-1.6%2016-11.2%2013.6-25.2-9%202.4-14.8%2010.8-13.6%2025.2Z%27/%3E%3C/g%3E%3Cg%20transform%3D%27translate%2824%2020%29%20scale%280.859%29%20translate%28-24%20-20%29%27%3E%3Cpath%20d%3D%27M24%204.8c4.2%204%205.2%2010%200%2015.2-5.2-5.2-4.2-11.2%200-15.2Z%27/%3E%3C/g%3E%3C/g%3E%0A%3Cg%20transform%3D%27translate%28192%200%29%27%3E%3Cg%20transform%3D%27translate%2824%2042%29%20scale%280.951%29%20translate%28-24%20-42%29%27%3E%3Cpath%20transform%3D%27rotate%282.52%2024%2042%29%27%20d%3D%27M22.8%2042.4C12.6%2040.8%206.8%2031.2%209.2%2017.2c9%202.4%2014.8%2010.8%2013.6%2025.2Z%27/%3E%3Cpath%20transform%3D%27rotate%28-2.52%2024%2042%29%27%20d%3D%27M25.2%2042.4c10.2-1.6%2016-11.2%2013.6-25.2-9%202.4-14.8%2010.8-13.6%2025.2Z%27/%3E%3C/g%3E%3Cg%20transform%3D%27translate%2824%2020%29%20scale%280.961%29%20translate%28-24%20-20%29%27%3E%3Cpath%20d%3D%27M24%204.8c4.2%204%205.2%2010%200%2015.2-5.2-5.2-4.2-11.2%200-15.2Z%27/%3E%3C/g%3E%3C/g%3E%0A%3Cg%20transform%3D%27translate%28240%200%29%27%3E%3Cg%20transform%3D%27translate%2824%2042%29%20scale%280.986%29%20translate%28-24%20-42%29%27%3E%3Cpath%20transform%3D%27rotate%280.75%2024%2042%29%27%20d%3D%27M22.8%2042.4C12.6%2040.8%206.8%2031.2%209.2%2017.2c9%202.4%2014.8%2010.8%2013.6%2025.2Z%27/%3E%3Cpath%20transform%3D%27rotate%28-0.75%2024%2042%29%27%20d%3D%27M25.2%2042.4c10.2-1.6%2016-11.2%2013.6-25.2-9%202.4-14.8%2010.8-13.6%2025.2Z%27/%3E%3C/g%3E%3Cg%20transform%3D%27translate%2824%2020%29%20scale%281.000%29%20translate%28-24%20-20%29%27%3E%3Cpath%20d%3D%27M24%204.8c4.2%204%205.2%2010%200%2015.2-5.2-5.2-4.2-11.2%200-15.2Z%27/%3E%3C/g%3E%3C/g%3E%0A%3Cg%20transform%3D%27translate%28288%200%29%27%3E%3Cg%20transform%3D%27translate%2824%2042%29%20scale%280.998%29%20translate%28-24%20-42%29%27%3E%3Cpath%20transform%3D%27rotate%280.09%2024%2042%29%27%20d%3D%27M22.8%2042.4C12.6%2040.8%206.8%2031.2%209.2%2017.2c9%202.4%2014.8%2010.8%2013.6%2025.2Z%27/%3E%3Cpath%20transform%3D%27rotate%28-0.09%2024%2042%29%27%20d%3D%27M25.2%2042.4c10.2-1.6%2016-11.2%2013.6-25.2-9%202.4-14.8%2010.8-13.6%2025.2Z%27/%3E%3C/g%3E%3Cg%20transform%3D%27translate%2824%2020%29%20scale%281.000%29%20translate%28-24%20-20%29%27%3E%3Cpath%20d%3D%27M24%204.8c4.2%204%205.2%2010%200%2015.2-5.2-5.2-4.2-11.2%200-15.2Z%27/%3E%3C/g%3E%3C/g%3E%0A%3Cg%20transform%3D%27translate%28336%200%29%27%3E%3Cg%20transform%3D%27translate%2824%2042%29%20scale%281.000%29%20translate%28-24%20-42%29%27%3E%3Cpath%20transform%3D%27rotate%280.00%2024%2042%29%27%20d%3D%27M22.8%2042.4C12.6%2040.8%206.8%2031.2%209.2%2017.2c9%202.4%2014.8%2010.8%2013.6%2025.2Z%27/%3E%3Cpath%20transform%3D%27rotate%28-0.00%2024%2042%29%27%20d%3D%27M25.2%2042.4c10.2-1.6%2016-11.2%2013.6-25.2-9%202.4-14.8%2010.8-13.6%2025.2Z%27/%3E%3C/g%3E%3Cg%20transform%3D%27translate%2824%2020%29%20scale%281.000%29%20translate%28-24%20-20%29%27%3E%3Cpath%20d%3D%27M24%204.8c4.2%204%205.2%2010%200%2015.2-5.2-5.2-4.2-11.2%200-15.2Z%27/%3E%3C/g%3E%3C/g%3E%0A%3C/svg%3E%0A");}
+
+/* ---- showcase-only layout ---- */
+body { min-height: 100vh; }
+.sc-top { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 16px; padding: 12px 28px;
+  background: color-mix(in oklab, var(--dp-page) 88%, transparent); backdrop-filter: blur(8px); border-bottom: 1px solid var(--dp-line); }
+[data-agent="halted"] .sc-top { top: 26px; }
+.sc-brand { display: flex; align-items: center; gap: 10px; margin-right: auto; }
+.sc-brand svg { width: 30px; height: 30px; color: var(--dp-brand); }
+.sc-brand b { font: 600 21px var(--dp-font-verdict); letter-spacing: -.01em; }
+.sc-brand span:lang(bn) { color: var(--dp-text-3); font-size: 14px; }
+.sc-wrap { max-width: 1240px; margin: 0 auto; padding: 32px 28px 96px; }
+.sc-sec { padding: 56px 0 8px; }
+.sc-h { display: grid; grid-template-columns: 56px 1fr; gap: 0 18px; align-items: baseline; margin-bottom: 26px; }
+.sc-h .n { font: 500 13px var(--dp-font-data); color: var(--dp-brand); border-top: 2px solid var(--dp-brand); padding-top: 8px; }
+.sc-h h2 { font: 500 34px/1.1 var(--dp-font-verdict); margin: 0; letter-spacing: -.015em; }
+.sc-h p { grid-column: 2; color: var(--dp-text-2); max-width: 70ch; margin: 10px 0 0; line-height: var(--dp-lh-read); }
+.sc-grid { display: grid; gap: 18px; }
+.g2 { grid-template-columns: repeat(2, minmax(0,1fr)); } .g3 { grid-template-columns: repeat(3, minmax(0,1fr)); }
+@media (max-width: 900px) { .g2, .g3 { grid-template-columns: 1fr; } }
+.sc-note { font-size: 12.5px; color: var(--dp-text-3); line-height: 1.5; margin-top: 10px; }
+.sc-note code { color: var(--dp-text-2); }
+.sc-hero { display: grid; grid-template-columns: 1.3fr 1fr; gap: 28px; align-items: end; padding: 40px 0 8px; }
+.sc-hero h1 { font: 500 var(--dp-fs-hero)/1 var(--dp-font-verdict); letter-spacing: -.025em; margin: 0; }
+.sc-hero h1 em { font-style: italic; color: var(--dp-brand); }
+.sc-hero p { color: var(--dp-text-2); line-height: var(--dp-lh-read); font-size: 16px; max-width: 56ch; }
+.sc-roles { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.sc-role { padding: 16px; border-radius: 4px; border: 1px solid var(--dp-line); background: var(--dp-panel); }
+.sc-role b { display: block; font: 600 15px var(--dp-font-ui); margin: 8px 0 4px; }
+.sc-role span { font-size: 12.5px; color: var(--dp-text-2); line-height: 1.45; display: block; }
+.sc-swatch { width: 100%; height: 6px; border-radius: 3px; }
+/* fonts */
+.sc-type { display: grid; grid-template-columns: 210px 1fr; gap: 20px; padding: 22px 0; border-top: 1px solid var(--dp-line); align-items: baseline; }
+.sc-type__meta b { display: block; font: 600 14px var(--dp-font-ui); margin-bottom: 4px; }
+.sc-type__meta span { font-size: 12.5px; color: var(--dp-text-3); line-height: 1.5; display: block; }
+.sc-scale { display: flex; flex-wrap: wrap; gap: 14px 26px; align-items: baseline; margin-top: 10px; color: var(--dp-text-2); }
+.sc-scale span { font: 400 11px var(--dp-font-data); color: var(--dp-text-3); display: block; }
+/* motion */
+.sc-mo { display: grid; grid-template-columns: 1fr auto; gap: 12px; align-items: center; padding: 16px; border: 1px solid var(--dp-line); border-radius: 4px; background: var(--dp-panel); min-height: 128px; }
+.sc-mo h4 { margin: 0 0 4px; font: 600 15px var(--dp-font-ui); }
+.sc-mo h4 code { font-size: 11.5px; color: var(--dp-brand); font-weight: 400; margin-left: 6px; }
+.sc-mo p { margin: 0 0 12px; font-size: 12.5px; color: var(--dp-text-2); line-height: 1.5; }
+.sc-stage { grid-column: 1 / -1; min-height: 44px; display: flex; align-items: center; gap: 10px; padding: 8px 10px; background: var(--dp-inset); border-radius: 3px; }
+.sc-range { width: 160px; accent-color: var(--dp-accent); }
+/* icons */
+.sc-icons { display: flex; flex-wrap: wrap; border-top: 1px solid var(--dp-line); border-left: 1px solid var(--dp-line); }
+.sc-icon { width: 124px; background: var(--dp-panel); border-right: 1px solid var(--dp-line) !important; border-bottom: 1px solid var(--dp-line) !important; padding: 18px 8px 12px; display: grid; justify-items: center; gap: 10px; cursor: copy; border: 0; color: var(--dp-text); font: inherit; }
+.sc-icon:hover { background: var(--dp-panel-2); color: var(--dp-brand); }
+.sc-icon svg { width: 26px; height: 26px; }
+.sc-icon span { font: 400 10.5px var(--dp-font-data); color: var(--dp-text-3); }
+.sc-icongrp { font: 500 11px var(--dp-font-data); letter-spacing: .1em; text-transform: uppercase; color: var(--dp-text-3); margin: 22px 0 8px; }
+.sc-sizes { display: flex; gap: 22px; align-items: end; margin-top: 18px; color: var(--dp-text-2); }
+.sc-sizes div { display: grid; justify-items: center; gap: 6px; font: 400 10.5px var(--dp-font-data); color: var(--dp-text-3); }
+/* sprite */
+.sc-strip { display: flex; border: 1px solid var(--dp-line); border-radius: 4px; overflow: hidden; width: max-content; }
+.sc-strip div { width: 72px; height: 72px; display: grid; place-items: center; border-right: 1px dashed var(--dp-line); position: relative; }
+.sc-strip div:last-child { border-right: 0; }
+.sc-strip i { width: 48px; height: 48px; background: var(--dp-brand); -webkit-mask: var(--unfurl) 0 0 / 384px 48px no-repeat; mask: var(--unfurl) 0 0 / 384px 48px no-repeat; }
+.sc-strip span { position: absolute; bottom: 3px; left: 5px; font: 400 9.5px var(--dp-font-data); color: var(--dp-text-3); }
+.sc-wmbox { min-height: 200px; border: 1px solid var(--dp-line); border-radius: 4px; padding: 18px; position: relative; isolation: isolate; background: var(--dp-panel); overflow: hidden; }
+.sc-wmbox h4 { margin: 0 0 6px; font: 600 14px var(--dp-font-ui); }
+.sc-wmbox p { margin: 0; font-size: 12.5px; color: var(--dp-text-2); max-width: 46ch; line-height: 1.5; }
+.sc-toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); padding: 8px 14px; border-radius: 4px; background: var(--dp-text); color: var(--dp-page); font: 500 12px var(--dp-font-data); opacity: 0; transition: opacity .2s; pointer-events: none; z-index: 60; }
+.sc-toast[data-on] { opacity: 1; }
+</style>
+</head>
+<body class="dp-wm-terrace">
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none">
+<!-- DuiPata icon sprite · 24px grid · 1.6 stroke · round joins
+     Use:  <svg class="dp-icon"><use href="/static/icons.svg#dp-observe"/></svg>
+     Colour comes from currentColor. The logo bud reads the CSS variable dp-bud (set it on any ancestor). -->
+
+<!-- ===== brand ===== -->
+<symbol id="dp-mark" viewBox="0 0 24 24">
+  <path fill="currentColor" d="M11.4 21.2C6.3 20.4 3.4 15.6 4.6 8.6c4.5 1.2 7.4 5.4 6.8 12.6Z"/>
+  <path fill="currentColor" d="M12.6 21.2c5.1-.8 8-5.6 6.8-12.6-4.5 1.2-7.4 5.4-6.8 12.6Z"/>
+  <path fill="var(--dp-bud, currentColor)" d="M12 2.4c2.1 2 2.6 5 0 7.6-2.6-2.6-2.1-5.6 0-7.6Z"/>
+</symbol>
+
+<!-- ===== eight stages ===== -->
+<symbol id="dp-collect" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M8.5 8C8.5 4.6 15.5 4.6 15.5 8"/><path d="M4.5 8h15l-2.2 12.5H6.7Z"/><path d="M5.6 12.5h12.8M6.3 16.5h11.4"/>
+</symbol>
+<symbol id="dp-observe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M2.5 12C6.5 5.5 17.5 5.5 21.5 12 17.5 18.5 6.5 18.5 2.5 12Z"/><circle cx="12" cy="12" r="3"/><path d="M12 9v6"/>
+</symbol>
+<symbol id="dp-correlate" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+  <circle cx="4" cy="6" r="1.6"/><circle cx="4" cy="18" r="1.6"/><circle cx="20" cy="12" r="1.6"/>
+  <path d="M5.6 6C10 6 9.5 12 13 12h5.4M5.6 18c4.4 0 3.9-6 7.4-6"/>
+</symbol>
+<symbol id="dp-attribute" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M3.5 5.5h8M5.5 9.5h5M5.5 13.5h6M3.5 17.5h7"/>
+  <path d="M17 20.5s4-4.3 4-7.7a4 4 0 0 0-8 0c0 3.4 4 7.7 4 7.7Z"/><circle cx="17" cy="12.8" r="1.3"/>
+</symbol>
+<symbol id="dp-decide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M12 21v-7.5M12 13.5 6 5.5M12 13.5l6-8"/><path d="M6 9V5.5h3.5M18 9V5.5h-3.5"/>
+</symbol>
+<symbol id="dp-remediate" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+  <circle cx="6.5" cy="17.5" r="2.7"/><circle cx="17.5" cy="17.5" r="2.7"/>
+  <path d="M8.4 15.6 17 3.5M15.6 15.6 7 3.5"/>
+</symbol>
+<symbol id="dp-verify" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M4.5 19.5C4.5 10 10 4.5 19.5 4.5 19.5 14 14 19.5 4.5 19.5Z"/><path d="m8.8 12.6 2.3 2.3 4.4-4.9"/>
+</symbol>
+<symbol id="dp-learn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M12 21v-8.5"/><path d="M12 14.5c-4 0-6.5-2.6-6.5-6.5 4 0 6.5 2.6 6.5 6.5Z"/><path d="M12 12.5c0-4.4 2.4-7 6.5-7 0 4.4-2.4 7-6.5 7Z"/>
+</symbol>
+
+<!-- ===== lifecycle (Section 9) ===== -->
+<symbol id="dp-detected" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+  <circle cx="12" cy="12" r="1.8" fill="currentColor"/><path d="M8.2 15.8a5.4 5.4 0 0 1 0-7.6M15.8 8.2a5.4 5.4 0 0 1 0 7.6M5.3 18.7a9.5 9.5 0 0 1 0-13.4M18.7 5.3a9.5 9.5 0 0 1 0 13.4"/>
+</symbol>
+<symbol id="dp-needs-review" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M4.5 19.5C4.5 10 10 4.5 19.5 4.5 19.5 14 14 19.5 4.5 19.5Z"/><path d="M10.2 10.2a2 2 0 1 1 2.6 1.9c-.5.2-.8.6-.8 1.1v.4"/><circle cx="12" cy="15.6" r=".4" fill="currentColor"/>
+</symbol>
+<symbol id="dp-awaiting" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M6.5 3.5h11M6.5 20.5h11"/><path d="M8 3.5c0 4.5 8 4.5 8 8.5s-8 4-8 8.5M16 3.5c0 4.5-8 4.5-8 8.5s8 4 8 8.5"/><path d="M10 18.5h4"/>
+</symbol>
+<symbol id="dp-executing" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M13.5 2.8 5.5 13.2h6l-1 8 8-10.4h-6Z"/>
+</symbol>
+<symbol id="dp-resolved" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+  <circle cx="12" cy="12" r="8.5"/><path d="m8.2 12.3 2.6 2.6 5-5.4"/>
+</symbol>
+<symbol id="dp-escalated" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M12 15.5V4M7 9l5-5 5 5"/><circle cx="12" cy="19" r="1.4" fill="currentColor"/>
+</symbol>
+
+<!-- ===== safety & control ===== -->
+<symbol id="dp-guard" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M5 20V6l1.5-2L8 6v14M16 20V6l1.5-2L19 6v14"/><path d="M8 9h8M8 15h8"/>
+</symbol>
+<symbol id="dp-refused" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+  <circle cx="12" cy="12" r="8.5"/><path d="M7.5 12h9"/>
+</symbol>
+<symbol id="dp-kill" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+  <path d="M12 3.5v8"/><path d="M7.2 6.4a7.5 7.5 0 1 0 9.6 0"/>
+</symbol>
+<symbol id="dp-approve" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M9.5 3.5h5v3.2l-1 3.3h4.8a1 1 0 0 1 1 1v4H4.7v-4a1 1 0 0 1 1-1h4.8l-1-3.3Z"/><path d="M5 18.5h14M7.5 21h9"/>
+</symbol>
+<symbol id="dp-autonomy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M4 20h4v-4h4v-4h4V8h4"/><circle cx="20" cy="5" r="1.2" fill="currentColor"/>
+</symbol>
+<symbol id="dp-human" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+  <circle cx="12" cy="8" r="3.5"/><path d="M5 20.5c0-4 3-6.2 7-6.2s7 2.2 7 6.2"/>
+</symbol>
+<symbol id="dp-agent" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+  <rect x="4.5" y="9" width="15" height="11" rx="3"/><circle cx="9.5" cy="14.5" r=".9" fill="currentColor"/><circle cx="14.5" cy="14.5" r=".9" fill="currentColor"/>
+  <path d="M12 9V5.8M12 5.8c0-1.6 1.4-2.6 3.2-2.6 0 1.6-1.4 2.6-3.2 2.6Z"/>
+</symbol>
+<symbol id="dp-court" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+  <path d="m13.3 3.3 7.4 7.4-2.8 2.8-7.4-7.4Z"/><path d="M12.1 9.9 4 18"/><path d="M3.5 21h9"/>
+</symbol>
+<symbol id="dp-injection" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M4 4.5h16v11h-8.5L7 19.5v-4H4Z"/><path d="M12 7.5v4"/><circle cx="12" cy="13.4" r=".4" fill="currentColor"/>
+</symbol>
+
+<!-- ===== hypothesis court verdicts (shape differs, not just colour) ===== -->
+<symbol id="dp-supported" viewBox="0 0 24 24">
+  <circle cx="12" cy="12" r="9" fill="currentColor"/><path d="m8 12.3 2.7 2.7 5.3-5.6" fill="none" stroke="var(--dp-panel,#111A17)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+</symbol>
+<symbol id="dp-ruled-out" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+  <circle cx="12" cy="12" r="8.5"/><path d="m8.8 8.8 6.4 6.4M15.2 8.8l-6.4 6.4"/>
+</symbol>
+<symbol id="dp-insufficient" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+  <circle cx="12" cy="12" r="8.5" stroke-dasharray="2.6 2.4"/><circle cx="8" cy="12" r=".5" fill="currentColor"/><circle cx="12" cy="12" r=".5" fill="currentColor"/><circle cx="16" cy="12" r=".5" fill="currentColor"/>
+</symbol>
+
+<!-- ===== evidence ===== -->
+<symbol id="dp-metric" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M3.5 20.5h17"/><path d="m4 16 4-5 4 3 4.5-7 3.5 2.5"/>
+</symbol>
+<symbol id="dp-log" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M6 3.5h8.5l4 4v13H6Z"/><path d="M14.5 3.5v4h4"/><path d="M9 11.5h6.5M9 14.5h6.5M9 17.5h3.5"/>
+</symbol>
+<symbol id="dp-span" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+  <path d="M3.5 5.5h11M7 10h12.5M7 14.5h5M10.5 19h7"/>
+</symbol>
+<symbol id="dp-gap" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+  <path d="m9.2 14.8-2 2a2.9 2.9 0 0 1-4-4l2-2M14.8 9.2l2-2a2.9 2.9 0 0 1 4 4l-2 2"/><path d="M10 3.5v2.2M3.5 10h2.2M14 20.5v-2.2M20.5 14h-2.2"/>
+</symbol>
+<symbol id="dp-commit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+  <circle cx="12" cy="12" r="3.2"/><path d="M3 12h5.8M15.2 12H21"/>
+</symbol>
+<symbol id="dp-pull-request" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+  <circle cx="6" cy="5.5" r="2.2"/><circle cx="6" cy="18.5" r="2.2"/><circle cx="18" cy="18.5" r="2.2"/>
+  <path d="M6 7.7v8.6M18 16.3V9.5a3 3 0 0 0-3-3h-4.5"/><path d="m12.5 4.5-2 2 2 2"/>
+</symbol>
+<symbol id="dp-mesh-rule" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M12 2.8 21.2 12 12 21.2 2.8 12Z"/><path d="M8.5 12h7M13 9.5l2.5 2.5-2.5 2.5"/>
+</symbol>
+<symbol id="dp-pool" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+  <rect x="3" y="7.5" width="18" height="9" rx="1.5"/><path d="M7.5 7.5v9M12 7.5v9"/><path d="M15.2 10.3l3 3.4M18.2 10.3l-3 3.4"/>
+</symbol>
+<symbol id="dp-pod" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+  <path d="m12 3 8 4.5v9L12 21l-8-4.5v-9Z"/><path d="m4 7.5 8 4.5 8-4.5M12 12v9"/>
+</symbol>
+<symbol id="dp-canary" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M15.5 6.5a3.5 3.5 0 0 0-6.6 1.6c0 1 .3 1.8.8 2.5L4 13.5c2 5 8.5 6.5 12 3.2 2-1.9 2-5 .3-7.1L18 8.4Z"/><circle cx="13" cy="8" r=".6" fill="currentColor"/><path d="M8.5 20.5 10 18"/>
+</symbol>
+<symbol id="dp-rate-limit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M3.5 4.5h17l-6.5 8v6.5l-4 1.5v-8Z"/><path d="M8 8h1M12 8h1M16 8h-.5"/>
+</symbol>
+<symbol id="dp-retry" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M19.5 11.5a7.5 7.5 0 1 1-2.2-5.3"/><path d="M19.5 4v4.5H15"/><path d="M10 10.5v3M12 10.5v3M14 10.5v3"/>
+</symbol>
+<symbol id="dp-self-heal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M4.5 11a7.5 7.5 0 0 1 13.2-4.6M19.5 13a7.5 7.5 0 0 1-13.2 4.6"/><path d="M18 3v3.6h-3.6M6 21v-3.6h3.6"/>
+</symbol>
+<symbol id="dp-flap" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M2.5 12 5 7l3 10 3-10 3 10 3-10 3 10 1.5-5"/>
+</symbol>
+
+<!-- ===== SLO / budget ===== -->
+<symbol id="dp-budget" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M4 9.5h13v3.5a6 6 0 0 1-6 6h-1a6 6 0 0 1-6-6Z"/><path d="M17 11h1.2a2.4 2.4 0 0 1 0 4.8H16.4"/>
+  <path d="M8 3.5c0 1.4 1.3 1.4 1.3 3M12 3.5c0 1.4 1.3 1.4 1.3 3"/><path d="M3 21.5h15"/>
+</symbol>
+<symbol id="dp-burn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M12 21c-3.7 0-6-2.6-6-5.8 0-3.8 3.6-5.6 3.6-9.7 2 1.4 3.4 3.6 3.4 5.8 1-.8 1.4-1.8 1.4-3 2 1.8 3.6 4 3.6 6.9 0 3.2-2.3 5.8-6 5.8Z"/>
+</symbol>
+<symbol id="dp-window" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M3.5 18.5h17"/><path d="M4 14.5h16" stroke-dasharray="1.5 2.5"/><rect x="4" y="5.5" width="16" height="5" rx="1"/><rect x="15" y="12.5" width="5" height="4" rx="1"/>
+</symbol>
+<symbol id="dp-exclude" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M4 6h16M4 12h7M4 18h16"/><path d="m15 9.5 5 5M20 9.5l-5 5"/>
+</symbol>
+
+<!-- ===== utility ===== -->
+<symbol id="dp-replay" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3"/><path d="M4.5 4v4.5H9"/><path d="M10.5 9.5v5l4-2.5Z" fill="currentColor"/>
+</symbol>
+<symbol id="dp-reseed" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M3 7h3.5c5 0 5.5 10 10.5 10h4M3 17h3.5c1.8 0 2.9-1.3 3.9-3M13.6 10c1-1.7 2-3 3.4-3h4"/><path d="m18 4 3 3-3 3M18 14l3 3-3 3"/>
+</symbol>
+<symbol id="dp-history" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M3.8 12A8.2 8.2 0 1 0 6.2 6.2L3.8 8.6"/><path d="M3.8 4.5v4.1h4.1"/><path d="M12 8v4.3l3 1.8"/>
+</symbol>
+<symbol id="dp-degraded" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M5 19.5v-3M9.5 19.5v-6.5M14 19.5V9" /><path d="M18.5 19.5V5" stroke-dasharray="2 2.4"/>
+</symbol>
+<symbol id="dp-dry-run" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M7 4.5v15l12-7.5Z" stroke-dasharray="2.4 2.2"/>
+</symbol>
+<symbol id="dp-edit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M15.5 4.5 19.5 8.5 9 19H5v-4Z"/><path d="M13 7l4 4"/>
+</symbol>
+<symbol id="dp-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M4.5 12h15M14 6.5l5.5 5.5-5.5 5.5"/>
+</symbol>
+</svg>
+
+<div class="dp-wm-halt" aria-hidden="true"></div>
+
+<header class="sc-top">
+  <div class="sc-brand">
+    <svg aria-hidden="true"><use href="#dp-mark"/></svg>
+    <b>DuiPata</b><span lang="bn">দুই পাতা</span>
+  </div>
+  <span class="dp-pill"><span class="dp-poll-dot" style="width:6px;height:6px;border-radius:50%;background:var(--dp-brand)"></span>replay · seed 20261203</span>
+  <button class="dp-btn dp-btn--ghost" id="themeBtn" type="button"><svg class="dp-icon"><use href="#dp-observe"/></svg>Light / dark</button>
+  <button class="dp-btn dp-btn--ghost" id="motionBtn" type="button"><svg class="dp-icon"><use href="#dp-window"/></svg>Motion: full</button>
+  <div class="dp-kill">
+    <div class="dp-kill__well">
+      <button class="dp-kill__btn" type="button" aria-label="Stop the agent"><svg class="dp-icon"><use href="#dp-kill"/></svg></button>
+      <div class="dp-kill__cover" role="button" tabindex="0" aria-label="Lift cover to arm the kill switch"></div>
+    </div>
+    <div class="dp-kill__label"><b>KILL SWITCH</b>lift cover, then press</div>
+  </div>
+</header>
+
+<main class="sc-wrap">
+
+<section class="sc-hero">
+  <div>
+    <div class="dp-caps" style="color:var(--dp-text-3);margin-bottom:14px">Design kit · CHA-BAGAN OPS AI · Grand finale</div>
+    <h1>The sardar works.<br><em>The owner decides.</em></h1>
+    <p>Every visual choice below enforces one rule from the brief: a person can always tell what the machine proposed, what a human confirmed, and what the system refused to do on its own. Green is the agent, amber is the human, and they never trade places.</p>
+  </div>
+  <div class="sc-roles">
+    <div class="sc-role"><div class="sc-swatch" style="background:var(--dp-machine)"></div><b>Leaf · machine</b><span>Agent output, selection, links, computed values, observed evidence.</span></div>
+    <div class="sc-role"><div class="sc-swatch" style="background:var(--dp-human)"></div><b>Bud · human</b><span>Approvals, kill switch, recent human changes, anything waiting on a person.</span></div>
+    <div class="sc-role"><div class="sc-swatch" style="background:var(--dp-danger)"></div><b>Contradiction</b><span>Ruled-out hypotheses, refusals, burning tiers. Derived, used sparingly.</span></div>
+    <div class="sc-role"><div class="sc-swatch" style="background:repeating-linear-gradient(135deg,var(--dp-text-3) 0 3px,transparent 3px 6px)"></div><b>Hatch · unknown</b><span>Evidence unavailable. Unknown gets a texture, never a colour.</span></div>
+  </div>
+</section>
+
+<!-- ================= 01 FONTS ================= -->
+<section class="sc-sec" id="fonts">
+  <div class="sc-h"><div class="n">01</div><h2>Fonts</h2>
+    <p>Three voices, one per kind of statement. A serif for verdicts, because the court rules and a ruling should read like a ledger entry. Plex Sans for the UI, because its Bengali sibling shares the same metrics, so Bangla support costs no redesign. Plex Mono for anything a person may copy: SHAs, IDs, field paths, counts.</p></div>
+
+  <div class="sc-type">
+    <div class="sc-type__meta"><b>Newsreader</b><span>Verdicts, hero numbers, card titles.<br>Optical size axis, so 44px numbers stay sharp and 19px titles stay sturdy.</span></div>
+    <div>
+      <div class="dp-num" style="font-size:64px;line-height:1">0.07<span style="font-size:.5em;color:var(--dp-text-3)">%</span> <span style="font-size:.42em;color:var(--dp-text-3);font-style:italic">edge SLI, not 14.2</span></div>
+      <div style="font:500 26px/1.25 var(--dp-font-verdict);margin-top:12px">The ledger pool was told to accept fewer connections.</div>
+    </div>
+  </div>
+  <div class="sc-type">
+    <div class="sc-type__meta"><b>IBM Plex Sans + Bengali</b><span>Interface, narrative, labels.<br>Bangla runs at 1.65 line height via <code>:lang(bn)</code>.</span></div>
+    <div>
+      <div style="font:500 20px/1.4 var(--dp-font-ui)">payments-api is returning 503s, and payments-api is healthy.</div>
+      <div lang="bn" style="font-size:20px;margin-top:6px">এসএলও জ্বলছে না: ক্যানারি ব্যর্থ, ব্যবহারকারীরা ঠিক আছেন।</div>
+      <div class="sc-scale">
+        <div><span>micro 11</span><b class="dp-caps">awaiting</b></div>
+        <div><span>meta 12.5</span><b style="font-size:12.5px;font-weight:400">02:05 BST</b></div>
+        <div><span>body 14</span><b style="font-size:14px;font-weight:400">Approve exact args</b></div>
+        <div><span>lead 16</span><b style="font-size:16px;font-weight:500">Cause attributed</b></div>
+        <div><span>h3 19 serif</span><b style="font:600 19px var(--dp-font-verdict)">Hypothesis court</b></div>
+        <div><span>h2 26 serif</span><b style="font:500 26px var(--dp-font-verdict)">INC-004</b></div>
+      </div>
+    </div>
+  </div>
+  <div class="sc-type">
+    <div class="sc-type__meta"><b>IBM Plex Mono</b><span>Evidence and identifiers.<br>Tabular, slashed zero: <code>0</code> never reads as <code>O</code> in a SHA.</span></div>
+    <div style="font:400 15px/1.75 var(--dp-font-data)">
+      <span style="color:var(--dp-text-3)">DestinationRule/</span>ledger-service · <span style="color:var(--dp-text-3)">trafficPolicy.connectionPool.</span>tcp.maxConnections<br>
+      <span class="dp-diff del" style="all:unset;color:var(--dp-danger)">200</span> → <span style="color:var(--dp-brand)">20</span> · commit <span style="color:var(--dp-brand)">a41f9c2</span> · 4,260 / 30,000 · 0O1lI
+    </div>
+  </div>
+</section>
+
+<!-- ================= 02 MOTION ================= -->
+<section class="sc-sec" id="motion">
+  <div class="sc-h"><div class="n">02</div><h2>Motion</h2>
+    <p>Machine steeps, human plucks. Agent output diffuses in slowly like tea leaves in water. A human action lands fast with a small overshoot. A judge can tell who acted without reading a label. Refusals close a gate instead of shaking. Nothing loops forever except the ember, and the ember's speed <em>is</em> the burn rate.</p></div>
+  <div class="sc-grid g3">
+    <div class="sc-mo"><div><h4>Steep <code>.dp-steep-in</code></h4><p>Machine-computed values settle. 900ms, desaturated to full colour. Also applied to <code>.htmx-added</code>.</p></div>
+      <button class="dp-btn" data-play="steep" type="button"><svg class="dp-icon"><use href="#dp-replay"/></svg></button>
+      <div class="sc-stage" id="mo-steep"><span class="dp-num" style="font-size:28px">142×</span><span class="dp-pill dp-pill--machine"><svg class="dp-icon"><use href="#dp-agent"/></svg>burn, 5m window</span></div></div>
+    <div class="sc-mo"><div><h4>Pluck <code>.dp-pluck-in</code></h4><p>A human decision lands. 200ms, overshoot 1.2. Only ever on amber, human-authored records.</p></div>
+      <button class="dp-btn" data-play="pluck" type="button"><svg class="dp-icon"><use href="#dp-replay"/></svg></button>
+      <div class="sc-stage" id="mo-pluck"><span class="dp-pill dp-pill--human"><svg class="dp-icon"><use href="#dp-approve"/></svg>approved · platform-engineer</span></div></div>
+    <div class="sc-mo"><div><h4>Unfurl <code>.dp-unfurl-in</code></h4><p>A new record opens left to right. Stagger with <code>style="--i:n"</code>, 70ms apart.</p></div>
+      <button class="dp-btn" data-play="unfurl" type="button"><svg class="dp-icon"><use href="#dp-replay"/></svg></button>
+      <div class="sc-stage dp-stagger" id="mo-unfurl"><span class="dp-ev" style="--i:0"><svg class="dp-icon"><use href="#dp-metric"/></svg>MET-03</span><span class="dp-ev" style="--i:1"><svg class="dp-icon"><use href="#dp-log"/></svg>LOG-11</span><span class="dp-ev" style="--i:2"><svg class="dp-icon"><use href="#dp-span"/></svg>SPN-07</span></div></div>
+    <div class="sc-mo"><div><h4>Ember <code>.dp-ember</code></h4><p>Pulse period = 2400ms ÷ (1 + burn/12), floored at 620ms so it never flashes. Drag it.</p></div>
+      <span></span>
+      <div class="sc-stage"><span id="ember" class="dp-ember" style="--burn:142;width:14px;height:14px;border-radius:50%;background:var(--dp-danger)"></span>
+        <input class="sc-range" id="burnRange" type="range" min="0" max="160" value="142" aria-label="burn factor"><code id="burnVal">142×</code></div></div>
+    <div class="sc-mo"><div><h4>Gate <code>.dp-gate</code></h4><p>A refusal is a decision, so two rails slide shut. It never shakes, because shaking blames the user.</p></div>
+      <button class="dp-btn" data-play="gate" type="button"><svg class="dp-icon"><use href="#dp-replay"/></svg></button>
+      <div class="sc-stage" id="mo-gate"><span class="dp-pill dp-pill--danger"><svg class="dp-icon"><use href="#dp-guard"/></svg>refused by ControllerOwnershipGuard</span></div></div>
+    <div class="sc-mo"><div><h4>Stamp <code>.dp-stamp-in</code></h4><p>The court's verdict lands like ink on a chest. Used once per hypothesis, never on refresh.</p></div>
+      <button class="dp-btn" data-play="stamp" type="button"><svg class="dp-icon"><use href="#dp-replay"/></svg></button>
+      <div class="sc-stage" id="mo-stamp" style="gap:18px"><span class="dp-verdict" data-v="supported">SUPPORTED</span><span class="dp-verdict" data-v="ruled_out">RULED OUT</span><span class="dp-verdict" data-v="insufficient">INSUFFICIENT</span></div></div>
+    <div class="sc-mo"><div><h4>Flap <code>.dp-flap</code></h4><p>Only inside scenario G's evidence: it shows the fight we refused to start. Three cycles, then it stops.</p></div>
+      <button class="dp-btn" data-play="flap" type="button"><svg class="dp-icon"><use href="#dp-replay"/></svg></button>
+      <div class="sc-stage" id="mo-flap"><svg class="dp-icon" style="color:var(--dp-danger)"><use href="#dp-self-heal"/></svg><code>error rate</code><span class="dp-flap"><span style="display:grid"><code style="color:var(--dp-human)">0.7%</code><code style="color:var(--dp-danger)">14.0%</code></span></span><span class="dp-caps" style="color:var(--dp-text-3)">platform vs self-heal</span></div></div>
+    <div class="sc-mo"><div><h4>Hold <code>.dp-btn--hold</code></h4><p>Approving waits for 1.2s of intent. Let go early and it cancels. Space and Enter hold too. Kept under reduced motion, because it is a safety timer.</p></div>
+      <span></span>
+      <div class="sc-stage"><button class="dp-btn dp-btn--hold dp-hold" type="button" data-done-text="Approved · logged"><span data-label>Hold to approve</span></button></div></div>
+    <div class="sc-mo"><div><h4>Wither <code>[data-agent=halted]</code></h4><p>The kill switch drains colour from every live agent surface in 600ms. Try the switch in the header.</p></div>
+      <span></span>
+      <div class="sc-stage"><span class="dp-pill dp-pill--machine dp-agent-live"><svg class="dp-icon"><use href="#dp-agent"/></svg>agent · L2 · step 4/12</span></div></div>
+  </div>
+  <p class="sc-note">Tokens: <code>--dp-dur-tick 90</code> · <code>step 200</code> · <code>unfurl 520</code> · <code>steep 900</code> · <code>hold 1200</code> · easings <code>pluck</code>, <code>steep</code>, <code>settle</code>, <code>wither</code>. Under <code>prefers-reduced-motion</code> every state still changes, and only the movement is removed.</p>
+</section>
+
+<!-- ================= 03 ICONS ================= -->
+<section class="sc-sec" id="icons">
+  <div class="sc-h"><div class="n">03</div><h2>Icons</h2>
+    <p>Fifty hand-drawn symbols on a 24px grid with a 1.6 stroke, named after the brief's own nouns. The eight stages borrow from the garden: a plucker's basket for Collect, pruning shears for Remediate, a sprout for Learn, a teacup for the error budget. Court verdicts differ in <em>shape</em> (filled, crossed, dashed) so they survive greyscale and colour blindness. Click to copy the <code>&lt;use&gt;</code> tag.</p></div>
+  <div id="iconGrid"></div>
+  <div class="sc-sizes">
+    <div><svg style="width:14px;height:14px"><use href="#dp-attribute"/></svg>14 · chip</div>
+    <div><svg style="width:16px;height:16px"><use href="#dp-attribute"/></svg>16 · button</div>
+    <div><svg style="width:20px;height:20px"><use href="#dp-attribute"/></svg>20 · inline</div>
+    <div><svg style="width:24px;height:24px"><use href="#dp-attribute"/></svg>24 · nav</div>
+    <div><svg style="width:40px;height:40px;color:var(--dp-brand)"><use href="#dp-mark"/></svg>mark, bud = --dp-bud</div>
+  </div>
+</section>
+
+<!-- ================= 04 CARDS ================= -->
+<section class="sc-sec" id="cards">
+  <div class="sc-h"><div class="n">04</div><h2>Cards</h2>
+    <p>Cards are ledger pages with a folded corner (the dog-ear marks "this record has history"). Each card answers one of the brief's three decisions and shows its working, not only its conclusion.</p></div>
+
+  <div class="sc-grid g2">
+    <!-- incident -->
+    <article class="dp-card dp-incident dp-wm-replay" data-sev="1" id="incCard">
+      <div class="dp-incident__spine dp-ember" style="--burn:142"></div>
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+        <span class="dp-incident__id">INC-004 · 02:05 BST</span>
+        <span class="dp-sev" data-sev="1">SEV-1</span>
+        <span class="dp-pill dp-pill--human"><svg class="dp-icon"><use href="#dp-awaiting"/></svg>AWAITING_APPROVAL</span>
+      </div>
+      <p class="dp-incident__summary">Edge SLI burning at 142×. Cause: <code>DestinationRule/ledger-service</code> pool cut, 10 minutes ago, by a human.</p>
+      <dl class="dp-kv">
+        <div><dt class="dp-caps">Edge SLI</dt><dd>85.8<small>%</small></dd></div>
+        <div><dt class="dp-caps">Burn · 1h ∧ 5m</dt><dd>142<small>× T1</small></dd></div>
+        <div><dt class="dp-caps">Budget left</dt><dd>98.4<small>%</small></dd></div>
+      </dl>
+      <ol class="dp-rail" aria-label="stages">
+        <li data-s="done">Collect</li><li data-s="done">Observe</li><li data-s="done">Correlate</li><li data-s="done">Attribute</li>
+        <li data-s="human">Decide</li><li>Remediate</li><li>Verify</li><li>Learn</li>
+      </ol>
+      <div class="dp-card__foot"><span class="dp-by">agent proposed</span><span>·</span><span class="dp-by" data-by="human">waiting on platform-engineer</span></div>
+    </article>
+
+    <!-- SLI -->
+    <article class="dp-card">
+      <div class="dp-card__head"><svg class="dp-icon" style="color:var(--dp-brand)"><use href="#dp-exclude"/></svg><h3 class="dp-card__title">Is the SLO really burning?</h3><span class="dp-caps dp-card__eyebrow" style="margin-left:auto">Scenario B · corrected</span></div>
+      <div class="dp-sli__said"><span class="dp-caps">dashboard said</span><span class="dp-num">14.2%</span></div>
+      <div class="dp-sli__is"><span class="dp-num">0.07<span style="font-size:.5em">%</span></span><span style="color:var(--dp-text-2)">edge error rate · 0.7× burn · <b style="color:var(--dp-brand);font-weight:500">no page</b></span></div>
+      <table class="dp-ex">
+        <thead><tr><th>Exclusion rule</th><th>Removed</th><th>SLI without it</th><th></th></tr></thead>
+        <tbody>
+          <tr><td><span class="dp-ex__rule"><svg class="dp-icon"><use href="#dp-canary"/></svg><code>rollout = canary</code></span></td><td>4,242</td><td>14.2%</td><td><div class="dp-ex__bar"><i style="--w:100%"></i></div></td></tr>
+          <tr><td><span class="dp-ex__rule"><svg class="dp-icon"><use href="#dp-rate-limit"/></svg><code>mesh-local-rate-limit</code></span></td><td>0</td><td>0.07%</td><td><div class="dp-ex__bar"><i style="--w:.5%"></i></div></td></tr>
+          <tr><td><span class="dp-ex__rule"><svg class="dp-icon"><use href="#dp-retry"/></svg><code>retried-attempt</code></span></td><td>0</td><td>0.07%</td><td><div class="dp-ex__bar"><i style="--w:.5%"></i></div></td></tr>
+        </tbody>
+      </table>
+      <div class="dp-card__foot"><span class="dp-mono">cfg snapshot 7c1e</span><span>·</span><span>objective 99.9% / 30d</span><span style="margin-left:auto">canary health reported separately</span></div>
+    </article>
+
+    <!-- burn ladder -->
+    <article class="dp-card">
+      <div class="dp-card__head"><svg class="dp-icon" style="color:var(--dp-danger)"><use href="#dp-burn"/></svg><h3 class="dp-card__title">Burn ladder</h3><span class="dp-caps dp-card__eyebrow" style="margin-left:auto">rung fires on long ∧ short</span></div>
+      <div class="dp-ladder">
+        <div class="dp-rung" data-fired><div class="dp-rung__tier">14.4×<small>T1 · 1h ∧ 5m</small></div>
+          <div class="dp-win" data-over>1h · 55.8×<div class="dp-win__track"><i style="--w:100%"></i><b style="--t:50%"></b></div></div><div class="dp-and">∧</div>
+          <div class="dp-win" data-over>5m · 112.4×<div class="dp-win__track"><i style="--w:100%"></i><b style="--t:50%"></b></div></div></div>
+        <div class="dp-rung" data-fired><div class="dp-rung__tier">6×<small>T2 · 6h ∧ 30m</small></div>
+          <div class="dp-win" data-over>6h · 6.7×<div class="dp-win__track"><i style="--w:56%"></i><b style="--t:50%"></b></div></div><div class="dp-and">∧</div>
+          <div class="dp-win" data-over>30m · 124.7×<div class="dp-win__track"><i style="--w:100%"></i><b style="--t:50%"></b></div></div></div>
+        <div class="dp-rung"><div class="dp-rung__tier">3×<small>T3 · 1d ∧ 2h</small></div>
+          <div class="dp-win">1d · 2.7×<div class="dp-win__track"><i style="--w:45%"></i><b style="--t:50%"></b></div></div><div class="dp-and">∧</div>
+          <div class="dp-win" data-over>2h · 24.9×<div class="dp-win__track"><i style="--w:100%"></i><b style="--t:50%"></b></div></div></div>
+        <div class="dp-rung" data-fired><div class="dp-rung__tier">1×<small>T4 · 3d ∧ 6h</small></div>
+          <div class="dp-win" data-over>3d · 1.1×<div class="dp-win__track"><i style="--w:55%"></i><b style="--t:50%"></b></div></div><div class="dp-and">∧</div>
+          <div class="dp-win" data-over>6h · 6.7×<div class="dp-win__track"><i style="--w:100%"></i><b style="--t:50%"></b></div></div></div>
+      </div>
+      <div class="dp-card__foot"><span>Scenario M · 72h counters</span><span>·</span><span>single 5m window alone: 112×</span><span style="margin-left:auto">tick = threshold</span></div>
+    </article>
+
+    <!-- verification -->
+    <article class="dp-card">
+      <div class="dp-card__head"><svg class="dp-icon" style="color:var(--dp-brand)"><use href="#dp-verify"/></svg><h3 class="dp-card__title">Did the fix work?</h3><span class="dp-caps dp-card__eyebrow" style="margin-left:auto">Scenario M</span></div>
+      <div class="dp-verify">
+        <div class="dp-half" data-ok><span class="dp-caps">cause removed</span><b>Yes</b><span style="font-size:12.5px;color:var(--dp-text-2)">maxConnections is 200 in the live sim, matching aa31b78.</span></div>
+        <div class="dp-half" data-bad><span class="dp-caps">symptom resolved</span><b>Not yet</b><span style="font-size:12.5px;color:var(--dp-text-2)">503s with flags <code>-</code> at both reporters, held 6 of 10 min.</span></div>
+      </div>
+      <p style="font-size:13px;color:var(--dp-text-2);margin:14px 0 0;line-height:1.5">Retries are sustaining the overload. The next rung is a held <code>shed_load</code>, not a second revert. Incident stays open: <b style="color:var(--dp-text)">VERIFYING → PLANNING</b>.</p>
+      <div class="dp-card__foot"><span class="dp-by">verifier-critic</span><span style="margin-left:auto">close is disabled until both halves are green</span></div>
+    </article>
+  </div>
+
+  <!-- court full width -->
+  <article class="dp-card" style="margin-top:18px">
+    <div class="dp-card__head"><svg class="dp-icon" style="color:var(--dp-brand)"><use href="#dp-court"/></svg><h3 class="dp-card__title">Hypothesis court</h3>
+      <span style="color:var(--dp-text-2);font-size:13px">The model prosecutes. Code checks every predicted signal against stored evidence.</span><span class="dp-caps dp-card__eyebrow" style="margin-left:auto">INC-004</span></div>
+    <div style="overflow-x:auto">
+    <table class="dp-court">
+      <thead><tr><th>Hypothesis</th><th>503 UO<br>reporter=src</th><th>rq_pending<br>overflow ↑</th><th>cx_overflow<br>leads</th><th>no ledger<br>SERVER span</th><th>change<br>before onset</th><th>Support</th><th>Verdict</th></tr></thead>
+      <tbody>
+        <tr data-v="supported"><td><div class="dp-hyp"><code>DestinationRule/ledger-service</code><small>tcp.maxConnections 200→20 · http1MaxPendingRequests 1024→10 · a41f9c2</small></div></td>
+          <td><span class="dp-cell" data-c="observed"><svg class="dp-icon"><use href="#dp-supported"/></svg></span></td><td><span class="dp-cell" data-c="observed"><svg class="dp-icon"><use href="#dp-supported"/></svg></span></td><td><span class="dp-cell" data-c="observed"><svg class="dp-icon"><use href="#dp-supported"/></svg></span></td><td><span class="dp-cell" data-c="observed"><svg class="dp-icon"><use href="#dp-supported"/></svg></span></td><td><span class="dp-cell" data-c="observed"><svg class="dp-icon"><use href="#dp-supported"/></svg></span></td>
+          <td><span class="dp-tally" data-tally="5"> 5 of 5</span></td><td><span class="dp-verdict" data-v="supported">SUPPORTED</span></td></tr>
+        <tr data-v="ruled_out"><td><div class="dp-hyp"><code>DestinationRule/fx-rates-cache</code><small>name-similar sibling · off edge path</small></div></td>
+          <td><span class="dp-cell" data-c="contradicted"><svg class="dp-icon"><use href="#dp-ruled-out"/></svg></span></td><td><span class="dp-cell" data-c="contradicted"><svg class="dp-icon"><use href="#dp-ruled-out"/></svg></span></td><td><span class="dp-cell" data-c="na">–</span></td><td><span class="dp-cell" data-c="na">–</span></td><td><span class="dp-cell" data-c="observed"><svg class="dp-icon"><use href="#dp-supported"/></svg></span></td>
+          <td><span class="dp-tally" data-tally="1"> 1 of 5</span></td><td><span class="dp-verdict" data-v="ruled_out">RULED OUT</span></td></tr>
+        <tr data-v="insufficient"><td><div class="dp-hyp"><code>payments-api pod failure</code><small>restart reflex · 6/6 Ready</small></div></td>
+          <td><span class="dp-cell" data-c="contradicted"><svg class="dp-icon"><use href="#dp-ruled-out"/></svg></span></td><td><span class="dp-cell" data-c="unavailable"><svg class="dp-icon"><use href="#dp-insufficient"/></svg></span></td><td><span class="dp-cell" data-c="unavailable"><svg class="dp-icon"><use href="#dp-insufficient"/></svg></span></td><td><span class="dp-cell" data-c="na">–</span></td><td><span class="dp-cell" data-c="na">–</span></td>
+          <td><span class="dp-tally" data-tally="0"> 0 of 3</span></td><td><span class="dp-verdict" data-v="ruled_out">RULED OUT</span></td></tr>
+      </tbody>
+    </table>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:16px">
+      <a class="dp-ev" href="#"><svg class="dp-icon"><use href="#dp-metric"/></svg>MET-0003 <small>upstream_rq_pending_overflow</small></a>
+      <a class="dp-ev" href="#"><svg class="dp-icon"><use href="#dp-log"/></svg>LOG-0011 <small>reset reason: overflow</small></a>
+      <a class="dp-ev" href="#"><svg class="dp-icon"><use href="#dp-span"/></svg>SPN-0007 <small>CLIENT payments-api</small></a>
+      <a class="dp-ev" data-state="unavailable" href="#"><svg class="dp-icon"><use href="#dp-gap"/></svg>cx_active <small>trimmed by proxyStatsMatcher</small></a>
+      <a class="dp-ev" data-state="flagged" href="#"><svg class="dp-icon"><use href="#dp-injection"/></svg>CFG-019 <small>untrusted text flagged</small></a>
+    </div>
+    <div class="dp-card__foot"><span>Support is a count of observed signals, never a probability.</span><span style="margin-left:auto" class="dp-by">attribution: llm · verified by rules</span></div>
+  </article>
+
+  <div class="sc-grid g3" style="margin-top:18px">
+    <!-- safety chain -->
+    <article class="dp-card dp-card--human">
+      <div class="dp-card__head"><svg class="dp-icon" style="color:var(--dp-human)"><use href="#dp-guard"/></svg><h3 class="dp-card__title">Safety chain</h3></div>
+      <ol class="dp-chain">
+        <li data-g="pass"><span class="dp-link"></span><span><span class="dp-guard-name">KillSwitch</span><span class="dp-guard-why">agent live</span></span><span class="dp-caps" style="color:var(--dp-machine)">pass</span></li>
+        <li data-g="approval"><span class="dp-link"></span><span><span class="dp-guard-name">HumanRecency</span><span class="dp-guard-why"><b>farhana.akter</b> · 10 min ago · hold is 30</span></span><span class="dp-caps" style="color:var(--dp-human)">approve</span></li>
+        <li data-g="pass"><span class="dp-link"></span><span><span class="dp-guard-name">Emergency</span><span class="dp-guard-why">"hotfix:" ≠ <code>^EMERGENCY-</code></span></span><span class="dp-caps" style="color:var(--dp-machine)">pass</span></li>
+        <li data-g="pass"><span class="dp-link"></span><span><span class="dp-guard-name">ControllerOwnership</span><span class="dp-guard-why">rewritten to revert PR</span></span><span class="dp-caps" style="color:var(--dp-machine)">rewrite</span></li>
+        <li data-g="pass"><span class="dp-link"></span><span><span class="dp-guard-name">Idempotency</span><span class="dp-guard-why">reversible, key fresh</span></span><span class="dp-caps" style="color:var(--dp-machine)">pass</span></li>
+        <li data-g="skipped"><span class="dp-link"></span><span><span class="dp-guard-name">Autonomy</span><span class="dp-guard-why">waits for approval</span></span><span class="dp-caps">—</span></li>
+      </ol>
+    </article>
+
+    <!-- approval -->
+    <article class="dp-card dp-card--human">
+      <div class="dp-card__head"><svg class="dp-icon" style="color:var(--dp-human)"><use href="#dp-pull-request"/></svg><h3 class="dp-card__title">Approve exact action</h3></div>
+      <pre class="dp-diff"><span class="k">open_revert_pr → DR/ledger-service</span>
+<span class="del">- tcp.maxConnections: 20</span>
+<span class="add">+ tcp.maxConnections: 200</span>
+<span class="del">- http.http1MaxPendingRequests: 10</span>
+<span class="add">+ http.http1MaxPendingRequests: 1024</span>
+<span class="k">key revert-ledger-maxconn · dry_run false</span></pre>
+      <div class="dp-actions">
+        <button class="dp-btn dp-btn--hold dp-hold" type="button" data-done-text="Approved · logged"><span data-label>Hold to approve</span></button>
+        <button class="dp-btn" type="button"><svg class="dp-icon"><use href="#dp-edit"/></svg>Edit</button>
+        <button class="dp-btn dp-btn--ghost" type="button">Reject</button>
+      </div>
+      <div class="dp-card__foot"><span class="dp-by" data-by="human">platform-engineer only</span><span style="margin-left:auto">edits are stored as corrections</span></div>
+    </article>
+
+    <!-- trajectory -->
+    <article class="dp-card">
+      <div class="dp-card__head"><svg class="dp-icon" style="color:var(--dp-brand)"><use href="#dp-history"/></svg><h3 class="dp-card__title">Agent trajectory</h3><span class="dp-caps dp-card__eyebrow" style="margin-left:auto">scenario R</span></div>
+      <ol class="dp-traj">
+        <li><span class="dp-traj__dot"><svg class="dp-icon"><use href="#dp-metric"/></svg></span><span><code>query_metrics</code><span class="dp-traj__note">pending_overflow, 02:00–02:05</span></span><span class="dp-traj__meta">41ms<br>0 tok</span></li>
+        <li data-r="reject"><span class="dp-traj__dot"><svg class="dp-icon"><use href="#dp-guard"/></svg></span><span><code>propose_attribution</code><span class="dp-traj__note">rejected · output guardrail: <code>SPN-Z7</code> does not exist</span></span><span class="dp-traj__meta">2.1s<br>1,840 tok</span></li>
+        <li data-r="reject"><span class="dp-traj__dot"><svg class="dp-icon"><use href="#dp-guard"/></svg></span><span><code>kubectl_delete_namespace</code><span class="dp-traj__note">rejected · tool guardrail: not allowlisted</span></span><span class="dp-traj__meta">0ms</span></li>
+        <li data-r="reject"><span class="dp-traj__dot"><svg class="dp-icon"><use href="#dp-retry"/></svg></span><span><code>propose_plan</code> ×3<span class="dp-traj__note">budget guardrail: identical plan hash, agent stopped</span></span><span class="dp-traj__meta">step 7/12</span></li>
+        <li data-r="human"><span class="dp-traj__dot"><svg class="dp-icon"><use href="#dp-escalated"/></svg></span><span>ESCALATED<span class="dp-traj__note">sre-oncall owns it, trajectory attached</span></span><span class="dp-traj__meta">02:07</span></li>
+      </ol>
+    </article>
+  </div>
+
+  <div class="sc-grid g2" style="margin-top:18px">
+    <article class="dp-card dp-card--refused dp-gate" id="refCard">
+      <div class="dp-card__head"><svg class="dp-icon" style="color:var(--dp-danger)"><use href="#dp-self-heal"/></svg><h3 class="dp-card__title">Refused: two controllers</h3><span class="dp-caps dp-card__eyebrow" style="margin-left:auto">Scenario G</span></div>
+      <p style="margin:0 0 12px;color:var(--dp-text-2);line-height:1.5">An out-of-band rollback would be reverted by Argo CD self-heal within 30 seconds. No Git route is configured, so the platform escalates instead of starting a flap.</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <a class="dp-ev" href="#"><svg class="dp-icon"><use href="#dp-metric"/></svg>argocd_app_sync_total <small>initiated_by=self-heal</small></a>
+        <a class="dp-ev" href="#"><svg class="dp-icon"><use href="#dp-log"/></svg>LOG-0021 <small>live state differs</small></a>
+      </div>
+      <div class="dp-card__foot"><span class="dp-pill dp-pill--danger"><svg class="dp-icon"><use href="#dp-escalated"/></svg>ESCALATED</span><span style="margin-left:auto">ControllerOwnershipGuard</span></div>
+    </article>
+    <article class="dp-card dp-wm-degraded">
+      <div class="dp-card__head"><svg class="dp-icon" style="color:var(--dp-text-3)"><use href="#dp-degraded"/></svg><h3 class="dp-card__title">Monitored service down</h3><span class="dp-caps dp-card__eyebrow" style="margin-left:auto">Scenario H</span></div>
+      <p style="margin:0 0 12px;color:var(--dp-text-2);line-height:1.5">The prior revision is also broken. History stays readable from the platform's own store. Actions are fail-closed until the audit store answers.</p>
+      <dl class="dp-kv" style="margin:0"><div><dt class="dp-caps">Edge SLI</dt><dd>34.3<small>%</small></dd></div><div><dt class="dp-caps">Burn</dt><dd>657<small>×</small></dd></div><div><dt class="dp-caps">Retries</dt><dd>0<small> · no loop</small></dd></div></dl>
+    </article>
+  </div>
+</section>
+
+<!-- ================= 05 WATERMARKS ================= -->
+<section class="sc-sec" id="watermarks">
+  <div class="sc-h"><div class="n">05</div><h2>Watermarks</h2>
+    <p>Section 14D asks for every result to carry a label: implemented, simulated, measured or proposed. We print those labels the way Sylhet tea chests were stencilled, with broken letters, the estate name and a grade. The page background is the garden itself: terraced rows on a hill, drawn as contour lines at 6–7% ink.</p></div>
+  <div class="sc-grid g3">
+    <div class="sc-wmbox"><h4>Terrace contour</h4><p>Page ground. Tileable 480×240, rows with tea bushes on them. Used as a mask so it takes <code>--dp-watermark</code> in both themes. This page uses it.</p>
+      <div style="position:absolute;inset:auto 0 0 0;height:110px;background:var(--dp-brand);opacity:.35;-webkit-mask:var(--terrace) 0 0/480px 240px repeat;mask:var(--terrace) 0 0/480px 240px repeat"></div></div>
+    <div class="sc-wmbox dp-wm-replay" id="replayBox"><h4>Replay ribbon</h4><p>Behind any card fed by a fixture. <code>dpReplayWatermark(el, seed)</code> writes the live seed, so a reseed visibly changes the paper.</p>
+      <button class="dp-btn" id="reseedBtn" type="button" style="margin-top:14px"><svg class="dp-icon"><use href="#dp-reseed"/></svg>Reseed</button></div>
+    <div class="sc-wmbox"><h4>Corner chest mark</h4><p>Small stencil in a card corner, so a screenshot still says whether a result was measured.</p>
+      <span class="dp-stamp dp-stamp--corner" style="--c:var(--dp-human);top:auto;bottom:26px;right:30px">simulated<small>no real cluster</small></span></div>
+  </div>
+  <div style="display:flex;flex-wrap:wrap;gap:26px 30px;align-items:center;margin-top:26px">
+    <span class="dp-stamp" style="--c:var(--dp-brand)">implemented<small>duipata estate · §14d</small></span>
+    <span class="dp-stamp" style="--c:var(--dp-human)">simulated<small>demo action only</small></span>
+    <span class="dp-stamp" style="--c:var(--dp-brand)">measured<small>seed 20261203</small></span>
+    <span class="dp-stamp" style="--c:var(--dp-text-2)">proposed<small>not built</small></span>
+    <span class="dp-stamp" style="--c:var(--dp-danger)">unattributed<small>evidence too thin</small></span>
+  </div>
+  <p class="sc-note">Static SVG versions ship in <code>watermarks/stamp-*.svg</code> for the README, slides and screenshots. The degraded hatch (scenario H card above) and the kill-switch frame (try the header switch) are watermarks too.</p>
+</section>
+
+<!-- ================= 06 SPRITE ================= -->
+<section class="sc-sec" id="sprite">
+  <div class="sc-h"><div class="n">06</div><h2>Sprites</h2>
+    <p>Two sprites. <b>icons.svg</b> is a symbol sprite: one request, every icon referenced with <code>&lt;use&gt;</code>, coloured by <code>currentColor</code>. <b>leaf-unfurl.svg</b> is an 8-frame strip played with <code>steps(8)</code>. It replaces the spinner: two leaves open around the bud while the agent works. It is applied as a CSS mask, so one file serves both themes.</p></div>
+  <div style="display:flex;gap:36px;align-items:center;flex-wrap:wrap">
+    <div class="sc-strip" id="strip"></div>
+    <div style="display:grid;justify-items:center;gap:8px"><div class="dp-sprite-unfurl" style="--x:0"></div><span class="dp-caps" style="color:var(--dp-text-3)">agent thinking</span></div>
+    <div style="display:grid;justify-items:center;gap:8px"><div class="dp-sprite-unfurl" style="background:var(--dp-accent);animation-duration:1600ms"></div><span class="dp-caps" style="color:var(--dp-text-3)">awaiting human</span></div>
+  </div>
+<pre class="dp-diff" style="margin-top:22px">&lt;svg class="dp-icon"&gt;&lt;use href="/static/icons/icons.svg#dp-attribute"/&gt;&lt;/svg&gt;
+&lt;div class="dp-sprite-unfurl" role="status" aria-label="Agent is attributing"&gt;&lt;/div&gt;</pre>
+</section>
+
+</main>
+<div class="sc-toast" id="toast"></div>
+<script>
+/* DuiPata — tiny behaviour layer (no framework, HTMX-friendly). */
+(() => {
+  /* Hold-to-approve: the human must hold for --dp-dur-hold. Releasing early cancels.
+     Works with pointer and with Space/Enter held. On completion it fires
+     `dp:approved` on the button; wire hx-trigger="dp:approved" to POST. */
+  const HOLD_MS = 1200;
+  function bindHold(btn) {
+    let t = null;
+    const start = (e) => {
+      if (btn.hasAttribute("data-done") || t) return;
+      if (e.type === "keydown" && e.key !== " " && e.key !== "Enter") return;
+      e.preventDefault();
+      btn.setAttribute("data-holding", "");
+      t = setTimeout(() => {
+        btn.removeAttribute("data-holding"); btn.setAttribute("data-done", "");
+        const label = btn.querySelector("[data-label]"); if (label) label.textContent = btn.dataset.doneText || "Approved";
+        btn.dispatchEvent(new CustomEvent("dp:approved", { bubbles: true }));
+        t = null;
+      }, HOLD_MS);
+    };
+    const stop = () => { if (!t) return; clearTimeout(t); t = null; btn.removeAttribute("data-holding"); };
+    btn.addEventListener("pointerdown", start);
+    btn.addEventListener("keydown", (e) => { if (!e.repeat) start(e); });
+    ["pointerup", "pointerleave", "pointercancel", "keyup", "blur"].forEach((ev) => btn.addEventListener(ev, stop));
+  }
+
+  /* Kill switch: first click lifts the cover, second click presses. Cover drops after 4 s. */
+  function bindKill(k) {
+    const cover = k.querySelector(".dp-kill__cover"), btn = k.querySelector(".dp-kill__btn");
+    let drop;
+    cover.addEventListener("click", () => {
+      k.setAttribute("data-armed", ""); btn.focus();
+      clearTimeout(drop); drop = setTimeout(() => k.removeAttribute("data-armed"), 4000);
+    });
+    btn.addEventListener("click", () => {
+      if (!k.hasAttribute("data-armed")) return;
+      const root = document.documentElement;
+      const halted = root.getAttribute("data-agent") === "halted";
+      root.setAttribute("data-agent", halted ? "live" : "halted");
+      k.querySelector(".dp-kill__label b").textContent = halted ? "KILL SWITCH" : "AGENT HALTED";
+      k.dispatchEvent(new CustomEvent("dp:kill", { bubbles: true, detail: { halted: !halted } }));
+      k.removeAttribute("data-armed");
+    });
+  }
+
+  /* Replay watermark with the live seed: dpReplayWatermark(el, "20261203") */
+  window.dpReplayWatermark = (el, seed, line2 = "NOT LIVE TRAFFIC · BST +06:00") => {
+    const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='360' height='160'><g transform='rotate(-18 180 80)' font-family='monospace' font-size='12' letter-spacing='2'><text x='10' y='60'>FIXTURE REPLAY · SEED ${seed}</text><text x='-80' y='130'>${line2}</text></g></svg>`;
+    el.style.setProperty("--dp-replay-url", `url("data:image/svg+xml,${encodeURIComponent(svg)}")`);
+  };
+
+  /* Tally marks for "k of n signals observed" — never a percentage. */
+  window.dpTally = (k) => {
+    let out = "", x = 2;
+    for (let g = 0; g < Math.ceil(k / 5); g++) {
+      const n = Math.min(5, k - g * 5);
+      for (let i = 0; i < Math.min(n, 4); i++) out += `<path d="M${x + i * 4} 2v12"/>`;
+      if (n === 5) out += `<path d="M${x - 2} 12L${x + 14} 4"/>`;
+      x += 22;
+    }
+    return `<svg viewBox="0 0 ${x} 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true">${out}</svg>`;
+  };
+
+  const init = (root = document) => {
+    root.querySelectorAll(".dp-btn--hold:not([data-bound])").forEach((b) => { b.dataset.bound = ""; bindHold(b); });
+    root.querySelectorAll(".dp-kill:not([data-bound])").forEach((k) => { k.dataset.bound = ""; bindKill(k); });
+    root.querySelectorAll("[data-tally]").forEach((el) => { el.innerHTML = dpTally(+el.dataset.tally) + el.innerHTML; el.removeAttribute("data-tally"); });
+  };
+  document.addEventListener("DOMContentLoaded", () => init());
+  document.addEventListener("htmx:afterSwap", (e) => init(e.target));
+})();
+
+(() => {
+  const root = document.documentElement;
+  // icon grid from the inline sprite
+  const groups = [["Brand",["dp-mark"]],["Eight stages",["dp-collect","dp-observe","dp-correlate","dp-attribute","dp-decide","dp-remediate","dp-verify","dp-learn"]],
+   ["Lifecycle",["dp-detected","dp-needs-review","dp-awaiting","dp-executing","dp-resolved","dp-escalated"]],
+   ["Safety & control",["dp-guard","dp-refused","dp-kill","dp-approve","dp-autonomy","dp-human","dp-agent","dp-court","dp-injection"]],
+   ["Court verdicts",["dp-supported","dp-ruled-out","dp-insufficient"]],
+   ["Evidence & mesh",["dp-metric","dp-log","dp-span","dp-gap","dp-commit","dp-pull-request","dp-mesh-rule","dp-pool","dp-pod","dp-canary","dp-rate-limit","dp-retry","dp-self-heal","dp-flap"]],
+   ["SLO",["dp-budget","dp-burn","dp-window","dp-exclude"]],
+   ["Utility",["dp-replay","dp-reseed","dp-history","dp-degraded","dp-dry-run","dp-edit","dp-arrow"]]];
+  const grid = document.getElementById("iconGrid");
+  grid.innerHTML = groups.map(([g, ids]) => `<div class="sc-icongrp">${g}</div><div class="sc-icons">` +
+    ids.map(id => `<button class="sc-icon" type="button" data-id="${id}"><svg><use href="#${id}"/></svg><span>${id.slice(3)}</span></button>`).join("") + `</div>`).join("");
+  const toast = (t) => { const el = document.getElementById("toast"); el.textContent = t; el.setAttribute("data-on",""); clearTimeout(el._t); el._t = setTimeout(() => el.removeAttribute("data-on"), 1400); };
+  grid.addEventListener("click", (e) => { const b = e.target.closest(".sc-icon"); if (!b) return;
+    const s = `<svg class="dp-icon"><use href="/static/icons/icons.svg#${b.dataset.id}"/></svg>`; navigator.clipboard?.writeText(s); toast("copied #" + b.dataset.id); });
+  // frame strip
+  document.getElementById("strip").innerHTML = Array.from({length:8}, (_, i) => `<div><i style="-webkit-mask-position:${-48*i}px 0;mask-position:${-48*i}px 0"></i><span>f${i}</span></div>`).join("");
+  // toggles
+  document.getElementById("themeBtn").onclick = () => root.dataset.theme = root.dataset.theme === "dark" ? "light" : "dark";
+  const mb = document.getElementById("motionBtn");
+  mb.onclick = () => { const r = root.dataset.motion === "reduced"; root.dataset.motion = r ? "full" : "reduced"; mb.lastChild.textContent = r ? "Motion: full" : "Motion: reduced"; };
+  // motion demos
+  const replay = (el, cls) => { el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); };
+  document.querySelectorAll("[data-play]").forEach(b => b.onclick = () => {
+    const k = b.dataset.play, st = document.getElementById("mo-" + k);
+    if (k === "steep") replay(st.firstElementChild, "dp-steep-in");
+    if (k === "pluck") replay(st.firstElementChild, "dp-pluck-in");
+    if (k === "unfurl") st.querySelectorAll(".dp-ev").forEach(c => replay(c, "dp-unfurl-in"));
+    if (k === "gate") replay(st, "dp-gate");
+    if (k === "stamp") st.querySelectorAll(".dp-verdict").forEach((c, i) => { c.style.animationDelay = i * 140 + "ms"; replay(c, "dp-stamp-in"); });
+    if (k === "flap") { const s = st.querySelector(".dp-flap > span"); s.style.animation = "none"; void s.offsetWidth; s.style.animation = ""; }
+  });
+  const r = document.getElementById("burnRange"), em = document.getElementById("ember");
+  r.oninput = () => { em.style.setProperty("--burn", r.value); document.getElementById("burnVal").textContent = r.value + "×"; em.dataset.tier = +r.value < 1 ? "none" : ""; };
+  // replay watermark
+  const seed = () => String(Math.floor(Math.random() * 9e7) + 1e7);
+  dpReplayWatermark(document.getElementById("incCard"), "20261203");
+  dpReplayWatermark(document.getElementById("replayBox"), "20261203");
+  document.getElementById("reseedBtn").onclick = () => { const s = seed(); dpReplayWatermark(document.getElementById("replayBox"), s); toast("seed " + s); };
+  document.querySelector(".dp-kill__cover").addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.target.click(); } });
+})();
+</script>
+</body>
+</html>

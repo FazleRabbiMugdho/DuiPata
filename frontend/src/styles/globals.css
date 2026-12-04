@@ -1,0 +1,40 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+@import "./tokens.css";
+@import "./theme.css";
+@import "./dp/motion.css";
+@import "./dp/motion-extra.css";
+@import "./dp/components.css";
+@import "./dp/components-extra.css";
+@import "./dp/estate.css";
+@import "./dp/sprites.css";
+@import "./dp/watermarks.css";
+@import "./patterns.css";
+@import "./app.css";
+
+@custom-variant dark (&:is([data-theme="dark"], [data-theme="dark"] *));
+
+/* shadcn semantic names -> DuiPata tokens. shadcn's "accent" is a subtle hover SURFACE, so it maps to --surface-2;
+   amber (the human) is exposed as `human` and is reserved for Approve, Kill switch and human-voice text. */
+@theme inline {
+  --color-background: var(--bg);
+  --color-foreground: var(--ink);
+  --color-card: var(--surface);
+  --color-card-foreground: var(--ink);
+  --color-popover: var(--surface-2);
+  --color-popover-foreground: var(--ink);
+  --color-primary: var(--brand);
+  --color-primary-foreground: var(--on-brand);
+  --color-secondary: var(--surface-2);
+  --color-secondary-foreground: var(--ink);
+  --color-muted: var(--surface-2);
+  --color-muted-foreground: var(--muted);
+  --color-accent: var(--surface-2);
+  --color-accent-foreground: var(--ink);
+  --color-destructive: var(--sev-1);
+  --color-border: var(--line);
+  --color-input: var(--line);
+  --color-ring: var(--focus);
+  --font-sans: var(--font-ui);
+}

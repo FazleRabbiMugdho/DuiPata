@@ -1,0 +1,18 @@
+import { defineConfig } from "@playwright/test"
+
+export default defineConfig({
+  testDir: "./e2e",
+  timeout: 60_000,
+  expect: { timeout: 10_000 },
+  fullyParallel: true,
+  reporter: [["list"]],
+  use: { baseURL: "http://localhost:3001", trace: "retain-on-failure" },
+  webServer: {
+    // a production build: stable timings, and the real fonts and CSS the judges will see. /design is switched on for QA only.
+    command: "pnpm build && pnpm start",
+    url: "http://localhost:3001",
+    reuseExistingServer: !process.env.CI,
+    timeout: 300_000,
+    env: { NEXT_PUBLIC_DESIGN: "1" },
+  },
+})

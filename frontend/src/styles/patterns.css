@@ -1,0 +1,22 @@
+/* A10.css */
+.pattern-A10 { background-image: linear-gradient(90deg, transparent 47px, color-mix(in srgb, var(--accent) 30%, transparent) 47px 48px, transparent 48px), repeating-linear-gradient(transparent 0 27px, color-mix(in srgb, var(--ink) 7%, transparent) 27px 28px); }
+
+
+/* A11.css */
+.pattern-A11 { background-image: repeating-linear-gradient(90deg, color-mix(in srgb, var(--ev-simulated) 35%, transparent) 0 8px, transparent 8px 16px); background-size: 100% 2px; background-repeat: repeat-y; background-position: 0 0; background-color: color-mix(in srgb, var(--ev-simulated) 6%, transparent); }
+
+
+/* A12.css */
+.pattern-A12 { background-image: linear-gradient(135deg, color-mix(in srgb, var(--brand) 9%, transparent) 25%, transparent 25%), linear-gradient(225deg, color-mix(in srgb, var(--brand) 6%, transparent) 25%, transparent 25%); background-size: 28px 28px; }
+
+
+/* A7.css */
+.pattern-A7 { background-image: repeating-linear-gradient(170deg, color-mix(in srgb, var(--ink) 5%, transparent) 0 1px, transparent 1px 22px); }
+
+
+/* A8.css */
+.pattern-A8 { background-image: repeating-linear-gradient(135deg, color-mix(in srgb, var(--src-refused) 22%, transparent) 0 6px, transparent 6px 14px); }
+
+
+/* A9.css */
+.pattern-A9 { background-image: radial-gradient(color-mix(in srgb, var(--ink) 14%, transparent) 1.2px, transparent 1.6px); background-size: 18px 18px; }

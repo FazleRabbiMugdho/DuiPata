@@ -1,0 +1,74 @@
+<section class="sc-sec" id="fonts">
+  <div class="sc-h"><div class="n">01</div><h2><span class="dp-w-m">Fonts</span> <span class="dp-w-h">&amp; Bangla</span></h2>
+    <p>Three voices, one per kind of statement. Pick F6 Public Record. Public Sans carries both the interface and the verdicts, set heavier and tabular for numbers, so a ruling reads plainly and neutrally. Noto Sans Bengali is the Bangla voice. JetBrains Mono is for anything a person may copy: SHAs, IDs, field paths, counts.</p></div>
+
+  <div class="sc-type">
+    <div class="sc-type__meta"><b>Public Sans 600–700</b><span>Verdicts, hero numbers, card titles.<br>Tabular lining figures, so 44px numbers align and never jitter when they update.</span></div>
+    <div>
+      <div class="dp-num" style="font-size:64px;line-height:1">0.7<span style="font-size:.5em;color:var(--dp-text-3)">%</span> <span style="font-size:.42em;color:var(--dp-text-3);font-style:italic">edge error, not 14.2</span></div>
+      <div style="font:600 26px/1.25 var(--dp-font-verdict);margin-top:12px">The ledger pool was told to accept fewer connections.</div>
+    </div>
+  </div>
+  <div class="sc-type">
+    <div class="sc-type__meta"><b>Public Sans + Noto Sans Bengali</b><span>Interface, narrative, labels.<br>Bangla runs at 1.65 line height via <code>:lang(bn)</code>.</span></div>
+    <div>
+      <div style="font:500 20px/1.4 var(--dp-font-ui)">payments-api is returning 503s, and payments-api is healthy.</div>
+      <div lang="bn" style="font-size:20px;margin-top:6px">এসএলও জ্বলছে না: ক্যানারি ব্যর্থ, ব্যবহারকারীরা ঠিক আছেন।</div>
+      <div class="sc-scale">
+        <div><span>micro 11</span><b class="dp-caps">awaiting</b></div>
+        <div><span>meta 12.5</span><b style="font-size:12.5px;font-weight:400">02:05 BST</b></div>
+        <div><span>body 14</span><b style="font-size:14px;font-weight:400">Approve exact args</b></div>
+        <div><span>lead 16</span><b style="font-size:16px;font-weight:500">Cause attributed</b></div>
+        <div><span>h3 19 semibold</span><b style="font:600 19px var(--dp-font-verdict)">Hypothesis court</b></div>
+        <div><span>h2 26 semibold</span><b style="font:600 26px var(--dp-font-verdict)">INC-004</b></div>
+      </div>
+    </div>
+  </div>
+  <div class="sc-type">
+    <div class="sc-type__meta"><b>JetBrains Mono</b><span>Evidence and identifiers.<br>Tabular, slashed zero: <code>0</code> never reads as <code>O</code> in a SHA.</span></div>
+    <div style="font:400 15px/1.75 var(--dp-font-data)">
+      <span style="color:var(--dp-text-3)">DestinationRule/</span>ledger-service · <span style="color:var(--dp-text-3)">trafficPolicy.connectionPool.</span>tcp.maxConnections<br>
+      <span class="dp-diff del" style="all:unset;color:var(--dp-danger)">200</span> → <span style="color:var(--dp-brand)">20</span> · commit <span style="color:var(--dp-brand)">a41f9c2</span> · 4,260 / 30,000 · 0O1lI
+    </div>
+  </div>
+
+  <div class="sc-sub">Two-voice text · the colour grammar</div>
+  <div class="sc-cols2">
+    <article class="dp-card"><div class="dp-caps" style="color:var(--dp-text-3)">Wordmark</div>
+      <div style="display:flex;gap:28px;align-items:baseline;flex-wrap:wrap;margin:12px 0 6px"><span class="dp-wordmark" style="font-size:64px"><i>Dui</i><i>Pata</i></span><span class="dp-wordmark" lang="bn" style="font-size:52px"><i>দুই</i> <i>পাতা</i></span></div>
+      <p style="margin:10px 0 0;color:var(--dp-text-2);font-size:13.5px;line-height:1.6">The name splits like the logo: <b class="dp-w-m">Dui</b>, two leaves, is the machine; <b class="dp-w-h">Pata</b>, the bud, is the person who decides. The split is the product.</p></article>
+    <article class="dp-card"><div class="dp-caps" style="color:var(--dp-text-3)">Sentences</div>
+      <div style="font:500 28px/1.25 var(--dp-font-verdict);margin:12px 0"><span class="dp-w-m">The sardar works.</span> <span class="dp-w-h">The owner decides.</span></div>
+      <div style="font:400 17px/1.7 var(--dp-font-verdict)"><span class="dp-w-m">The agent proposed a revert,</span> <span class="dp-w-h">a person approved it,</span> <span class="dp-w-d">the restart was refused,</span> and <span class="dp-w-u">the retry storm's end is unknown.</span></div></article>
+  </div>
+  <table class="sc-tbl" style="margin-top:16px"><thead><tr><th>Colour</th><th>Speaker</th><th>Use it for</th><th>Never for</th></tr></thead><tbody>
+    <tr><td><span class="dp-w-m">Green · machine</span></td><td>the agent, the platform</td><td>what was computed, observed or proposed</td><td>anything a person decided</td></tr>
+    <tr><td><span class="dp-w-h">Amber · human</span></td><td>a person</td><td>approvals, authors, holds, "waiting on you"</td><td>agent output</td></tr>
+    <tr><td><span class="dp-w-d">Red · refusal</span></td><td>a guard, a contradiction</td><td>refused, ruled out, burning</td><td>decoration or emphasis</td></tr>
+    <tr><td><span class="dp-w-u">Hatch · unknown</span></td><td>nobody yet</td><td>evidence that is unavailable</td><td>a colour fill</td></tr></tbody></table>
+  <p class="sc-note">Colour at most one clause per voice per sentence. Colour carries a speaker, so it is also written in words ("a person approved") and never used alone. <code>.dp-w-m</code> <code>.dp-w-h</code> <code>.dp-w-d</code> <code>.dp-w-u</code> <code>.dp-wordmark</code></p>
+  <div class="sc-sub">Type scale</div>
+  <div style="display:grid;gap:0">
+    <div class="dp-leader"><dt>hero · Public Sans 700 · 56</dt><i></i><dd style="font:700 40px var(--dp-font-verdict)">142×</dd></div>
+    <div class="dp-leader"><dt>h2 · Public Sans 600 · 26</dt><i></i><dd style="font:600 26px var(--dp-font-verdict)">INC-004</dd></div>
+    <div class="dp-leader"><dt>h3 · Public Sans 600 · 19</dt><i></i><dd style="font:600 19px var(--dp-font-verdict)">Hypothesis court</dd></div>
+    <div class="dp-leader"><dt>body · Public Sans 400 · 14 / 1.55</dt><i></i><dd style="font:400 14px var(--dp-font-ui)">Approve exact args</dd></div>
+    <div class="dp-leader"><dt>data · JetBrains Mono 400 · 12.5</dt><i></i><dd>a41f9c2 · 4,260</dd></div>
+    <div class="dp-leader"><dt>caps · JetBrains Mono 500 · 11 · +8%</dt><i></i><dd class="dp-caps">awaiting approval</dd></div>
+  </div>
+  <div class="sc-sub">Verdict lockup and narrative with footnotes</div>
+  <div class="sc-cols2">
+    <article class="dp-card"><div class="dp-caps" style="color:var(--dp-text-3)">Verdict</div>
+      <div style="font:500 30px/1.2 var(--dp-font-verdict);margin:8px 0">The pool was cut by <em class="dp-w-h">a person</em>, ten minutes before the burn began.<a class="dp-fn" href="#" style="font-size:11px">E-03</a></div>
+      <div style="color:var(--dp-text-2);font-size:13.5px">Serif carries the claim, mono footnote chips carry the proof. Click-through opens the evidence drawer.</div></article>
+    <article class="dp-card"><div class="dp-caps" style="color:var(--dp-text-3)">Bilingual operator view</div>
+      <div style="display:grid;gap:12px;margin-top:8px">
+        <div style="font:400 17px/1.6 var(--dp-font-verdict)">The dashboard says 14.2% errors.<a class="dp-fn" href="#">MET-03</a> Excluding canary traffic, users saw 0.07%.<a class="dp-fn" href="#">LOG-11</a></div>
+        <div lang="bn" style="font-size:16px;line-height:1.8">ড্যাশবোর্ডে ১৪.২% ত্রুটি দেখাচ্ছে। ক্যানারি বাদ দিলে ব্যবহারকারীরা পেয়েছেন ০.০৭%।</div></div></article>
+  </div>
+  <div class="sc-sub">Numerals and do / don't</div>
+  <div class="sc-cols2">
+    <div class="sc-demo"><h4>Numerals</h4><div style="font:500 34px var(--dp-font-verdict);font-variant-numeric:lining-nums tabular-nums">0123456789 <span style="font-size:.5em;color:var(--dp-text-3)">lining, tabular</span></div><div style="font:400 18px var(--dp-font-data);font-variant-numeric:slashed-zero">0O 1lI 5S 8B · a41f9c2 · 7c1e</div><p>Mono has a slashed zero so a SHA read aloud over a bridge call is never ambiguous.</p></div>
+    <div class="sc-dd"><div class="do"><b>Do</b>Use serif for claims and numbers only. Use mono for anything copyable. Set Bangla in <code>:lang(bn)</code> at 1.8 line height.</div><div class="dont"><b>Don't</b>Set body copy in serif. Use italics for emphasis in the UI. Mix two sans faces. Bold mono for headings.</div></div>
+  </div>
+</section>

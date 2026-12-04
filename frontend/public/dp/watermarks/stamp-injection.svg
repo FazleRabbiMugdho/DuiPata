@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="353" height="80" viewBox="0 0 353 80">
+<!-- DuiPata tea-chest stencil · INJECTION FLAGGED -->
+<defs><mask id="m"><rect width="353" height="80" fill="#fff"/><rect x="40" y="0" width="2" height="80" fill="#000"/><rect x="74" y="0" width="2" height="80" fill="#000"/><rect x="108" y="0" width="2" height="80" fill="#000"/><rect x="142" y="0" width="2" height="80" fill="#000"/><rect x="176" y="0" width="2" height="80" fill="#000"/><rect x="210" y="0" width="2" height="80" fill="#000"/><rect x="244" y="0" width="2" height="80" fill="#000"/><rect x="278" y="0" width="2" height="80" fill="#000"/><rect x="312" y="0" width="2" height="80" fill="#000"/></mask></defs>
+<g fill="none" stroke="#E5806E" transform="rotate(-4 176.5 40)">
+ <rect x="6" y="10" width="341" height="60" rx="2" stroke-width="2.4"/>
+ <rect x="11" y="15" width="331" height="50" rx="1" stroke-width="1" stroke-dasharray="3 3"/>
+ <g mask="url(#m)" fill="#E5806E" stroke="none" font-family="'JetBrains Mono',ui-monospace,monospace"><text x="176.5" y="48" text-anchor="middle" font-size="24" font-weight="600" letter-spacing="3">INJECTION FLAGGED</text></g>
+ <text x="176.5" y="61" text-anchor="middle" fill="#E5806E" stroke="none" font-family="'JetBrains Mono',monospace" font-size="9" letter-spacing="1.5">TREATED AS DATA ONLY</text>
+ <text x="20" y="25" fill="#E5806E" stroke="none" font-family="'JetBrains Mono',monospace" font-size="8" letter-spacing="1">DUIPATA ESTATE</text>
+ <text x="333" y="25" text-anchor="end" fill="#E5806E" stroke="none" font-family="'JetBrains Mono',monospace" font-size="8" letter-spacing="1">§14D</text>
+</g></svg>

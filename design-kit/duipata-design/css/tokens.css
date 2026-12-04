@@ -1,0 +1,131 @@
+/* =====================================================================
+   DuiPata — design tokens
+   "Two leaves and a bud": green = the sardar (agent / machine),
+   amber = the owner (human decision). Never swap them.
+   ===================================================================== */
+
+@import url("https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&family=Noto+Sans+Bengali:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap");
+/* Offline / venue Wi-Fi: self-host the same three families (F6 Public Record) from /static/fonts
+   and delete the @import. Fallback stacks below keep layout stable. */
+
+:root,
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  /* --- given palette --- */
+  --dp-page:   #0B1210;
+  --dp-panel:  #111A17;
+  --dp-brand:  #6FBF8E;   /* selection, links, machine */
+  --dp-accent: #E3A44A;   /* approve, kill switch, human */
+  --dp-text:   #E7EFEA;
+
+  /* --- derived (kept inside the same hue family) --- */
+  --dp-panel-2:     #16211D;   /* raised / hover */
+  --dp-inset:       #0E1613;   /* wells, code */
+  --dp-line:        #22302A;
+  --dp-line-strong: #33463E;
+  --dp-text-2:      #A9BAB1;
+  --dp-text-3:      #7D9188;   /* meta only; 4.6:1 on panel */
+  --dp-danger:      #E5806E;   /* contradicted, refused */
+  --dp-brand-ink:   #08110D;
+  --dp-accent-ink:  #1A1206;
+
+  --dp-brand-wash:  color-mix(in oklab, var(--dp-brand) 13%, transparent);
+  --dp-accent-wash: color-mix(in oklab, var(--dp-accent) 14%, transparent);
+  --dp-danger-wash: color-mix(in oklab, var(--dp-danger) 13%, transparent);
+  --dp-hatch-ink:   color-mix(in oklab, var(--dp-text) 9%, transparent);
+  --dp-watermark:   color-mix(in oklab, var(--dp-brand) 7%, transparent);
+  --dp-shadow:      0 1px 0 rgb(255 255 255 / .03) inset, 0 12px 32px -18px rgb(0 0 0 / .8);
+}
+
+[data-theme="light"] {
+  color-scheme: light;
+
+  --dp-page:   #F4F6F2;
+  --dp-panel:  #FFFFFF;
+  --dp-brand:  #1F6B43;
+  --dp-accent: #8A5A0E;
+  --dp-text:   #14201A;
+
+  --dp-panel-2:     #F8FAF6;
+  --dp-inset:       #EEF2EC;
+  --dp-line:        #DDE4DC;
+  --dp-line-strong: #C3CFC4;
+  --dp-text-2:      #44564C;
+  --dp-text-3:      #5F7167;
+  --dp-danger:      #A3392A;
+  --dp-brand-ink:   #FFFFFF;
+  --dp-accent-ink:  #FFFFFF;
+
+  --dp-brand-wash:  color-mix(in oklab, var(--dp-brand) 9%, transparent);
+  --dp-accent-wash: color-mix(in oklab, var(--dp-accent) 10%, transparent);
+  --dp-danger-wash: color-mix(in oklab, var(--dp-danger) 9%, transparent);
+  --dp-hatch-ink:   color-mix(in oklab, var(--dp-text) 7%, transparent);
+  --dp-watermark:   color-mix(in oklab, var(--dp-brand) 6%, transparent);
+  --dp-shadow:      0 1px 2px rgb(20 32 26 / .05), 0 10px 28px -20px rgb(20 32 26 / .35);
+}
+
+:root {
+  /* --- semantic roles (use these in components, not raw colours) --- */
+  --dp-machine: var(--dp-brand);
+  --dp-human:   var(--dp-accent);
+  --dp-observed:     var(--dp-brand);
+  --dp-contradicted: var(--dp-danger);
+  --dp-unavailable:  var(--dp-text-3);
+  --dp-bud: var(--dp-accent);          /* logo bud = the human */
+
+  /* --- type --- */
+  /* F6 Public Record: Public Sans (UI + verdicts), Noto Sans Bengali, JetBrains Mono (data) */
+  --dp-font-ui:      "Public Sans", "Noto Sans Bengali", system-ui, sans-serif;
+  --dp-font-verdict: var(--dp-font-ui);   /* verdicts and hero numbers: Public Sans 600/700, tabular */
+  --dp-font-bn:      "Noto Sans Bengali", "Public Sans", sans-serif;
+  --dp-font-data:    "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+
+  --dp-fs-micro: 11px;   /* stamps, axis labels (mono, caps) */
+  --dp-fs-meta:  12.5px; /* timestamps, ids */
+  --dp-fs-body:  14px;   /* default UI */
+  --dp-fs-lead:  16px;   /* narrative text */
+  --dp-fs-h3:    19px;
+  --dp-fs-h2:    26px;
+  --dp-fs-num:   44px;   /* SLI / burn hero numbers (verdict serif) */
+  --dp-fs-hero:  64px;
+
+  --dp-lh-tight: 1.15;
+  --dp-lh-ui:    1.45;
+  --dp-lh-read:  1.6;
+  --dp-track-caps: .08em;
+
+  /* --- space (4px base, ledger rhythm) --- */
+  --dp-s1: 4px;  --dp-s2: 8px;  --dp-s3: 12px; --dp-s4: 16px;
+  --dp-s5: 20px; --dp-s6: 24px; --dp-s8: 32px; --dp-s10: 40px; --dp-s12: 48px;
+
+  /* --- shape: cards are cut, not rounded --- */
+  --dp-r-chip: 3px;
+  --dp-r-card: 6px;
+  --dp-notch: 14px;      /* tea-chest corner cut, see components.css */
+
+  /* --- motion (see motion.css for the why) --- */
+  --dp-speed: 1;           /* demo slider: 0.25 = slow-motion for judges */
+  --dp-dur-tick:   calc(90ms * var(--dp-speed));   /* hover, focus */
+  --dp-dur-step:   calc(200ms * var(--dp-speed));  /* a stage advancing */
+  --dp-dur-unfurl: calc(520ms * var(--dp-speed));  /* new record appears */
+  --dp-dur-steep:  calc(900ms * var(--dp-speed));  /* machine-computed value settles */
+  --dp-dur-hold:   1200ms; /* hold-to-approve */
+
+  --dp-ease-pluck:  cubic-bezier(.2, .9, .25, 1.2);  /* human act: quick, tiny overshoot */
+  --dp-ease-steep:  cubic-bezier(.45, 0, .15, 1);    /* machine act: slow diffuse */
+  --dp-ease-settle: cubic-bezier(.2, .8, .2, 1);
+  --dp-ease-wither: cubic-bezier(.6, 0, .9, .45);    /* stop, kill, exit */
+}
+
+/* base */
+html { background: var(--dp-page); color: var(--dp-text); }
+body { font: 400 var(--dp-fs-body)/var(--dp-lh-ui) var(--dp-font-ui); margin: 0; -webkit-font-smoothing: antialiased; }
+:lang(bn) { font-family: var(--dp-font-bn); line-height: 1.65; }
+code, kbd, samp, .dp-mono { font-family: var(--dp-font-data); font-variant-numeric: tabular-nums slashed-zero; font-size: .92em; }
+.dp-num { font-family: var(--dp-font-verdict); font-weight: 600; font-variant-numeric: lining-nums tabular-nums; letter-spacing: -.015em; }
+.dp-caps { font-family: var(--dp-font-data); font-size: var(--dp-fs-micro); letter-spacing: var(--dp-track-caps); text-transform: uppercase; }
+::selection { background: var(--dp-brand); color: var(--dp-brand-ink); }
+:focus-visible { outline: 2px solid var(--dp-brand); outline-offset: 2px; }
+a { color: var(--dp-brand); text-underline-offset: 3px; text-decoration-thickness: 1px; }
+.dp-icon { width: 1.25em; height: 1.25em; flex: none; vertical-align: -.25em; }

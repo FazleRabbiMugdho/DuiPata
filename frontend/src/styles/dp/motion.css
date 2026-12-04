@@ -1,0 +1,111 @@
+/* =====================================================================
+   DuiPata — motion
+   Five rules:
+   1. Machine steeps, human plucks. Anything the agent computed fades in
+      slowly (steep). Anything a person did lands fast with a tiny
+      overshoot (pluck). A judge can tell who acted without reading.
+   2. Speed encodes burn. The ember pulse period comes from the burn
+      factor, capped so it never flashes more than ~1.6x per second.
+   3. Refusal never shakes. Shaking says "you typed it wrong". A refusal
+      is a decision, so a gate closes.
+   4. Nothing loops forever except the live burn ember. The agent must
+      not loop, so the UI does not either.
+   5. prefers-reduced-motion keeps every state change, and drops the movement.
+   ===================================================================== */
+
+/* ---------- 1. steep: machine-computed content appears ---------- */
+@keyframes dp-steep {
+  from { opacity: 0; filter: saturate(0) blur(1.5px); }
+  60%  { opacity: 1; }
+  to   { opacity: 1; filter: none; }
+}
+.dp-steep-in { animation: dp-steep var(--dp-dur-steep) var(--dp-ease-steep) both; }
+
+/* HTMX swaps: new nodes steep in automatically */
+.htmx-added  { animation: dp-steep var(--dp-dur-steep) var(--dp-ease-steep) both; }
+.htmx-request .dp-poll-dot { animation: dp-breath 1.2s var(--dp-ease-steep) infinite; }
+
+/* ---------- 1b. pluck: a human action lands ---------- */
+@keyframes dp-pluck {
+  0%   { transform: translateY(6px) scale(.96); opacity: 0; }
+  100% { transform: none; opacity: 1; }
+}
+.dp-pluck-in { animation: dp-pluck var(--dp-dur-step) var(--dp-ease-pluck) both; }
+
+/* ---------- 2. unfurl: a new record (incident, hypothesis row) ---------- */
+@keyframes dp-unfurl {
+  from { clip-path: inset(0 100% 0 0 round 6px); opacity: .2; }
+  to   { clip-path: inset(0 0 0 0 round 6px); opacity: 1; }
+}
+.dp-unfurl-in { animation: dp-unfurl var(--dp-dur-unfurl) var(--dp-ease-settle) both; }
+.dp-stagger > * { animation-delay: calc(var(--i, 0) * 70ms); }
+
+/* ---------- 3. burn ember: period from burn factor ---------- */
+/* Set --burn as a unitless number from the server: style="--burn: 142"
+   period = 2400ms / (1 + burn/12), never faster than 620ms (WCAG 2.3.1). */
+@keyframes dp-ember {
+  0%, 100% { box-shadow: 0 0 0 0 color-mix(in oklab, var(--ember, var(--dp-danger)) 55%, transparent); }
+  50%      { box-shadow: 0 0 0 7px color-mix(in oklab, var(--ember, var(--dp-danger)) 0%, transparent); }
+}
+.dp-ember {
+  --period: max(620ms, calc(2400ms / (1 + var(--burn, 1) / 12)));
+  animation: dp-ember var(--period) var(--dp-ease-steep) infinite;
+}
+.dp-ember[data-tier="none"] { animation: none; }
+
+/* ---------- 4. gate: refusal ---------- */
+@keyframes dp-gate-l { 0% { transform: translateX(-110%); opacity: 1; } 35%, 70% { transform: none; opacity: 1; } 100% { transform: none; opacity: 0; } }
+@keyframes dp-gate-r { 0% { transform: translateX(110%); opacity: 1; }  35%, 70% { transform: none; opacity: 1; } 100% { transform: none; opacity: 0; } }
+.dp-gate { position: relative; overflow: hidden; }
+.dp-gate::before, .dp-gate::after {
+  content: ""; position: absolute; top: 0; bottom: 0; width: 50%;
+  background: repeating-linear-gradient(90deg, transparent 0 7px, color-mix(in oklab, var(--dp-danger) 22%, transparent) 7px 9px);
+  pointer-events: none;
+}
+.dp-gate::before { left: 0;  animation: dp-gate-l 1100ms var(--dp-ease-settle) both; }
+.dp-gate::after  { right: 0; animation: dp-gate-r 1100ms var(--dp-ease-settle) both; }
+
+/* ---------- 5. stamp: a verdict lands (court) ---------- */
+@keyframes dp-stamp {
+  0%   { transform: rotate(-9deg) scale(1.35); opacity: 0; filter: blur(2px); }
+  55%  { transform: rotate(-5deg) scale(.97);  opacity: 1; filter: blur(0); }
+  100% { transform: rotate(-5deg) scale(1); }
+}
+.dp-stamp-in { animation: dp-stamp 420ms var(--dp-ease-pluck) both; }
+
+/* ---------- 6. flap: controller contention evidence (scenario G) ---------- */
+/* Only ever shown INSIDE the evidence for a fight, to show what we avoided. */
+@keyframes dp-flap { 0%, 45% { transform: translateY(0); } 50%, 95% { transform: translateY(-50%); } }
+.dp-flap { display: inline-grid; height: 1.45em; overflow: hidden; vertical-align: bottom; }
+.dp-flap > span { animation: dp-flap 2.4s steps(1, end) 3; } /* 3 cycles, then stops: rule 4 */
+
+/* ---------- 7. wither: kill switch / agent halted ---------- */
+@keyframes dp-wither { to { filter: grayscale(1) brightness(.85); opacity: .55; } }
+[data-agent="halted"] .dp-agent-live { animation: dp-wither 600ms var(--dp-ease-wither) forwards; }
+
+/* ---------- 8. hold-to-approve ring ---------- */
+@property --dp-hold { syntax: "<percentage>"; inherits: false; initial-value: 0%; }
+.dp-hold { --dp-hold: 0%; transition: --dp-hold 220ms var(--dp-ease-settle); }
+.dp-hold[data-holding] { --dp-hold: 100%; transition: --dp-hold var(--dp-dur-hold) linear; }
+
+/* ---------- 9. leaf-unfurl frame sprite (sprites/leaf-unfurl.svg) ---------- */
+@keyframes dp-unfurl-frames { from { mask-position: 0 0; -webkit-mask-position: 0 0; } to { mask-position: -384px 0; -webkit-mask-position: -384px 0; } }
+.dp-sprite-unfurl {
+  width: 48px; height: 48px; background: var(--dp-brand);
+  -webkit-mask: url("/dp/sprites/leaf-unfurl.svg") 0 0 / 384px 48px no-repeat;
+          mask: url("/dp/sprites/leaf-unfurl.svg") 0 0 / 384px 48px no-repeat;
+  animation: dp-unfurl-frames 960ms steps(8) infinite alternate;
+}
+
+@keyframes dp-breath { 50% { opacity: .35; } }
+
+/* ---------- reduced motion: keep states, drop movement ---------- */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 1ms !important; animation-iteration-count: 1 !important; transition-duration: 1ms !important; }
+  .dp-ember { box-shadow: 0 0 0 2px var(--ember, var(--dp-danger)); }
+  .dp-sprite-unfurl { animation: none; -webkit-mask-position: -336px 0; mask-position: -336px 0; }
+  .dp-hold[data-holding] { transition-duration: var(--dp-dur-hold) !important; } /* the hold is a safety timer, not decoration */
+}
+[data-motion="reduced"] *, [data-motion="reduced"] *::before, [data-motion="reduced"] *::after {
+  animation-duration: 1ms !important; animation-iteration-count: 1 !important;
+}

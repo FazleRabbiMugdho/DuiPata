@@ -1,0 +1,89 @@
+<section class="sc-sec" id="motion">
+  <div class="sc-h"><div class="n">02</div><h2><span class="dp-w-m">Steep</span> and <span class="dp-w-h">pluck</span></h2>
+    <p>Machine steeps, human plucks. Agent output diffuses in slowly like tea leaves in water. A human action lands fast with a small overshoot. A judge can tell who acted without reading a label. Refusals close a gate instead of shaking. Nothing loops forever except the ember, and the ember's speed <em>is</em> the burn rate.</p></div>
+  <div class="sc-grid g3">
+    <div class="sc-mo"><div><h4>Steep <code>.dp-steep-in</code></h4><p>Machine-computed values settle. 900ms, desaturated to full colour. Also applied to <code>.htmx-added</code>.</p></div>
+      <button class="dp-btn" data-play="steep" type="button"><svg class="dp-icon"><use href="#dp-replay"/></svg></button>
+      <div class="sc-stage" id="mo-steep"><span class="dp-num" style="font-size:28px">142×</span><span class="dp-pill dp-pill--machine"><svg class="dp-icon"><use href="#dp-agent"/></svg>burn, 5m window</span></div></div>
+    <div class="sc-mo"><div><h4>Pluck <code>.dp-pluck-in</code></h4><p>A human decision lands. 200ms, overshoot 1.2. Only ever on amber, human-authored records.</p></div>
+      <button class="dp-btn" data-play="pluck" type="button"><svg class="dp-icon"><use href="#dp-replay"/></svg></button>
+      <div class="sc-stage" id="mo-pluck"><span class="dp-pill dp-pill--human"><svg class="dp-icon"><use href="#dp-approve"/></svg>approved · platform-engineer</span></div></div>
+    <div class="sc-mo"><div><h4>Unfurl <code>.dp-unfurl-in</code></h4><p>A new record opens left to right. Stagger with <code>style="--i:n"</code>, 70ms apart.</p></div>
+      <button class="dp-btn" data-play="unfurl" type="button"><svg class="dp-icon"><use href="#dp-replay"/></svg></button>
+      <div class="sc-stage dp-stagger" id="mo-unfurl"><span class="dp-ev" style="--i:0"><svg class="dp-icon"><use href="#dp-metric"/></svg>MET-03</span><span class="dp-ev" style="--i:1"><svg class="dp-icon"><use href="#dp-log"/></svg>LOG-11</span><span class="dp-ev" style="--i:2"><svg class="dp-icon"><use href="#dp-span"/></svg>SPN-07</span></div></div>
+    <div class="sc-mo"><div><h4>Ember <code>.dp-ember</code></h4><p>Pulse period = 2400ms ÷ (1 + burn/12), floored at 620ms so it never flashes. Drag it.</p></div>
+      <span></span>
+      <div class="sc-stage"><span id="ember" class="dp-ember" style="--burn:142;width:14px;height:14px;border-radius:50%;background:var(--dp-danger)"></span>
+        <input class="sc-range" id="burnRange" type="range" min="0" max="160" value="142" aria-label="burn factor"><code id="burnVal">142×</code></div></div>
+    <div class="sc-mo"><div><h4>Gate <code>.dp-gate</code></h4><p>A refusal is a decision, so two rails slide shut. It never shakes, because shaking blames the user.</p></div>
+      <button class="dp-btn" data-play="gate" type="button"><svg class="dp-icon"><use href="#dp-replay"/></svg></button>
+      <div class="sc-stage" id="mo-gate"><span class="dp-pill dp-pill--danger"><svg class="dp-icon"><use href="#dp-guard"/></svg>refused by ControllerOwnershipGuard</span></div></div>
+    <div class="sc-mo"><div><h4>Stamp <code>.dp-stamp-in</code></h4><p>The court's verdict lands like ink on a chest. Used once per hypothesis, never on refresh.</p></div>
+      <button class="dp-btn" data-play="stamp" type="button"><svg class="dp-icon"><use href="#dp-replay"/></svg></button>
+      <div class="sc-stage" id="mo-stamp" style="gap:18px"><span class="dp-verdict" data-v="supported">SUPPORTED</span><span class="dp-verdict" data-v="ruled_out">RULED OUT</span><span class="dp-verdict" data-v="insufficient">INSUFFICIENT</span></div></div>
+    <div class="sc-mo"><div><h4>Flap <code>.dp-flap</code></h4><p>Only inside scenario G's evidence: it shows the fight we refused to start. Three cycles, then it stops.</p></div>
+      <button class="dp-btn" data-play="flap" type="button"><svg class="dp-icon"><use href="#dp-replay"/></svg></button>
+      <div class="sc-stage" id="mo-flap"><svg class="dp-icon" style="color:var(--dp-danger)"><use href="#dp-self-heal"/></svg><code>error rate</code><span class="dp-flap"><span style="display:grid"><code style="color:var(--dp-human)">0.7%</code><code style="color:var(--dp-danger)">14.0%</code></span></span><span class="dp-caps" style="color:var(--dp-text-3)">platform vs self-heal</span></div></div>
+    <div class="sc-mo"><div><h4>Hold <code>.dp-btn--hold</code></h4><p>Approving waits for 1.2s of intent. Let go early and it cancels. Space and Enter hold too. Kept under reduced motion, because it is a safety timer.</p></div>
+      <span></span>
+      <div class="sc-stage"><button class="dp-btn dp-btn--hold dp-hold" type="button" data-done-text="Approved · logged"><span data-label>Hold to approve</span></button></div></div>
+    <div class="sc-mo"><div><h4>Wither <code>[data-agent=halted]</code></h4><p>The kill switch drains colour from every live agent surface in 600ms. Try the switch in the header.</p></div>
+      <span></span>
+      <div class="sc-stage"><span class="dp-pill dp-pill--machine dp-agent-live"><svg class="dp-icon"><use href="#dp-agent"/></svg>agent · L2 · step 4/12</span></div></div>
+  </div>
+  <p class="sc-note">Tokens: <code>--dp-dur-tick 90</code> · <code>step 200</code> · <code>unfurl 520</code> · <code>steep 900</code> · <code>hold 1200</code> · easings <code>pluck</code>, <code>steep</code>, <code>settle</code>, <code>wither</code>. Under <code>prefers-reduced-motion</code> every state still changes, and only the movement is removed.</p>
+
+  <div class="sc-ctl" style="margin-top:34px"><label>global speed <input id="mSpeed" type="range" min="0.25" max="3" step="0.25" value="1"> <b id="mSpeedV">1×</b></label><span>slows or speeds every duration via <code>--dp-speed</code>, for a slow-motion demo.</span></div>
+  <div class="sc-sub">Part 2 · state change, flow, ceremony</div>
+  <div class="sc-grid g3">
+    <div class="sc-demo"><h4>Odometer <code>dpOdometer</code></h4><p>Numbers roll like a scale beam. Digits stagger left to right.</p>
+      <div class="sc-stage" style="display:flex;gap:12px;align-items:center"><span id="odo" class="dp-num" style="font-size:40px"></span><button class="dp-btn" id="odoB" type="button">142 / 0.7</button></div></div>
+    <div class="sc-demo"><h4>Split-flap <code>dpFlapWord</code></h4><p>A status change is an event, so the board announces it.</p>
+      <div class="sc-stage" style="display:flex;gap:12px;align-items:center"><span id="flapW"></span><button class="dp-btn" id="flapB" type="button">next state</button></div></div>
+    <div class="sc-demo"><h4>Detection ripple <code>.dp-ripple</code></h4><p>Three rings leave the incident, then stop.</p>
+      <div class="sc-stage" style="display:flex;gap:30px;align-items:center;justify-content:center" id="ripS"><span class="dp-ripple"><i style="--k:0"></i><i style="--k:1"></i><i style="--k:2"></i></span><button class="dp-btn" id="ripB" type="button">replay</button></div></div>
+    <div class="sc-demo"><h4>Ink-draw <code>dpInk</code></h4><p>Evidence links are drawn in order, hypothesis to proof.</p>
+      <svg id="inkS" class="dp-ink" viewBox="0 0 300 80" style="width:100%"><g fill="none" stroke="var(--dp-brand)" stroke-width="2" stroke-linecap="round"><path class="ink" style="--d:0" d="M30 40 C 80 40, 80 14, 130 14"/><path class="ink" style="--d:350" d="M30 40 C 80 40, 80 66, 130 66"/><path class="ink" style="--d:700" d="M130 14 C 190 14, 190 40, 250 40"/><path class="ink" style="--d:1000" d="M130 66 C 190 66, 190 40, 250 40"/></g><g fill="var(--dp-panel)" stroke="var(--dp-line-strong)" stroke-width="1.4"><circle class="nd" style="--d:0" cx="30" cy="40" r="7"/><circle class="nd" style="--d:350" cx="130" cy="14" r="6"/><circle class="nd" style="--d:700" cx="130" cy="66" r="6"/><circle class="nd" style="--d:1000" cx="250" cy="40" r="8" stroke="var(--dp-brand)"/></g></svg>
+      <button class="dp-btn" id="inkB" type="button">replay</button></div>
+    <div class="sc-demo"><h4>Handoff <code>.dp-handoff</code></h4><p>A bud travels from agent to person. Ownership has moved.</p>
+      <div class="dp-handoff" id="hand"><span class="dp-handoff__n dp-handoff__n--a"><svg class="dp-icon"><use href="#dp-agent"/></svg>agent</span><span class="dp-handoff__n dp-handoff__n--h"><svg class="dp-icon"><use href="#dp-human"/></svg>platform-eng</span><i class="dp-handoff__tok"></i></div><button class="dp-btn" id="handB" type="button">propose</button></div>
+    <div class="sc-demo"><h4>Rung fire <code>.dp-rung.fire</code></h4><p>A burn tier trips: one pulse of contour, no flashing.</p>
+      <div class="dp-rung" id="rung" style="padding:10px;border:1px solid var(--dp-line);border-radius:3px"><div class="dp-rung__tier">14.4×<small>T1 · 1h ∧ 5m</small></div></div><button class="dp-btn" id="rungB" type="button">fire</button></div>
+    <div class="sc-demo" style="grid-column:1/-1"><h4>Rail bloom <code>data-bloom</code></h4><p>Eight stage leaves open in order when an incident is created.</p>
+      <ol class="dp-rail" id="bloom" data-bloom><li style="--i:0" data-s="done">Collect</li><li style="--i:1" data-s="done">Observe</li><li style="--i:2" data-s="done">Correlate</li><li style="--i:3" data-s="done">Attribute</li><li style="--i:4" data-s="human">Decide</li><li style="--i:5">Remediate</li><li style="--i:6">Verify</li><li style="--i:7">Learn</li></ol><button class="dp-btn" id="bloomB" type="button">replay</button></div>
+    <div class="sc-demo"><h4>Scan sweep <code>.dp-scan</code></h4><p>Collect: a light passes over sources and each lights as it is read.</p>
+      <div class="dp-scan" id="scan" style="--w:300px"><div class="dp-row" style="--i:0;padding:5px 6px">metrics · 14 series</div><div class="dp-row" style="--i:1;padding:5px 6px">logs · 4,260 lines</div><div class="dp-row" style="--i:2;padding:5px 6px">traces · 38 spans</div><div class="dp-row" style="--i:3;padding:5px 6px">git · 6 commits</div></div><button class="dp-btn" id="scanB" type="button">scan</button></div>
+    <div class="sc-demo"><h4>Heartbeat / dead-man <code>.dp-hb</code></h4><p>The collector's pulse. When it stops, the line goes flat and dashed red.</p>
+      <div class="dp-hb" id="hb" data-state="live"><svg viewBox="0 0 200 56"><path class="base" fill="none" stroke-width="1.4" d="M0 28H60L68 28L74 8L82 48L90 28H200"/><path class="trace" fill="none" stroke-width="2.4" pathLength="200" d="M0 28H60L68 28L74 8L82 48L90 28H200"/><path class="flat" fill="none" stroke-width="2.2" stroke-dasharray="6 5" d="M0 28H200"/></svg></div><button class="dp-btn" id="hbB" type="button">kill collector</button></div>
+    <div class="sc-demo"><h4>Seal press and leaf-fall</h4><p>Ceremony for a verified closure. See it on the Watermarks page certificate. Quiet, once.</p>
+      <div style="position:relative;height:130px;display:grid;place-items:center" id="fallBox"><div class="dp-seal" id="miniSeal" style="width:96px;height:96px;color:var(--dp-brand)"></div></div><button class="dp-btn" id="fallB" type="button">close incident</button></div>
+    <div class="sc-demo"><h4>Toast and skeleton <code>.dp-toast</code> <code>.dp-skel</code></h4><p>Loading reads as tea-tinted shimmer; confirmations slide in desaturated, then colour.</p>
+      <div style="display:grid;gap:7px"><div class="dp-skel" style="height:12px;width:80%"></div><div class="dp-skel" style="height:12px;width:55%"></div></div><div id="toastS" style="min-height:44px"></div><button class="dp-btn" id="toastB" type="button">notify</button></div>
+    <div class="sc-demo"><h4>Acting card <code>.dp-acting</code></h4><p>A soft ring breathes around the card the agent is working on.</p>
+      <div class="dp-card dp-acting" style="padding:14px">INC-004 · agent working</div></div>
+  </div>
+  <div class="sc-sub">Easing curves</div>
+  <div class="sc-cols4" id="curves"></div>
+  <p class="sc-note">Reduced motion: values and states still change; movement is dropped. SMIL animations in SVG are paused by <code>dp-extra.js</code> because CSS cannot reach them.</p>
+</section>
+<script>
+(() => {
+  const $ = (i) => document.getElementById(i);
+  $("mSpeed").oninput = (e) => { document.documentElement.style.setProperty("--dp-speed", e.target.value); $("mSpeedV").textContent = e.target.value + "×"; };
+  let v = 1; dpOdometer($("odo"), "142.0"); $("odoB").onclick = () => { v = !v; dpOdometer($("odo"), v ? "142.0" : "000.7"); };
+  const st = ["DETECTED","NEEDS_REVIEW","AWAITING","EXECUTING","RESOLVED"]; let si = 0; dpFlapWord($("flapW"), st[0]); $("flapB").onclick = () => dpFlapWord($("flapW"), st[si = (si + 1) % st.length].padEnd(12));
+  $("ripB").onclick = () => $("ripS").querySelectorAll("i").forEach(i => { i.style.animation = "none"; void i.offsetWidth; i.style.animation = ""; });
+  $("inkB").onclick = () => dpInk($("inkS")); dpInk($("inkS"));
+  $("handB").onclick = () => { const h = $("hand"); h.classList.remove("run"); h.querySelector(".dp-handoff__n--h").style.animation = "none"; void h.offsetWidth; h.querySelector(".dp-handoff__n--h").style.animation = ""; h.classList.add("run"); };
+  $("bloomB").onclick = () => { const b = $("bloom"); b.removeAttribute("data-bloom"); void b.offsetWidth; b.setAttribute("data-bloom", ""); };
+  $("rungB").onclick = () => dpReplayClass($("rung"), "fire");
+  $("scanB").onclick = () => dpReplayClass($("scan"), "run");
+  $("hbB").onclick = () => { const h = $("hb"), d = h.dataset.state === "live"; h.dataset.state = d ? "dead" : "live"; $("hbB").textContent = d ? "restore collector" : "kill collector"; };
+  $("miniSeal").innerHTML = dpSeal({ top: "DUIPATA", bottom: "RESOLVED", big: "OK", small: "VERIFIED" });
+  $("fallB").onclick = () => { dpReplayClass($("miniSeal"), "press"); dpLeafFall($("fallBox"), 12); };
+  $("toastB").onclick = () => { $("toastS").innerHTML = '<div class="dp-toast"><svg class="dp-icon" style="color:var(--dp-machine)"><use href="#dp-approve"/></svg>Approved · logged to audit</div>'; dpReplayClass($("toastS").firstChild, "in"); };
+  const C = [["steep","0.16,1,0.3,1"],["pluck","0.34,1.56,0.64,1"],["settle","0.22,1,0.36,1"],["wither","0.7,0,0.84,0"]];
+  $("curves").innerHTML = C.map(([n, c]) => { const [a, b, d, e] = c.split(",").map(Number); const P = (x, y) => (10 + x * 100).toFixed(1) + " " + (90 - y * 70).toFixed(1);
+    return `<div class="sc-demo"><h4>${n}</h4><svg class="sc-curve" viewBox="0 0 120 100"><path class="g" d="M10 90H110M10 20H110M10 90V20"/><path class="c" d="M${P(0,0)}C${P(a,b)} ${P(d,e)} ${P(1,1)}"/><text x="10" y="99">${c}</text></svg></div>`; }).join("");
+})();
+</script>

@@ -1,0 +1,56 @@
+/* Generated from tokens.css: every status colour as a Tailwind colour (bg-sev-1, text-st-resolved, border-ev-measured ...). */
+@theme inline {
+  --color-ev-implemented: var(--ev-implemented);
+  --color-ev-implemented-bg: var(--ev-implemented-bg);
+  --color-ev-measured: var(--ev-measured);
+  --color-ev-measured-bg: var(--ev-measured-bg);
+  --color-ev-proposed: var(--ev-proposed);
+  --color-ev-proposed-bg: var(--ev-proposed-bg);
+  --color-ev-simulated: var(--ev-simulated);
+  --color-ev-simulated-bg: var(--ev-simulated-bg);
+  --color-sev-un: var(--sev-un);
+  --color-sev-un-bg: var(--sev-un-bg);
+  --color-src-ai: var(--src-ai);
+  --color-src-ai-bg: var(--src-ai-bg);
+  --color-src-human: var(--src-human);
+  --color-src-human-bg: var(--src-human-bg);
+  --color-src-refused: var(--src-refused);
+  --color-src-refused-bg: var(--src-refused-bg);
+  --color-src-rule: var(--src-rule);
+  --color-src-rule-bg: var(--src-rule-bg);
+  --color-st-attributed: var(--st-attributed);
+  --color-st-attributed-bg: var(--st-attributed-bg);
+  --color-st-attributing: var(--st-attributing);
+  --color-st-attributing-bg: var(--st-attributing-bg);
+  --color-st-awaiting-approval: var(--st-awaiting-approval);
+  --color-st-awaiting-approval-bg: var(--st-awaiting-approval-bg);
+  --color-st-detected: var(--st-detected);
+  --color-st-detected-bg: var(--st-detected-bg);
+  --color-st-escalated: var(--st-escalated);
+  --color-st-escalated-bg: var(--st-escalated-bg);
+  --color-st-executing: var(--st-executing);
+  --color-st-executing-bg: var(--st-executing-bg);
+  --color-st-needs-review: var(--st-needs-review);
+  --color-st-needs-review-bg: var(--st-needs-review-bg);
+  --color-st-planning: var(--st-planning);
+  --color-st-planning-bg: var(--st-planning-bg);
+  --color-st-resolved: var(--st-resolved);
+  --color-st-resolved-bg: var(--st-resolved-bg);
+  --color-st-verifying: var(--st-verifying);
+  --color-st-verifying-bg: var(--st-verifying-bg);
+  --color-brand: var(--brand);
+  --color-on-brand: var(--on-brand);
+  --color-on-accent: var(--on-accent);
+  --color-inset: var(--inset);
+  --color-line-strong: var(--line-strong);
+  --color-muted-2: var(--muted-2);
+  --color-danger: var(--danger);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-line: var(--line);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-bg: var(--bg);
+  --color-human: var(--accent);   /* amber = the human voice */
+  --color-machine: var(--brand);  /* green = the machine voice */
+}
