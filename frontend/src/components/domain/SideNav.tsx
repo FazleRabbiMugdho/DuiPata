@@ -34,7 +34,7 @@ function Links({ onNavigate, mobile = false }: { onNavigate?: () => void; mobile
                       onClick={onNavigate}
                       aria-current={active ? "page" : undefined}
                       className={cn(
-                        "group flex items-center gap-2.5 rounded-md border border-transparent border-l-[3px] px-2.5 text-[14px] no-underline transition-colors",
+                        "group flex items-center gap-2 rounded-md border border-transparent border-l-[3px] px-2 text-[13.5px] no-underline transition-colors",
                         mobile ? "min-h-11" : "min-h-9.5",
                         active
                           ? "border-line border-l-human bg-surface-2 font-semibold text-ink shadow-[var(--shadow-1)]"

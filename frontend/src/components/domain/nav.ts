@@ -15,5 +15,4 @@ export const NAV: NavItem[] = [
   { href: "/learn", label: "Learning", icon: "dp-correction", screen: "", group: "Govern", match: (p) => p.startsWith("/learn") },
   { href: "/adapters", label: "Adapters", icon: "dp-allowlist", screen: "", group: "Govern", match: (p) => p.startsWith("/adapters") },
   { href: "/scenarios", label: "Scenarios", icon: "dp-replay", screen: "S10", group: "Labs", match: (p) => p.startsWith("/scenarios") },
-  { href: "/design", label: "Design kit", icon: "dp-rule", screen: "DK", group: "Labs", match: (p) => p.startsWith("/design") },
 ]

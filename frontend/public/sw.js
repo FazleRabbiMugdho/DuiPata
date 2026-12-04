@@ -1,4 +1,4 @@
-const CACHE_VERSION = "duipata-v1"
+const CACHE_VERSION = "duipata-v2"
 const PRECACHE_URLS = [
   "/offline",
   "/manifest.webmanifest",

@@ -69,11 +69,11 @@
 .dp-rung.fire { animation: dp-fire calc(900ms * var(--dp-speed, 1)) var(--dp-ease-pluck) both; }
 @keyframes dp-fire { 0% { box-shadow: 0 0 0 0 color-mix(in oklab, var(--dp-danger) 65%, transparent); } 28% { transform: scale(1.018); } 100% { transform: none; box-shadow: 0 0 0 12px transparent; } }
 
-/* ---- skeleton in crisp mist-sage tones ---- */
+/* ---- skeleton in crisp mist-sage (light) and estate-moss (dark) tones ---- */
 .dp-skel {
   border-radius: var(--dp-r-card);
   border: 1px solid var(--dp-line);
-  background: linear-gradient(100deg, var(--dp-panel) 28%, color-mix(in oklab, var(--dp-brand) 8%, var(--dp-panel-2)) 50%, var(--dp-panel) 72%) 0 0 / 220% 100%;
+  background: linear-gradient(100deg, var(--dp-panel) 26%, color-mix(in oklab, var(--dp-brand) 14%, var(--dp-panel-2)) 50%, var(--dp-panel) 74%) 0 0 / 220% 100%;
   animation: dp-shim calc(1700ms * var(--dp-speed, 1)) linear infinite;
 }
 @keyframes dp-shim { to { background-position: -220% 0; } }

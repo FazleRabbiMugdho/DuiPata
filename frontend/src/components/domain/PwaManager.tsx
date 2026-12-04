@@ -16,7 +16,7 @@ const INSTALL_DISMISSED_KEY = "duipata-pwa-install-dismissed"
 
 const THEME_COLORS = {
   dark: "#0B1210",
-  light: "#F4F6F2",
+  light: "#EFF3F0",
 } as const
 
 /**
@@ -72,9 +72,22 @@ export function PwaManager() {
     }
   }, [])
 
-  // Register Service Worker and handle waiting updates cleanly
+  // Register Service Worker in production only; in dev, clear stale SW caches so CSS/theme edits always apply live
   useEffect(() => {
     if (typeof window === "undefined" || !("serviceWorker" in navigator)) return
+    if (process.env.NODE_ENV !== "production") {
+      navigator.serviceWorker.getRegistrations().then((regs) => {
+        for (const reg of regs) void reg.unregister()
+      }).catch(() => {})
+      if ("caches" in window) {
+        caches.keys().then((keys) => {
+          for (const key of keys) {
+            if (key.startsWith("duipata-")) void caches.delete(key)
+          }
+        }).catch(() => {})
+      }
+      return
+    }
 
     let registration: ServiceWorkerRegistration | undefined
     const hadController = Boolean(navigator.serviceWorker.controller)

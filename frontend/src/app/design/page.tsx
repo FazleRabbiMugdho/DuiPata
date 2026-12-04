@@ -4,9 +4,9 @@ import { DesignSections } from "./DesignSections"
 
 export const metadata: Metadata = { title: "Design QA", robots: { index: false } }
 
-/** Development only: every domain component, both themes, side by side. Hidden in production unless NEXT_PUBLIC_DESIGN=1. */
+/** QA only: every domain component, both themes, side by side. Hidden unless NEXT_PUBLIC_DESIGN=1. */
 export default function DesignPage() {
-  if (process.env.NODE_ENV === "production" && process.env.NEXT_PUBLIC_DESIGN !== "1") notFound()
+  if (process.env.NEXT_PUBLIC_DESIGN !== "1") notFound()
   return (
     <main id="main" className="mx-auto max-w-[1600px] px-3 py-6 sm:px-6">
       <h1 className="mb-1 text-2xl font-semibold">Design QA</h1>
