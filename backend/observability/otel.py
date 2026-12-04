@@ -171,27 +171,36 @@ def _mount_api(app: Any) -> None:
 
 # ---- pipeline stages -------------------------------------------------------------------------------------------
 def instrument_runner(runner: Any) -> Any:
-    """One span per stage with {run_id, incident_id, stage, outcome, chain_ended_reason}, and the stage-duration histogram."""
-    spans: dict[tuple[str, str], tuple[Any, float]] = {}
+    """One `pipeline.run` span per run and one child span per stage with {run_id, incident_id, stage, outcome, chain_ended_reason}.
 
-    def start(stage: str, ctx: Any) -> None:
-        sp = tracer().start_span(
-            f"stage.{stage}",
-            attributes={"run_id": ctx.run_id, "incident_id": ctx.incident_id or "", "stage": stage},
-        )
-        spans[(ctx.run_id, stage)] = (sp, time.perf_counter())
+    Port calls made inside a stage become its children, so a run is ONE trace in Tempo. Also feeds the stage-duration histogram."""
+    inner_stage, inner_run = runner._run_stage, runner.run  # noqa: SLF001
 
-    def end(stage: str, ctx: Any) -> None:
-        sp, t0 = spans.pop((ctx.run_id, stage), (None, time.perf_counter()))
-        metrics.STAGE_DURATION.labels(stage).observe(time.perf_counter() - t0)
-        if sp is None:
-            return
-        sp.set_attribute("incident_id", ctx.incident_id or "")
-        sp.set_attribute("outcome", "ok")
-        sp.end()
+    def run_stage(stage: Any, ctx: Any) -> Any:
+        t0 = time.perf_counter()
+        with tracer().start_as_current_span(
+            f"stage.{stage.name}",
+            attributes={"run_id": ctx.run_id, "incident_id": ctx.incident_id or "", "stage": stage.name},
+        ) as sp:
+            ended = inner_stage(stage, ctx)
+            sp.set_attribute("incident_id", ctx.incident_id or "")
+            sp.set_attribute("outcome", "chain_ended" if ended is not None else "ok")
+            if ended is not None:
+                sp.set_attribute("chain_ended_reason", ended.reason)
+        metrics.STAGE_DURATION.labels(stage.name).observe(time.perf_counter() - t0)
+        return ended
 
-    runner.on_stage_start.append(start)
-    runner.on_stage_end.append(end)
+    def run(ctx: Any) -> Any:
+        with tracer().start_as_current_span("pipeline.run", attributes={"run_id": ctx.run_id}) as sp:
+            ended = inner_run(ctx)
+            sp.set_attribute("incident_id", ctx.incident_id or "")
+            sp.set_attribute("outcome", "chain_ended" if ended is not None else "complete")
+            if ended is not None:
+                sp.set_attribute("chain_ended_stage", ended.stage)
+                sp.set_attribute("chain_ended_reason", ended.reason)
+            return ended
+
+    runner._run_stage, runner.run = run_stage, run  # noqa: SLF001
     return runner
 
 

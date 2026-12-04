@@ -43,6 +43,13 @@ def test_every_stage_gets_a_span_with_its_attributes(config, spans) -> None:
         and obs["outcome"] == "ok"
     )
     assert metrics.STAGE_DURATION.labels("observe")._sum.get() > 0  # noqa: SLF001
+    root = got["pipeline.run"]
+    assert all(
+        got[f"stage.{n}"].parent.span_id == root.context.span_id for n in ("collect", "observe", "correlate")
+    )  # one trace per run
+    assert root.attributes["outcome"] == "complete" and root.attributes["incident_id"] == ctx.incident_id
+    port_spans = [s for s in spans.get_finished_spans() if s.name.startswith("port.")]
+    assert port_spans and all(s.parent is not None for s in port_spans)  # port calls hang under a stage
 
 
 def test_a_reasoning_call_is_an_llm_call_span_with_model_tokens_and_outcome(spans) -> None:
@@ -346,3 +353,17 @@ def test_a_prometheus_without_the_watchdog_is_also_blind(api, monkeypatch) -> No
 
 def test_blind_is_not_evaluated_unless_prometheus_is_expected(api) -> None:
     assert t1_health.check_blind(api[0]) is None
+
+
+def test_a_chain_that_ends_marks_the_stage_and_the_run_with_the_reason(config, spans) -> None:
+    app = wiring.build_app(config, overrides={"audit_store": "sqlite_test", "clock": "fixture"})
+    ctx = PipelineContext(run_id=new_run_id(), ports=app.ports, config=app.config)
+    ctx.scratch["bundle"] = load_bundle("A")
+    runner = otel.instrument_runner(PipelineRunner(wiring.build_stages()))
+    runner.run(ctx)
+    got = {s.name: s for s in spans.get_finished_spans()}
+    assert (
+        got["stage.attribute"].attributes["outcome"] == "chain_ended"
+        and got["stage.attribute"].attributes["chain_ended_reason"] == "stage not built yet"
+    )
+    assert got["pipeline.run"].attributes["chain_ended_stage"] == "attribute"

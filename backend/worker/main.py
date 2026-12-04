@@ -15,7 +15,7 @@ from typing import Any
 
 import wiring
 from core.events import make_event
-from observability import otel
+from observability import metrics, otel
 
 from . import handlers_pipeline, handlers_track1, handlers_track2, handlers_track3
 
@@ -55,6 +55,7 @@ class Worker:
         self.store.platform_state_set(
             "worker_heartbeat", {"instance": self.name, "ts": datetime.now(UTC).isoformat()}
         )
+        metrics.WORKER_HEARTBEAT.set(time.time())
 
     def escalate_if_incident(self, row: dict[str, Any], error: str) -> None:
         iid = (row.get("payload") or {}).get("incident_id")

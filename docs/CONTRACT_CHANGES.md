@@ -12,3 +12,4 @@ One line per request: `- [T<n>] <file> <what and why>`.
 - [T1] infra/otel-collector.yaml: health_check extension on :13133; infra/replay.sh and infra/backfill_counters.sh added (Track 1 owns these).
 - [T1] frontend/src/components/domain/DegradedBanner.tsx: optional `message` prop; DegradedSlot also renders features/track1/SourceBanner (R7 banner). Additive.
 - [T1] HealthSnapshot gains optional services, worker, own, llm, monitoring_blind, instances_seen; AlertStatus gains optional severity, condition, recovery, window, last_fired, last_cleared, value. All default empty/None, so Tracks 2-4 are unaffected.
+- [T1→W0A] Makefile: COMPOSE passes --env-file .env when it exists (compose otherwise reads infra/.env and ignores the repo-root one, so OTEL_SDK_DISABLED / DUIPATA_EXPECT_PROMETHEUS never applied).

@@ -36,6 +36,8 @@ processors:
     decision_wait: 10s
     policies:
       - { name: keep-errors, type: status_code, status_code: { status_codes: [ERROR] } }
+      # DuiPata's own traces are always kept (R13): one span per stage, per port call, llm.call, agent.tool.*
+      - { name: keep-duipata, type: string_attribute, string_attribute: { key: service.namespace, values: [duipata] } }
       - { name: sample-rest, type: probabilistic, probabilistic: { sampling_percentage: 10 } }
 
 exporters:
