@@ -1,11 +1,18 @@
 /* DuiPata app layer: base, shell helpers, and the motion IDs the estate kit does not already cover.
    Motion explains a state change; it never animates a number while someone is reading it. */
 
-html { background: var(--bg); color: var(--ink); -webkit-text-size-adjust: 100%; }
+html {
+  background: var(--bg);
+  color: var(--ink);
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior: none;
+}
 body {
   margin: 0; min-height: 100dvh; background: var(--bg); color: var(--ink);
   font: 400 var(--text-md)/var(--leading-body) var(--font-ui); -webkit-font-smoothing: antialiased;
   font-feature-settings: "tnum" 0;
+  overscroll-behavior: none;
 }
 :lang(bn) { font-family: var(--font-bn); line-height: 1.65; }
 code, kbd, samp, pre, .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums slashed-zero; font-size: .92em; }
@@ -14,7 +21,24 @@ code, kbd, samp, pre, .mono { font-family: var(--font-mono); font-variant-numeri
 :focus-visible { outline: var(--focus-ring); outline-offset: 2px; }   /* M30: 150 ms ring, amber so it never hides on green */
 a { color: var(--brand); text-underline-offset: 3px; text-decoration-thickness: 1px; }
 button, [role="button"], a.btn, summary { min-height: var(--target-min); }
+button, a, [role="button"], summary { touch-action: manipulation; }
+button, [role="button"], [role="tab"] {
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
 .icon-btn { min-width: var(--target-min); }
+
+/* Prevent iOS Safari from zooming the page when focusing compact inputs/selects on touch devices */
+@media (pointer: coarse) {
+  input, textarea, select { font-size: 16px; }
+}
+
+/* Keep scroll inside drawers/dialogs without chaining to the root page */
+[data-slot="dialog-content"],
+[data-slot="sheet-content"] {
+  overscroll-behavior: contain;
+}
 
 /* skip link */
 .skip-link { position: absolute; left: 8px; top: -64px; z-index: 100; background: var(--surface-2); color: var(--ink); padding: 10px 14px; border: 2px solid var(--focus); border-radius: var(--radius-md); }
