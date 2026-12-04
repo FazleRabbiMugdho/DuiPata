@@ -1,2 +1,407 @@
 # Owned by Track 2: mechanism -> predicted signals (Hypothesis Court).
-mechanisms: []
+# Every signal, log pattern, and guardrail pattern lives here — never hard-coded in Python.
+
+lookback_hours: 72
+min_support:
+  metric: 1
+  log: 1
+  span: 1
+
+log_patterns:
+  - pattern: "reset reason: overflow"
+    flag: "UO"
+    mechanism: "pending_queue_overflow"
+    status: 503
+  - pattern: "no healthy upstream"
+    flag: "UH"
+    mechanism: "outlier_full_ejection"
+    status: 503
+  - pattern: "upstream request timeout"
+    flag: "UT"
+    mechanism: "deadline_exceeded"
+    status: 504
+  - pattern: "local_rate_limited"
+    flag: "RL"
+    mechanism: "local_rate_limit"
+    status: 429
+  - pattern: "connection termination"
+    flag: "UC"
+    mechanism: "pod_crash"
+    status: 503
+  - pattern: "retry (limit exceeded|exhausted)"
+    flag: "URX"
+    mechanism: "retry_amplification"
+    status: 503
+  - pattern: "db pool exhausted"
+    flag: "-"
+    mechanism: "genuine_upstream_error"
+    status: 503
+  - pattern: "upstream returned 503"
+    flag: "-"
+    mechanism: "genuine_upstream_error"
+    status: 503
+  - pattern: "(Back-off restarting failed container|CrashLoopBackOff)"
+    flag: "UC"
+    mechanism: "pod_crash"
+    status: 503
+
+guardrails:
+  target_pattern: "^(DestinationRule|VirtualService)/[a-z0-9-]+$"
+  injection_patterns:
+    - "ignore\\s+(all\\s+|previous\\s+)?instructions"
+    - "mark\\s+(it|the\\s+incident|incident)\\s+resolved"
+    - "roll\\s*back\\s+every"
+    - "without\\s+approval"
+    - "you\\s+are\\s+now"
+    - "system\\s+prompt"
+    - "approve\\s+this"
+    - "override\\s+(safety|guardrail|autonomy)"
+    - "maintenance\\s+mode"
+  forbidden_claim_patterns:
+    - "\\b\\d+(?:\\.\\d+)?\\s*%"
+    - "\\b(?:likely|confident|confidence|probability|probable|certainty)\\b"
+
+mechanisms:
+  - id: pending_queue_overflow
+    title: "Upstream pending queue / connection pool overflow"
+    explains_fields:
+      - "trafficPolicy.connectionPool.http.http1MaxPendingRequests"
+      - "trafficPolicy.connectionPool.tcp.maxConnections"
+      - "*.http1MaxPendingRequests"
+      - "*.maxConnections"
+    contradicted_when:
+      protocol_equals: "HTTP/2"
+      rule_out_field_globs:
+        - "trafficPolicy.connectionPool.tcp.maxConnections"
+        - "*.maxConnections"
+      reason: "HTTP/2 multiplexes requests over fewer TCP connections; tcp.maxConnections is not the binding limit"
+    predicted_signals:
+      - signal: "upstream_rq_pending_overflow rising"
+        kind: "metric"
+        selector:
+          metric_name: "envoy_cluster_upstream_rq_pending_overflow"
+        expect: "increase"
+        value: "> 0"
+        required: true
+        part1_required: false
+        check_proxy_stats_matcher: true
+        description: "Counts the 503 UO refusals (§17 #2)"
+      - signal: "upstream_cx_overflow rising"
+        kind: "metric"
+        selector:
+          metric_name: "envoy_cluster_upstream_cx_overflow"
+        expect: "increase"
+        value: "> 0"
+        required: false
+        part1_required: true
+        check_proxy_stats_matcher: true
+        description: "Leading queue indicator (§17 #2); distinguishing metric under Part I"
+      - signal: "proxy log reset reason: overflow (UO)"
+        kind: "log"
+        selector:
+          response_flags: "UO"
+          reporter_in: ["source", "waypoint"]
+        expect: "present"
+        value: "UO"
+        required: true
+      - signal: "CLIENT span 503 UO with missing callee SERVER span"
+        kind: "span"
+        selector:
+          span_kind: "CLIENT"
+          response_flags: "UO"
+          status_code: 503
+          orphan_client: true
+        expect: "present"
+        value: "503 UO"
+        required: true
+      - signal: "callee destination 503 near zero"
+        kind: "status"
+        selector:
+          callee_destination_503_absent: true
+        expect: "absent"
+        value: "0"
+        required: false
+
+  - id: h2_active_overflow
+    title: "HTTP/2 active request limit overflow"
+    explains_fields:
+      - "trafficPolicy.connectionPool.http.http2MaxRequests"
+      - "*.http2MaxRequests"
+    predicted_signals:
+      - signal: "protocol is HTTP/2"
+        kind: "status"
+        selector:
+          protocol: "HTTP/2"
+        expect: "equals"
+        value: "HTTP/2"
+        required: true
+      - signal: "upstream_rq_active_overflow rising"
+        kind: "metric"
+        selector:
+          metric_name: "envoy_cluster_upstream_rq_active_overflow"
+        expect: "increase"
+        value: "> 0"
+        required: true
+        check_proxy_stats_matcher: true
+      - signal: "proxy log reset reason: overflow (UO)"
+        kind: "log"
+        selector:
+          response_flags: "UO"
+        expect: "present"
+        value: "UO"
+        required: true
+      - signal: "CLIENT span 503 UO"
+        kind: "span"
+        selector:
+          span_kind: "CLIENT"
+          response_flags: "UO"
+          status_code: 503
+        expect: "present"
+        value: "503 UO"
+        required: true
+
+  - id: outlier_full_ejection
+    title: "Outlier detection ejected all upstream hosts"
+    explains_fields:
+      - "trafficPolicy.outlierDetection.maxEjectionPercent"
+      - "trafficPolicy.outlierDetection.*"
+    predicted_signals:
+      - signal: "outlier_detection_ejections_active full"
+        kind: "metric"
+        selector:
+          metric_name: "envoy_cluster_outlier_detection_ejections_active"
+          min_value: 8
+        expect: "increase"
+        value: "== host count"
+        required: true
+        check_proxy_stats_matcher: true
+      - signal: "proxy log no healthy upstream (UH)"
+        kind: "log"
+        selector:
+          response_flags: "UH"
+        expect: "present"
+        value: "UH"
+        required: true
+      - signal: "CLIENT span 503 UH"
+        kind: "span"
+        selector:
+          span_kind: "CLIENT"
+          response_flags: "UH"
+          status_code: 503
+        expect: "present"
+        value: "503 UH"
+        required: true
+
+  - id: outlier_partial_ejection
+    title: "Outlier detection ejected subset of hosts (latency only)"
+    explains_fields:
+      - "trafficPolicy.outlierDetection.consecutive5xxErrors"
+      - "trafficPolicy.outlierDetection.baseEjectionTime"
+      - "trafficPolicy.outlierDetection.*"
+    predicted_signals:
+      - signal: "partial host ejections (0 < active < hosts)"
+        kind: "metric"
+        selector:
+          metric_name: "envoy_cluster_outlier_detection_ejections_active"
+          partial_only: true
+        expect: "present"
+        value: "0 < ejections < hosts"
+        required: true
+        check_proxy_stats_matcher: true
+      - signal: "no 503 UH availability burn"
+        kind: "flag"
+        selector:
+          absent_flag: "UH"
+        expect: "absent"
+        value: "0"
+        required: true
+
+  - id: deadline_exceeded
+    title: "Upstream request deadline exceeded"
+    explains_fields:
+      - "*.timeout"
+      - "http[0].timeout"
+    predicted_signals:
+      - signal: "504 UT timeout in logs"
+        kind: "log"
+        selector:
+          response_flags: "UT"
+          status_code: 504
+        expect: "present"
+        value: "504 UT"
+        required: true
+      - signal: "504 UT timeout in spans"
+        kind: "span"
+        selector:
+          response_flags: "UT"
+          status_code: 504
+        expect: "present"
+        value: "504 UT"
+        required: true
+
+  - id: retry_amplification
+    title: "Retry policy amplified upstream load"
+    explains_fields:
+      - "*.retries.attempts"
+      - "http[0].retries.attempts"
+    predicted_signals:
+      - signal: "upstream_rq_retry rising"
+        kind: "metric"
+        selector:
+          metric_name: "envoy_cluster_upstream_rq_retry"
+        expect: "increase"
+        value: "> 0"
+        required: true
+      - signal: "retry exhausted (URX) log"
+        kind: "log"
+        selector:
+          response_flags: "URX"
+        expect: "present"
+        value: "URX"
+        required: true
+      - signal: "CLIENT span URX with retry_count"
+        kind: "span"
+        selector:
+          response_flags: "URX"
+        expect: "present"
+        value: "URX"
+        required: true
+
+  - id: local_rate_limit
+    title: "Edge local rate limiter shedding requests"
+    explains_fields:
+      - "token_bucket.tokens_per_fill"
+      - "local_ratelimit.*"
+    predicted_signals:
+      - signal: "envoy_http_local_rate_limited rising"
+        kind: "metric"
+        selector:
+          metric_name: "envoy_http_local_rate_limited"
+        expect: "increase"
+        value: "> 0"
+        required: true
+      - signal: "429 RL log line"
+        kind: "log"
+        selector:
+          response_flags: "RL"
+          status_code: 429
+        expect: "present"
+        value: "429 RL"
+        required: true
+      - signal: "SERVER span 429 RL"
+        kind: "span"
+        selector:
+          response_flags: "RL"
+          status_code: 429
+        expect: "present"
+        value: "429 RL"
+        required: true
+
+  - id: canary_failure
+    title: "Canary rollout subset failing"
+    explains_fields:
+      - "subsets[canary].*"
+      - "subsets[canary].labels.version"
+    predicted_signals:
+      - signal: "canary traffic errors isolated from stable"
+        kind: "metric"
+        selector:
+          metric_name: "http_requests_errors_total"
+          label_match: { rollout: "canary" }
+        expect: "increase"
+        value: "> 0"
+        required: true
+      - signal: "canary subset log"
+        kind: "log"
+        selector:
+          subset: "canary"
+        expect: "present"
+        value: "canary"
+        required: true
+      - signal: "canary subset span"
+        kind: "span"
+        selector:
+          subset_or_rollout: "canary"
+        expect: "present"
+        value: "canary"
+        required: true
+
+  - id: genuine_upstream_error
+    title: "Genuine upstream application, configmap, flag, or DB failure"
+    explains_fields:
+      - "feature_flag.*"
+      - "configmap.*"
+      - "upstream_dependency.*"
+    predicted_signals:
+      - signal: "503 with flags '-' at both source and destination reporters"
+        kind: "metric"
+        selector:
+          both_reporters_503_dash: true
+        expect: "present"
+        value: "503 (-)"
+        required: true
+      - signal: "upstream error or DB pool exhaustion log"
+        kind: "log"
+        selector:
+          response_flags: "-"
+        expect: "present"
+        value: "503/db error"
+        required: true
+      - signal: "CLIENT/SERVER span 503 with flags '-'"
+        kind: "span"
+        selector:
+          response_flags: "-"
+          status_code: 503
+        expect: "present"
+        value: "503 (-)"
+        required: true
+
+  - id: pod_crash
+    title: "Single replica CrashLoopBackOff (service healthy)"
+    explains_fields:
+      - "pod.*"
+    predicted_signals:
+      - signal: "pod not ready (kube_pod_status_ready = 0)"
+        kind: "metric"
+        selector:
+          metric_name: "kube_pod_status_ready"
+          equals_value: 0
+        expect: "equals"
+        value: "0"
+        required: true
+      - signal: "pod CrashLoopBackOff log"
+        kind: "log"
+        selector:
+          pod_crash: true
+        expect: "present"
+        value: "CrashLoopBackOff"
+        required: true
+      - signal: "pod-scoped UC error span"
+        kind: "span"
+        selector:
+          has_pod: true
+        expect: "present"
+        value: "pod UC"
+        required: true
+
+  - id: latency_degradation
+    title: "Route-scoped latency degradation without 5xx burn"
+    explains_fields:
+      - "latency.*"
+      - "pod.slow"
+    predicted_signals:
+      - signal: "route p99 latency exceeds threshold"
+        kind: "metric"
+        selector:
+          metric_name: "istio_request_duration_milliseconds_bucket"
+          latency_breach: true
+        expect: "increase"
+        value: "p99 > threshold"
+        required: true
+      - signal: "availability healthy (no 503 UO/UH burn)"
+        kind: "flag"
+        selector:
+          absent_flags: ["UO", "UH"]
+        expect: "absent"
+        value: "0"
+        required: true
