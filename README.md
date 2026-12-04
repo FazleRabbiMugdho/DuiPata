@@ -62,7 +62,7 @@ Every threshold lives in `config/`, never in code. `core/config.py` hashes the s
 | `config/slo.yaml` | Objective, error budget, burn tiers, exclusion rules (canary, mesh-local rate limit, retried attempts). Change an exclusion and the same stored rows are re-scored. |
 | `config/agent.yaml` | Model, autonomy ladder, guardrail patterns (including injection phrases), budget caps, demo approval timeout. |
 | `config/mechanisms.yaml` | Cause patterns: the signals a mechanism must show and the field-level fix it implies. |
-| `config/safety_chain.yaml` | Guard order and thresholds: human recency, controller conflict, approval, blast radius, idempotency, kill switch, reversibility, budget. |
+| `config/safety_chain.yaml` | Guard order and thresholds: human recency, emergency change, self-heal ownership, sync window, idempotency, blast radius, autonomy level, approval (kill switch and fail-closed run before the chain). |
 | `config/ladder.yaml` | Allowed actions, targets and arguments (the only actions the model can ever pick). |
 | `config/adapters.yaml` | Which adapter serves each port. Swapping is a config write plus reload, with an `adapter_swapped` event. |
 
@@ -190,7 +190,7 @@ sequenceDiagram
 
 ### Safety chain (code, not prompt)
 
-Guards run in the order in `config/safety_chain.yaml` and stop at the first refusal: human recency, controller conflict, approval, blast radius, idempotency, kill switch, reversibility, budget. The kill switch drops every incident to L0 within one agent step.
+Guards run in the order in `config/safety_chain.yaml` and stop at the first refusal: human recency, emergency change, self-heal ownership, sync window, idempotency, blast radius, autonomy level, approval (kill switch and fail-closed run before the chain). The kill switch drops every incident to L0 within one agent step.
 
 ### Ports and adapters
 
@@ -218,7 +218,7 @@ Swap one from S10 or `PUT /adapters`; it is recorded as an `adapter_swapped` eve
 | Resilience (circuit breaker, bulkhead, retry budget) | `backend/adapters/resilience.py` |
 | Projections rebuilt from events | `backend/core/projections.py` |
 
-C4 context and container diagrams: [`docs/c4/context.md`](docs/c4/context.md), [`docs/c4/container.md`](docs/c4/container.md). Decisions and rejected alternatives: [`docs/adr/`](docs/adr/).
+Full design write-up: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md). C4 context and container diagrams: [`docs/c4/context.md`](docs/c4/context.md), [`docs/c4/container.md`](docs/c4/container.md). Decisions and rejected alternatives: [`docs/adr/`](docs/adr/).
 
 ## Repository layout
 
