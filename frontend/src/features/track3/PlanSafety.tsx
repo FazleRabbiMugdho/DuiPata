@@ -125,17 +125,37 @@ export function PlanSafety({
     ? "L0"
     : ((autonomy?.per_incident?.[incidentId] ?? autonomy?.default ?? incident.autonomy_level ?? "L1") as string)
 
-  // Check if any action has a GitOps self-heal conflict or rewrite (C12 card)
+  // Check if any action has a GitOps self-heal conflict or rewrite (C12 card) or sync window/interval note
   const gitopsConflict = useMemo(() => {
     for (const act of actions) {
       for (const v of act.guard_verdicts ?? []) {
-        if (v.guard === "self_heal_ownership" && (v.verdict === "REFUSE" || v.verdict === "REWRITE")) {
+        if (
+          (v.guard === "self_heal_ownership" && (v.verdict === "REFUSE" || v.verdict === "REWRITE")) ||
+          (v.guard === "sync_window" &&
+            (v.details?.sync_window_active || v.details?.interval))
+        ) {
           return { action: act, verdict: v }
         }
       }
     }
     return null
   }, [actions])
+
+  // Derive Saga progress, PR card, controller events, and R12 Verification from incident history stream
+  const { sagaEvents, prRecord, controllerEvents, latestVerification } = useMemo(() => {
+    const hist = activeDetail.history ?? []
+    const sEvents = hist.filter((h) => h.type === "saga_step_completed" || h.type === "saga_compensated")
+    const prs = hist.filter((h) => h.type === "pr_opened" || h.type === "pr_merged")
+    const ctl = hist.filter((h) => h.type === "self_heal_reverted" || h.type === "sync_confirmed")
+    const verEv = [...hist]
+      .reverse()
+      .find((h) => h.type === "recovery_verified" || h.type === "verification_failed")
+    const latestPr = prs.length > 0 ? prs[prs.length - 1] : null
+    const verObj = (verEv?.payload as Record<string, unknown> | undefined)?.verification as
+      | { cause_removed?: boolean; symptom_resolved?: boolean; held_for_minutes?: number }
+      | undefined
+    return { sagaEvents: sEvents, prRecord: latestPr, controllerEvents: ctl, latestVerification: verObj ?? null }
+  }, [activeDetail.history])
 
   const buildPlanMut = useMutation({
     mutationFn: (requested?: string[]) =>
@@ -561,35 +581,162 @@ export function PlanSafety({
         </Card>
       </div>
 
-      {/* C12: GitOps Controller Ownership Conflict Card */}
-      {gitopsConflict ? (
+      {/* C12: GitOps Controller Ownership / Sync Window / Flux Card */}
+      {gitopsConflict || controllerEvents.length > 0 ? (
         <Card className="border-[var(--accent)] bg-[var(--surface-2)]">
           <CardHeader className="pb-2">
             <CardTitle className="flex flex-wrap items-center gap-2 text-base">
               <KitIcon name="dp-self-heal" size={20} className="voice-h" />
-              GitOps Ownership Conflict · {String(gitopsConflict.verdict.details?.controller ?? "argocd")}
+              GitOps Controller State ·{" "}
+              {String(gitopsConflict?.verdict.details?.controller ?? controllerEvents[controllerEvents.length - 1]?.actor ?? "argocd")}
             </CardTitle>
-            <CardDescription>{gitopsConflict.verdict.reason}</CardDescription>
+            <CardDescription>
+              {gitopsConflict?.verdict.reason ??
+                controllerEvents[controllerEvents.length - 1]?.note ??
+                "GitOps controller reconciliation tracked for this target."}
+            </CardDescription>
           </CardHeader>
-          <CardContent className="flex flex-wrap items-center justify-between gap-3 text-xs">
-            <div className="space-y-1 font-mono text-muted-2">
-              <div>Path: {String(gitopsConflict.verdict.details?.path ?? "infra/mesh")}</div>
-              <div>
-                Self-heal window: revert within {String(gitopsConflict.verdict.details?.revert_within_seconds ?? 30)}s
+          <CardContent className="space-y-3 text-xs">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="space-y-1 font-mono text-muted-2">
+                <div>Path: {String(gitopsConflict?.verdict.details?.path ?? "infra/mesh")}</div>
+                {gitopsConflict?.verdict.details?.end_bst ? (
+                  <div className="flex items-center gap-1.5 voice-h">
+                    <KitIcon name="dp-sync-window" size={16} />
+                    Deny sync window active until {String(gitopsConflict.verdict.details.end_bst)}
+                  </div>
+                ) : null}
+                {gitopsConflict?.verdict.details?.interval ? (
+                  <div className="flex items-center gap-1.5 voice-m">
+                    <KitIcon name="dp-interval" size={16} />
+                    Reconcile interval: every {String(gitopsConflict.verdict.details.interval)}
+                  </div>
+                ) : null}
+                {gitopsConflict?.verdict.details?.backoff_seconds ? (
+                  <div>
+                    Self-heal backoff:{" "}
+                    {Array.isArray(gitopsConflict.verdict.details.backoff_seconds)
+                      ? (gitopsConflict.verdict.details.backoff_seconds as unknown[]).join("s, ") + "s"
+                      : "2s, 6s, 18s, 54s, 162s, 300s"}
+                  </div>
+                ) : null}
               </div>
+              {gitopsConflict ? (
+                <Button
+                  type="button"
+                  variant="outline"
+                  disabled={buildPlanMut.isPending}
+                  onClick={() => buildPlanMut.mutate(["circuit_break_single_route", "open_revert_pr", "escalate"])}
+                  className="min-h-11 gap-1.5"
+                >
+                  <KitIcon name="dp-pull-request" size={16} />
+                  Open Git Revert PR Plan
+                </Button>
+              ) : null}
             </div>
-            <Button
-              type="button"
-              variant="outline"
-              disabled={buildPlanMut.isPending}
-              onClick={() => buildPlanMut.mutate(["circuit_break_single_route", "open_revert_pr", "escalate"])}
-              className="min-h-11 gap-1.5"
-            >
-              <KitIcon name="dp-pull-request" size={16} />
-              Open Git Revert PR Plan
-            </Button>
+
+            {controllerEvents.length > 0 ? (
+              <div className="space-y-1 border-t border-line pt-2 font-mono">
+                {controllerEvents.map((ce) => (
+                  <div key={ce.seq} className="flex flex-wrap items-center justify-between gap-2">
+                    <span className={ce.type === "self_heal_reverted" ? "voice-h" : "voice-m"}>
+                      {ce.type === "self_heal_reverted" ? "Self-heal reverted OOB drift" : "Sync confirmed"}:{" "}
+                      {ce.note}
+                    </span>
+                    <BstTime iso={ce.ts} />
+                  </div>
+                ))}
+              </div>
+            ) : null}
           </CardContent>
         </Card>
+      ) : null}
+
+      {/* Git PR & Saga Progress Strip */}
+      {(sagaEvents.length > 0 || prRecord) ? (
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+          {sagaEvents.length > 0 ? (
+            <Card>
+              <CardHeader className="pb-2">
+                <CardTitle className="flex items-center gap-2 text-base">
+                  <KitIcon name="dp-saga" size={20} className="text-brand" />
+                  Remediation Saga Strip
+                </CardTitle>
+                <CardDescription>
+                  Idempotent step keys (&lt;saga_id&gt;:&lt;step&gt;) and automatic reverse compensation on failure.
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-2 text-xs">
+                {sagaEvents.map((se) => {
+                  const isComp = se.type === "saga_compensated"
+                  const p = (se.payload ?? {}) as Record<string, unknown>
+                  return (
+                    <div
+                      key={se.seq}
+                      className="flex flex-wrap items-center justify-between gap-2 rounded border border-line bg-[var(--surface-2)] p-2"
+                    >
+                      <span className="flex items-center gap-2 font-mono">
+                        <KitIcon name={isComp ? "dp-revert" : "dp-saga"} size={16} className={isComp ? "voice-h" : "text-brand"} />
+                        <span>{String(p.step_id ?? p.step ?? se.type)}</span>
+                      </span>
+                      <Badge variant="outline" className={cn("font-mono text-[10px]", isComp ? "voice-h" : "voice-m")}>
+                        {isComp ? "COMPENSATED" : "DONE"}
+                      </Badge>
+                    </div>
+                  )
+                })}
+              </CardContent>
+            </Card>
+          ) : null}
+
+          {prRecord ? (
+            <Card>
+              <CardHeader className="pb-2">
+                <CardTitle className="flex items-center justify-between gap-2 text-base">
+                  <span className="flex items-center gap-2">
+                    <KitIcon name={prRecord.type === "pr_merged" ? "dp-merge" : "dp-pull-request"} size={20} className="text-brand" />
+                    Git PR · {String((prRecord.payload as Record<string, unknown>)?.pr_id ?? "PR")}
+                  </span>
+                  <Badge variant="outline" className="font-mono text-[11px] voice-m">
+                    {prRecord.type === "pr_merged" ? "MERGED" : "OPEN"}
+                  </Badge>
+                </CardTitle>
+                <CardDescription>{String((prRecord.payload as Record<string, unknown>)?.title ?? prRecord.note ?? "")}</CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-2 font-mono text-xs">
+                {((prRecord.payload as Record<string, unknown>)?.branch) ? (
+                  <div className="text-muted-2">Branch: {String((prRecord.payload as Record<string, unknown>).branch)}</div>
+                ) : null}
+                {((prRecord.payload as Record<string, unknown>)?.merge_commit) ? (
+                  <div className="voice-m">Merge commit: {String((prRecord.payload as Record<string, unknown>).merge_commit)}</div>
+                ) : null}
+                {(() => {
+                  const patch = (prRecord.payload as Record<string, unknown>)?.patch as
+                    | { field?: string; before?: unknown; after?: unknown; preserved_records?: string[] }
+                    | undefined
+                  if (!patch) return null
+                  return (
+                    <div className="space-y-1.5 rounded border border-line bg-[var(--surface-2)] p-2.5">
+                      <div>
+                        {patch.field}: {JSON.stringify(patch.before)} → {JSON.stringify(patch.after)}
+                      </div>
+                      {patch.preserved_records && patch.preserved_records.length > 0 ? (
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <span className="text-muted-2">Preserved:</span>
+                          {patch.preserved_records.map((rec) => (
+                            <Badge key={rec} variant="outline" className="voice-h font-mono text-[10px]">
+                              {rec}
+                            </Badge>
+                          ))}
+                        </div>
+                      ) : null}
+                    </div>
+                  )
+                })()}
+              </CardContent>
+            </Card>
+          ) : null}
+        </div>
       ) : null}
 
       {/* C9: Exact-Args Approval & Escalation Gate */}
@@ -771,6 +918,29 @@ export function PlanSafety({
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4 text-xs">
+          {/* R12 Verification Split & Hold Countdown */}
+          <div className="grid grid-cols-1 gap-2 rounded-lg border border-line bg-[var(--surface-2)] p-3 sm:grid-cols-3">
+            <div className="space-y-0.5">
+              <span className="dp-caps text-muted-2">Cause removed (R12)</span>
+              <div className={cn("font-mono font-semibold", latestVerification?.cause_removed ? "voice-m" : "voice-h")}>
+                {latestVerification ? (latestVerification.cause_removed ? "YES · root cause fixed" : "NO · held/pending") : "Pending"}
+              </div>
+            </div>
+            <div className="space-y-0.5">
+              <span className="dp-caps text-muted-2">Symptom resolved (R12)</span>
+              <div className={cn("font-mono font-semibold", latestVerification?.symptom_resolved ? "voice-m" : "voice-d")}>
+                {latestVerification ? (latestVerification.symptom_resolved ? "YES · SLI green" : "NO · breaching") : "Pending"}
+              </div>
+            </div>
+            <div className="space-y-1">
+              <span className="dp-caps text-muted-2">Hold timer (5m window)</span>
+              <div className="font-mono num">{Number(latestVerification?.held_for_minutes ?? 0).toFixed(1)}m held</div>
+              <div className="h-1.5 w-full overflow-hidden rounded-full bg-[var(--surface)]" aria-hidden="true">
+                <div className="m21-hold h-full w-full" style={{ "--hold": "3000ms" } as CSSProperties} />
+              </div>
+            </div>
+          </div>
+
           <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
             <Input
               value={verifyRationale}

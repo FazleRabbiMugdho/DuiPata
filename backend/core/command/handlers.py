@@ -39,7 +39,7 @@ from core.pipeline import Ports
 from core.plan.ladder import build_plan
 from core.safety import SafetyChain, SafetyContext, effective_autonomy, ensure_store_reachable
 from core.safety.guards.helpers import canonical_args_hash
-from core.verify import evaluate_verification
+from core.verify import count_identical_plans, escalate_on_loop_limit, evaluate_verification
 
 from .projections_t3 import register_track3_reducers, sync_views_for_events
 from .validate import (
@@ -510,6 +510,7 @@ class IncidentCommandHandler:
             requested_actions=actions,
             mode=kw.get("mode"),
         )
+        demo_flag = bool(demo_override or parsed["scenario_context"].get("demo_override"))
         chain = SafetyChain(self.config)
         sctx = SafetyContext(
             incident_id=incident_id,
@@ -525,12 +526,32 @@ class IncidentCommandHandler:
             if parsed["blast"] and parsed["blast"].services
             else 1,
             is_explicit_oob=bool(actions and "roll_back" in actions),
-            demo_override=demo_override,
+            demo_override=demo_flag,
             remediation_adapter=remediation_adapter,
         )
         evaluated, outcomes = chain.evaluate_plan(plan, sctx, audit_store=self.store)
 
         stream = incident_stream(incident_id)
+        if (
+            actions is None
+            and cur_state in (State.PLANNING, State.VERIFYING, State.AWAITING_APPROVAL)
+            and count_identical_plans(events, evaluated) >= self.config.agent.budgets.max_identical_plans
+        ):
+            loop_reason = (
+                f"max_identical_plans ({self.config.agent.budgets.max_identical_plans}) reached; "
+                "escalating instead of repeating identical plan"
+            )
+            new_st, esc_evs = escalate_on_loop_limit(
+                incident_id=incident_id,
+                run_id=row.get("run_id"),
+                current_state=cur_state,
+                config=self.config,
+                now=now,
+                reason=loop_reason,
+            )
+            self._append_and_project(stream, esc_evs)
+            return evaluated.model_copy(update={"approval_state": "escalated"}).model_dump(mode="json")
+
         to_append: list[EventBase] = []
         dec_src = "human_confirmed" if actor != "system" and role != "system" else "rule_decided"
 
@@ -1230,7 +1251,7 @@ class IncidentCommandHandler:
                 else 1,
                 is_auto_execute=(not has_matching_approval),
                 is_explicit_oob=(target_action.action == "roll_back"),
-                demo_override=demo_override,
+                demo_override=bool(demo_override or parsed["scenario_context"].get("demo_override")),
                 remediation_adapter=self.config.adapters.remediation,
             ),
             audit_store=self.store,
@@ -1330,12 +1351,14 @@ class IncidentCommandHandler:
                     "run_id": row.get("run_id"),
                     "service": row.get("service") or "payments-api",
                     "plan_id": plan.id,
+                    "plan": plan.model_dump(mode="json"),
                     "action_id": target_action.id,
                     "action": out.action.model_dump(mode="json"),
                     "idempotency_key": idempotency_key,
                     "actor": actor,
                     "role": role,
                     "dry_run": bool(dry_run),
+                    "scenario_context": parsed["scenario_context"],
                 },
             }
             resp: dict[str, Any] = {

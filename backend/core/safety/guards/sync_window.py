@@ -8,6 +8,19 @@ from .base import SafetyContext
 from .self_heal_ownership import _window_end_bst, is_deny_window_active
 
 
+def parse_interval_seconds(raw: str) -> int:
+    s = raw.strip().lower()
+    if s.endswith("ms"):
+        return max(1, int(float(s[:-2]) / 1000))
+    if s.endswith("s") and s[:-1].isdigit():
+        return int(s[:-1])
+    if s.endswith("m") and s[:-1].isdigit():
+        return int(s[:-1]) * 60
+    if s.endswith("h") and s[:-1].isdigit():
+        return int(s[:-1]) * 3600
+    return int(s) if s.isdigit() else 0
+
+
 class SyncWindowGuard:
     id = "sync_window"
 
