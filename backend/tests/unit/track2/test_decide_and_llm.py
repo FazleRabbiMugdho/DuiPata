@@ -8,9 +8,11 @@ import httpx
 import pytest
 
 from adapters.fixtures.loader import load_bundle
+from adapters.reasoning import REGISTRY as REASONING_REGISTRY
+from adapters.reasoning.llm_fallback import FallbackReasoningAdapter
 from adapters.reasoning.llm_groq import GroqReasoningAdapter
 from adapters.reasoning.llm_ollama import OllamaReasoningAdapter
-from adapters.resilience import guard
+from adapters.resilience import CircuitBreaker, guard
 from core.attribute.narrative import generate_narrative, post_check_narrative
 from core.attribute.stage import AttributeStage
 from core.config import ConfigBundle
@@ -270,3 +272,102 @@ def test_narrative_post_check_strips_invented_ids_and_confidence_pct() -> None:
     )
     assert res.source == "rules"
     assert not any("97%" in ln or "SPN-FAKE" in ln for ln in res.lines)
+
+
+def test_fallback_adapter_uses_primary_when_healthy(config: ConfigBundle, monkeypatch) -> None:
+    monkeypatch.setenv("GROQ_API_KEY", "test-key")
+    g_resp = {
+        "model": "llama-3.3-70b-versatile",
+        "choices": [{"message": {"content": '{"hypotheses": []}'}}],
+        "usage": {"prompt_tokens": 30, "completion_tokens": 10},
+    }
+    groq_calls = 0
+    ollama_calls = 0
+
+    def _groq_handler(req):
+        nonlocal groq_calls
+        groq_calls += 1
+        return httpx.Response(200, json=g_resp)
+
+    def _ollama_handler(req):
+        nonlocal ollama_calls
+        ollama_calls += 1
+        return httpx.Response(500)
+
+    fb = FallbackReasoningAdapter(
+        GroqReasoningAdapter(config, transport=httpx.MockTransport(_groq_handler)),
+        OllamaReasoningAdapter(config, transport=httpx.MockTransport(_ollama_handler)),
+        primary_breaker=CircuitBreaker("reasoning:groq", failures=2, window_s=60, open_s=120),
+    )
+    out = fb.propose_attribution({"system_prompt": "test"})
+    assert out.model == "llama-3.3-70b-versatile"
+    assert groq_calls == 1
+    assert ollama_calls == 0
+    assert fb.status()["active_provider"] == "groq"
+    assert fb.status()["active_model"] == "llama-3.3-70b-versatile"
+    assert fb.status()["primary_breaker"] == "closed"
+
+
+def test_fallback_adapter_falls_back_to_ollama_and_trips_primary_breaker(
+    config: ConfigBundle, monkeypatch
+) -> None:
+    monkeypatch.delenv("GROQ_API_KEY", raising=False)
+    o_resp = {
+        "model": "qwen3:8b",
+        "prompt_eval_count": 40,
+        "eval_count": 15,
+        "message": {"content": '{"hypotheses": []}'},
+    }
+    ollama_calls = 0
+
+    def _ollama_handler(req):
+        nonlocal ollama_calls
+        ollama_calls += 1
+        return httpx.Response(200, json=o_resp)
+
+    class _CountingGroq(GroqReasoningAdapter):
+        def __init__(self, cfg: ConfigBundle) -> None:
+            super().__init__(cfg)
+            self.attempts = 0
+
+        def propose_attribution(self, payload):
+            self.attempts += 1
+            return super().propose_attribution(payload)
+
+    groq = _CountingGroq(config)
+    breaker = CircuitBreaker("reasoning:groq", failures=2, window_s=60, open_s=120)
+    fb = FallbackReasoningAdapter(
+        groq,
+        OllamaReasoningAdapter(config, transport=httpx.MockTransport(_ollama_handler)),
+        primary_breaker=breaker,
+    )
+
+    for _ in range(3):
+        out = fb.propose_attribution({"system_prompt": "test"})
+        assert out.model == "qwen3:8b"
+
+    assert breaker.state == "open"
+    assert groq.attempts == 2  # 3rd call skipped Groq once breaker opened
+    assert ollama_calls == 3
+    st = fb.status()
+    assert st["active_provider"] == "ollama"
+    assert st["active_model"] == "qwen3:8b"
+    assert st["primary_breaker"] == "open"
+
+
+def test_fallback_adapter_raises_when_both_fail(config: ConfigBundle, monkeypatch) -> None:
+    monkeypatch.delenv("GROQ_API_KEY", raising=False)
+    fb = FallbackReasoningAdapter(
+        GroqReasoningAdapter(config),
+        OllamaReasoningAdapter(config, transport=httpx.MockTransport(lambda req: httpx.Response(503))),
+    )
+    with pytest.raises(AiUnavailable):
+        fb.propose_plan({"system_prompt": "test"})
+
+
+def test_registry_builds_fallback_adapter_from_config(config: ConfigBundle) -> None:
+    adapter = REASONING_REGISTRY["llm"](config)
+    assert isinstance(adapter, FallbackReasoningAdapter)
+    assert isinstance(adapter.primary, GroqReasoningAdapter)
+    assert isinstance(adapter.fallback, OllamaReasoningAdapter)
+    assert adapter.primary_breaker is not None

@@ -1,7 +1,8 @@
 reasoning:
   adapter: llm                 # llm | rules | fault   (adapters.yaml 'reasoning' wins if they differ)
   llm:
-    provider: ollama           # ollama | groq
+    provider: groq             # ollama | groq
+    fallback_provider: ollama  # optional: ollama | groq | ""
     model: qwen3:8b
     endpoint: http://host.docker.internal:11434
     temperature: 0
