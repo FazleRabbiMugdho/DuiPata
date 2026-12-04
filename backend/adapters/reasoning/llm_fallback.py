@@ -40,7 +40,9 @@ class FallbackReasoningAdapter:
             self._last_used = "primary"
             return out
         except Exception as exc:
-            logger.warning("Primary reasoning adapter failed on %s (%s); falling back to local adapter", method, exc)
+            logger.warning(
+                "Primary reasoning adapter failed on %s (%s); falling back to local adapter", method, exc
+            )
             out = getattr(self.fallback, method)(arg)
             self._last_used = "fallback"
             return out

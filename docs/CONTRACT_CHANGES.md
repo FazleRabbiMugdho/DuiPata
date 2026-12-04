@@ -21,3 +21,6 @@ One line per request: `- [T<n>] <file> <what and why>`.
 - [W2] backend/core/models/attribution.py: `Attribution` gains optional `candidates: list[CourtEntry] = []` and `sources_searched: list[str] = []` (OpenAPI & `schema.d.ts` regenerated). — **APPLIED (Wave 2)**
 - [W2] backend/core/lifecycle.py: added `(State.ATTRIBUTING, Command.CANNOT_PROCEED): State.ESCALATED` so agent budget exhaustion transitions cleanly to `ESCALATED`. — **APPLIED (Wave 2)**
 - [W2] backend/core/ports/changes.py: `ChangeEventPort.list_changes` and `get_revision` accept optional `run_id: str | None = None`; `CorrelateStage` and `AgentLoop` pass `run_id` so Postgres multi-run history never leaks changes across scenarios. — **APPLIED (Wave 2)**
+- [T2] config/agent.yaml add guardrails.injection_patterns (currently read from config/mechanisms.yaml with fallback defaults)
+- [T2] frontend/openapi.json + src/lib/api/schema.d.ts regenerate OpenAPI and types to include Track 2 detail routes (/attribution/detail, /blast-radius/detail, /learning/summary)
+- [T2] backend/api/main.py add https://dui-pata.vercel.app to CORS allow_origins for deployed Vercel frontend
