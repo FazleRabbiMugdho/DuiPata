@@ -10,11 +10,11 @@
     {
       "rule_id": "canary-route",
       "removed": 4242,
-      "explanation": "rollout = canary"
+      "explanation": "removed 4,242 requests: rollout = canary"
     }
   ],
   "sli_without": {
-    "canary-route": 0.9993
+    "canary-route": 0.858
   },
   "single_window_burn": 0.7,
   "windows": [

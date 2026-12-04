@@ -1954,9 +1954,10 @@ export interface operations {
         parameters: {
             query?: {
                 run_id?: string | null;
-                reading?: "corrected" | "part1";
+                reading?: ("corrected" | "part1") | null;
                 history_assumption?: ("sustained" | "clean") | null;
                 objective?: number | null;
+                budgeting?: ("occurrences" | "timeslices") | null;
             };
             header?: {
                 "x-duipata-role"?: string | null;

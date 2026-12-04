@@ -95,10 +95,11 @@ def test_runner_persists_each_stage_in_one_transaction(config, ports, store) -> 
     assert types == ["incident_detected", "stage_completed", "chain_ended"]
 
 
-def test_runner_with_all_stubs_ends_cleanly_at_the_first_stage(config, ports, store) -> None:
-    import wiring
+def test_runner_with_unbuilt_stages_ends_cleanly_at_the_first_stage(config, ports, store) -> None:
+    from core.pipeline import STAGE_ORDER
 
-    ended = PipelineRunner(wiring.build_stages()).run(PipelineContext("RUN-ABCDEFGH", ports, config))
+    runner = PipelineRunner({k: StubStage(k) for k in STAGE_ORDER})
+    ended = runner.run(PipelineContext("RUN-ABCDEFGH", ports, config))
     assert ended == ChainEnded("collect", "stage not built yet")
     assert [e.type for e in store.read("run:RUN-ABCDEFGH")] == ["chain_ended"]
 

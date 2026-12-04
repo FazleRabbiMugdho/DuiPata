@@ -377,12 +377,18 @@
             "in": "query",
             "required": false,
             "schema": {
-              "enum": [
-                "corrected",
-                "part1"
+              "anyOf": [
+                {
+                  "enum": [
+                    "corrected",
+                    "part1"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
               ],
-              "type": "string",
-              "default": "corrected",
               "title": "Reading"
             }
           },
@@ -420,6 +426,26 @@
                 }
               ],
               "title": "Objective"
+            }
+          },
+          {
+            "name": "budgeting",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "occurrences",
+                    "timeslices"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Budgeting"
             }
           },
           {

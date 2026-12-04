@@ -156,8 +156,12 @@ def sli_b_corrected() -> SliResult:
         total=25_758,
         sli=round(25_740 / 25_758, 5),
         error_rate=round(18 / 25_758, 5),
-        exclusions=[ExclusionResult(rule_id="canary-route", removed=4_242, explanation="rollout = canary")],
-        sli_without={"canary-route": round(25_740 / 25_758, 5)},
+        exclusions=[
+            ExclusionResult(
+                rule_id="canary-route", removed=4_242, explanation="removed 4,242 requests: rollout = canary"
+            )
+        ],
+        sli_without={"canary-route": round(1 - 4_260 / 30_000, 6)},
         single_window_burn=0.7,
         windows=w,
         tiers=_tiers(w),
