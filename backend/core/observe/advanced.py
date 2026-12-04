@@ -104,11 +104,21 @@ def observe_advanced_run(
     from .stage import Observed, edge_service
 
     start, end = datetime.fromisoformat(meta["window_start"]), datetime.fromisoformat(meta["window_end"])
+    series: list[Any] = []
+    queries: list[str] = []
     try:
-        res = metrics.query(FixtureQuery(kind="counter", filters={"run_id": run_id}), start, end)
+        for name_ in (
+            adv.REQ,
+            adv.BUCKET,
+            adv.MERCHANT,
+        ):  # by name: the same calls work against a fixture or a live Prometheus
+            res = metrics.query(
+                FixtureQuery(kind="counter", filters={"run_id": run_id, "name": name_}), start, end
+            )
+            series += res.series
+            queries.append(res.query)
     except Exception as exc:  # noqa: BLE001
         raise ReadOnlyMode("telemetry unavailable: the counter source failed", reason=str(exc)[:200]) from exc
-    series = res.series
     name, svc = edge_service(cfg)
     step = int(meta.get("step_seconds") or 60)
     tiers = cfg.slo.burn_rate_ladder
@@ -182,7 +192,7 @@ def observe_advanced_run(
     rts = adv.routes(series, name, tiers, step, obj, svc.min_events_for_paging)
     page_factor = max((t.factor for t in tiers if t.action == "page"), default=14.4)
     det = detect_advanced(sli, lat, mer, page_factor)
-    obs = Observed(sli, [], [], det, gaps, [res.query])
+    obs = Observed(sli, [], [], det, gaps, queries)
     obs.extras = {
         "kind": "advanced",
         "join_note": adv.JOIN_NOTE,

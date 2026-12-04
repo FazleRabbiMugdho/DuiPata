@@ -87,8 +87,10 @@ def windows_over(
 ) -> list[BurnWindow]:
     out = []
     for name in window_names(tiers):
-        n = points_for(parse_duration(name), step)
-        out.append(_burned(window_of(name, sum_increase(err, n), sum_increase(tot, n)), objective))
+        secs = parse_duration(name)
+        out.append(
+            _burned(window_of(name, sum_increase(err, secs=secs), sum_increase(tot, secs=secs)), objective)
+        )
     return out
 
 
@@ -143,8 +145,8 @@ def latency(
     all_s = [s for s in b if s.labels.get("le") == "+Inf"]
     out = []
     for name in window_names(tiers):
-        n = points_for(parse_duration(name), step)
-        good, tot = sum_increase(good_s, n), sum_increase(all_s, n)
+        secs = parse_duration(name)
+        good, tot = sum_increase(good_s, secs=secs), sum_increase(all_s, secs=secs)
         bad = Increase(max(tot.value - good.value, 0.0), tot.points, tot.gaps + good.gaps, 0)
         out.append(_burned(window_of(name, bad, tot), objective))
     return Latency(threshold_ms, le, out, evaluate_tiers(out, tiers))
