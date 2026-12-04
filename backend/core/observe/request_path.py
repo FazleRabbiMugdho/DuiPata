@@ -1,4 +1,5 @@
 """Preferred SLI path: the stored request rows, aggregated by the store (SQL GROUP BY, milliseconds for 30k rows)."""
+
 from __future__ import annotations
 
 from typing import Any
@@ -12,9 +13,13 @@ def load_buckets(store: Any, run_id: str) -> list[Bucket]:
     rows = store.aggregate_requests(run_id, GROUP)
     return [
         Bucket(
-            error=b.bucket["outcome"] != "success", is_canary=bool(b.bucket["is_canary"]),
-            mesh_rejected=bool(b.bucket["mesh_rejected"]), attempt=int(b.bucket["attempt_number"]), count=b.count,
-            route=b.bucket["route"], minute=b.bucket["minute"],
+            error=b.bucket["outcome"] != "success",
+            is_canary=bool(b.bucket["is_canary"]),
+            mesh_rejected=bool(b.bucket["mesh_rejected"]),
+            attempt=int(b.bucket["attempt_number"]),
+            count=b.count,
+            route=b.bucket["route"],
+            minute=b.bucket["minute"],
         )
         for b in rows
     ]

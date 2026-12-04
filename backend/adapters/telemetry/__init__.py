@@ -1,4 +1,5 @@
 """Telemetry adapters. REGISTRY keys are '<port>:<adapter>' because one package serves three ports."""
+
 from .fixture_query import FixtureLogs, FixtureMetrics, FixtureTraces
 
 REGISTRY: dict = {

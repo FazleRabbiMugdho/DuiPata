@@ -1,4 +1,5 @@
 """Edge SLI, budget and burn from stored rows (R1). Pure: it receives counts, never files or a database."""
+
 from __future__ import annotations
 
 from core.config import ExclusionSpec, LadderTier, ServiceSlo
@@ -40,24 +41,40 @@ def compute_sli(
     kt, ke = counts.kept_total, counts.kept_errors
     sli = strategy.sli(good=kt - ke, total=kt, minutes=minutes)
     error_rate = 1.0 - sli
-    without = {r.id: strategy.sli(good=(t := counts.without(r.id))[0] - t[1], total=t[0]) for r in rules if r.enabled}
+    without = {
+        r.id: strategy.sli(good=(t := counts.without(r.id))[0] - t[1], total=t[0]) for r in rules if r.enabled
+    }
     rps = counts.raw_total / data_seconds if data_seconds else 0.0
     windows = compute_windows(ke, kt, data_seconds, objective, tiers, history_assumption)
     tier_results = evaluate_tiers(windows, tiers)
     total_budget = budget_total(service, objective, rps)
     shed = sum(t for rid, (t, _) in counts.removed.items() if _is_rate_limit(exclusion_specs, rid))
     return SliResult(
-        service=service_name, reading=reading, history_assumption=history_assumption,  # type: ignore[arg-type]
-        good=kt - ke, total=kt, sli=round(sli, 6), error_rate=round(error_rate, 6),
-        exclusions=explain_all(rules, counts), sli_without={k: round(v, 6) for k, v in without.items()},
-        single_window_burn=round(burn_of(error_rate, objective), 1), windows=windows, tiers=tier_results,
-        budget=BudgetStatus(total=round(total_budget, 2), consumed=float(ke), remaining=round(total_budget - ke, 2),
-                            consumed_pct=round(ke / total_budget * 100, 2) if total_budget else 0.0),
+        service=service_name,
+        reading=reading,
+        history_assumption=history_assumption,  # type: ignore[arg-type]
+        good=kt - ke,
+        total=kt,
+        sli=round(sli, 6),
+        error_rate=round(error_rate, 6),
+        exclusions=explain_all(rules, counts),
+        sli_without={k: round(v, 6) for k, v in without.items()},
+        single_window_burn=round(burn_of(error_rate, objective), 1),
+        windows=windows,
+        tiers=tier_results,
+        budget=BudgetStatus(
+            total=round(total_budget, 2),
+            consumed=float(ke),
+            remaining=round(total_budget - ke, 2),
+            consumed_pct=round(ke / total_budget * 100, 2) if total_budget else 0.0,
+        ),
         served_by=served_by,  # type: ignore[arg-type]
-        path_agreement=path_agreement, assumption_note=ASSUMPTION_NOTE[history_assumption],
+        path_agreement=path_agreement,
+        assumption_note=ASSUMPTION_NOTE[history_assumption],
         canary_health=None if canary_error_rate is None else round(canary_error_rate, 4),
         shed_rate=round(shed / counts.raw_total, 4) if counts.raw_total else 0.0,
-        config_snapshot_id=snapshot_id, evidence_label=evidence_label,  # type: ignore[arg-type]
+        config_snapshot_id=snapshot_id,
+        evidence_label=evidence_label,  # type: ignore[arg-type]
     )
 
 

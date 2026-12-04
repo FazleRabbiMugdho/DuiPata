@@ -1,0 +1,128 @@
+from __future__ import annotations
+
+import pytest
+import yaml
+from fastapi.testclient import TestClient
+
+import wiring
+from adapters.fixtures.loader import load_bundle
+from api import t1_service
+from api.main import create_app
+from core.models.ids import new_run_id
+from core.pipeline import PipelineContext, PipelineRunner
+
+
+@pytest.fixture()
+def env(config, monkeypatch, tmp_path):
+    app = wiring.build_app(config, overrides={"audit_store": "sqlite_test", "clock": "fixture"})
+    monkeypatch.setattr(wiring, "_app", app)
+    t1_service._CACHE.clear()
+    monkeypatch.setattr(wiring, "config_dir", lambda: tmp_path)
+    return app, TestClient(create_app())
+
+
+def replay(app, scenario="A", reading="corrected"):
+    ctx = PipelineContext(run_id=new_run_id(), ports=app.ports, config=app.config)
+    ctx.scratch["bundle"] = load_bundle(scenario, reading)
+    stages = wiring.build_stages()
+    PipelineRunner({k: stages[k] for k in ("collect", "observe")}).run(ctx)
+    return ctx
+
+
+def test_sli_endpoint_returns_the_oracle(env) -> None:
+    app, c = env
+    ctx = replay(app)
+    r = c.get("/sli/payments-api", params={"run_id": ctx.run_id})
+    assert r.status_code == 200
+    j = r.json()
+    assert (
+        j["single_window_burn"] == 142.0
+        and j["budget"]["consumed_pct"] == 1.64
+        and j["config_snapshot_id"].startswith("CFG-SNAP-")
+        and j["evidence_label"] == "measured"
+    )
+
+
+def test_latest_run_is_the_default_and_unknown_service_is_404(env) -> None:
+    app, c = env
+    assert c.get("/sli/payments-api").json()["error"] == "NOT_FOUND"
+    replay(app)
+    assert c.get("/sli/payments-api").status_code == 200
+    r = c.get("/sli/nope")
+    assert r.status_code == 404 and r.json()["detail"]["kind"] == "service"
+
+
+def test_objective_override_previews_without_saving(env) -> None:
+    app, c = env
+    replay(app)
+    j = c.get("/sli/payments-api", params={"objective": 0.99}).json()
+    assert j["single_window_burn"] == 14.2 and [t["fired"] for t in j["tiers"]] == [False, True, True, True]
+    assert c.get("/sli/payments-api").json()["single_window_burn"] == 142.0  # not saved
+
+
+def test_put_slo_recomputes_open_incidents_without_reingesting(env) -> None:
+    app, c = env
+    ctx = replay(app)
+    store = app.ports.audit_store
+    rows_before = (len(store.req[ctx.run_id]), sum(len(v) for v in store.obs.values()))
+    doc = yaml.safe_load(c.get("/slo").json()["yaml"])
+    doc["services"]["payments-api"]["objective"] = 0.99
+    r = c.put(
+        "/slo",
+        json={"yaml": yaml.safe_dump(doc), "rationale": "preview"},
+        headers={"X-DuiPata-Role": "platform-engineer"},
+    )
+    assert r.status_code == 200 and r.json()["recomputed_incidents"] == [ctx.incident_id]
+    assert (len(store.req[ctx.run_id]), sum(len(v) for v in store.obs.values())) == rows_before
+    ev = [e for e in store.read(f"incident:{ctx.incident_id}") if e.type == "indicator_computed"][-1]
+    assert (
+        ev.payload["sli"]["single_window_burn"] == 14.2 and ev.config_snapshot_id == r.json()["snapshot_id"]
+    )
+    j = c.get("/sli/payments-api").json()
+    assert j["single_window_burn"] == 14.2 and [t["fired"] for t in j["tiers"]][:2] == [False, True]
+    assert c.get("/slo").json()["config"]["services"]["payments-api"]["objective"] == 0.99
+
+
+def test_put_slo_is_platform_engineer_only_and_validates(env) -> None:
+    app, c = env
+    replay(app)
+    body = {"yaml": c.get("/slo").json()["yaml"]}
+    assert c.put("/slo", json=body).status_code == 403
+    r = c.put("/slo", json={"yaml": "services: nope"}, headers={"X-DuiPata-Role": "platform-engineer"})
+    assert r.status_code == 422 and r.json()["error"] == "VALIDATION_FAILED"
+    assert (
+        c.get("/slo").json()["config"]["services"]["payments-api"]["objective"] == 0.999
+    )  # nothing was saved
+
+
+def test_reading_toggle_collects_the_other_reading_once(env) -> None:
+    app, c = env
+    ctx = replay(app, "B", "corrected")
+    a = c.get("/sli/payments-api", params={"run_id": ctx.run_id, "reading": "part1"}).json()
+    assert a["reading"] == "part1" and a["single_window_burn"] == 7.0
+    n = len(app.ports.audit_store.req)
+    b = c.get("/sli/payments-api", params={"run_id": ctx.run_id, "reading": "part1"}).json()
+    assert len(app.ports.audit_store.req) == n and b == a
+    assert (
+        c.get("/sli/payments-api", params={"run_id": ctx.run_id, "reading": "corrected"}).json()[
+            "single_window_burn"
+        ]
+        == 0.7
+    )
+
+
+def test_services_and_observations(env) -> None:
+    app, c = env
+    ctx = replay(app)
+    svcs = {s["name"]: s for s in c.get("/services").json()}
+    assert (
+        svcs["payments-api"]["objective"] == 0.999
+        and svcs["fx-rates-cache"]["edge_path"] is False
+        and svcs["ledger-service"]["owner"] == "TEAM-LEDGER"
+    )
+    page = c.get("/observations", params={"run_id": ctx.run_id, "kind": "request", "limit": 3}).json()
+    assert len(page["items"]) == 3 and page["next_offset"] == 3 and page["items"][0]["id"] == "REQ-00001"
+    assert c.get("/observations", params={"run_id": ctx.run_id, "kind": "metric", "limit": 50}).json()[
+        "items"
+    ]
+    assert c.get("/observations", params={"run_id": "RUN-AAAAAAAA"}).status_code == 404

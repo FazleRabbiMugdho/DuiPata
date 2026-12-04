@@ -19,7 +19,9 @@ class World:
     bundle: object
 
     def observe(self, **kw):
-        return observe_run(store=self.store, metrics=self.app.ports.metrics, cfg=self.app.config, run_id=self.run_id, **kw)
+        return observe_run(
+            store=self.store, metrics=self.app.ports.metrics, cfg=self.app.config, run_id=self.run_id, **kw
+        )
 
 
 @pytest.fixture()

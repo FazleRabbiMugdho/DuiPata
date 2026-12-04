@@ -2,6 +2,7 @@
 
 Every answer carries `query` rendered in the real query language, so an evidence link can show what to run.
 """
+
 from __future__ import annotations
 
 from datetime import datetime
@@ -14,7 +15,9 @@ from core.ports.types import FixtureQuery, LogResult, MetricResult, TraceResult
 def _filters(q: str | FixtureQuery) -> dict[str, Any]:
     if isinstance(q, FixtureQuery):
         return dict(q.filters)
-    raise ValueError("the fixture adapter takes a FixtureQuery; PromQL/LogQL/TraceQL text needs the live adapter")
+    raise ValueError(
+        "the fixture adapter takes a FixtureQuery; PromQL/LogQL/TraceQL text needs the live adapter"
+    )
 
 
 def promql(name: str, labels: dict[str, str], absent: list[str], start: datetime, end: datetime) -> str:
@@ -41,7 +44,7 @@ class FixtureMetrics:
             if any(s.labels.get(k) != v for k, v in labels.items()) or any(k in s.labels for k in absent):
                 continue
             out.append(s)
-        return MetricResult(series=out, query=promql(want or "{__name__=~\".+\"}", labels, absent, start, end))
+        return MetricResult(series=out, query=promql(want or '{__name__=~".+"}', labels, absent, start, end))
 
     def _run(self, q: Any) -> str:
         raise ValueError("a fixture metric query needs run_id in its filters")
@@ -75,7 +78,10 @@ class FixtureTraces:
         self.run_id: str | None = None
 
     def _spans(self, run_id: str) -> list[TraceSpan]:
-        return [TraceSpan.model_validate(r["payload"]) for r in self.store.query_observations(run_id, "span", {"limit": 5000})]
+        return [
+            TraceSpan.model_validate(r["payload"])
+            for r in self.store.query_observations(run_id, "span", {"limit": 5000})
+        ]
 
     def get_trace(self, trace_id: str, run_id: str | None = None) -> TraceResult:
         spans = [s for s in self._spans(run_id or self.run_id or "") if s.trace_id == trace_id]

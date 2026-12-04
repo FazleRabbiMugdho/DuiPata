@@ -2,6 +2,7 @@
 
 Recomputes from stored rows only. It never re-ingests, so changing the objective in config is a cheap recompute.
 """
+
 from __future__ import annotations
 
 from datetime import datetime
@@ -38,7 +39,11 @@ def _dt(s: str) -> datetime:
 
 def not_ready_pods(metrics: Any, run_id: str, start: datetime, end: datetime) -> list[str]:
     try:
-        res = metrics.query(FixtureQuery(kind="metric", filters={"run_id": run_id, "name": "kube_pod_status_ready"}), start, end)
+        res = metrics.query(
+            FixtureQuery(kind="metric", filters={"run_id": run_id, "name": "kube_pod_status_ready"}),
+            start,
+            end,
+        )
     except Exception:  # noqa: BLE001  (a missing signal is a gap, not a failure)
         return []
     return [s.labels.get("pod", "?") for s in res.series if s.points and s.points[-1].value == 0]
@@ -47,13 +52,36 @@ def not_ready_pods(metrics: Any, run_id: str, start: datetime, end: datetime) ->
 class Observed:
     """The result of one Observe computation, reusable by the API for on-demand recompute."""
 
-    def __init__(self, sli: SliResult, buckets: list, rules: list, detection: Detection | None, gaps: list[dict[str, str]], queries: list[str]) -> None:
-        self.sli, self.buckets, self.rules, self.detection, self.gaps, self.queries = sli, buckets, rules, detection, gaps, queries
+    def __init__(
+        self,
+        sli: SliResult,
+        buckets: list,
+        rules: list,
+        detection: Detection | None,
+        gaps: list[dict[str, str]],
+        queries: list[str],
+    ) -> None:
+        self.sli, self.buckets, self.rules, self.detection, self.gaps, self.queries = (
+            sli,
+            buckets,
+            rules,
+            detection,
+            gaps,
+            queries,
+        )
 
 
 def observe_run(
-    *, store: Any, metrics: Any, cfg: ConfigBundle, run_id: str, reading: str | None = None, history: str | None = None,
-    objective: float | None = None, budgeting: str | None = None, metrics_fail_ok: bool = True,
+    *,
+    store: Any,
+    metrics: Any,
+    cfg: ConfigBundle,
+    run_id: str,
+    reading: str | None = None,
+    history: str | None = None,
+    objective: float | None = None,
+    budgeting: str | None = None,
+    metrics_fail_ok: bool = True,
 ) -> Observed:
     meta = store.platform_state_get(f"run_meta:{run_id}")
     if not meta:
@@ -76,18 +104,26 @@ def observe_run(
     except ReadOnlyMode:
         raise
     except Exception as exc:  # noqa: BLE001  (preferred path failed: try the backup)
-        gaps.append({"kind": "path_failed", "what": "request path unavailable", "why": f"{type(exc).__name__}: {exc}"})
+        gaps.append(
+            {"kind": "path_failed", "what": "request path unavailable", "why": f"{type(exc).__name__}: {exc}"}
+        )
 
     met: metric_path.MetricPathResult | None = None
     try:
-        met = metric_path.compute_counts(metrics, run_id, name, svc.measured_at or "gateway-edge", rules, start, end)
+        met = metric_path.compute_counts(
+            metrics, run_id, name, svc.measured_at or "gateway-edge", rules, start, end
+        )
     except Exception as exc:  # noqa: BLE001
-        gaps.append({"kind": "path_failed", "what": "metric path unavailable", "why": f"{type(exc).__name__}: {exc}"})
+        gaps.append(
+            {"kind": "path_failed", "what": "metric path unavailable", "why": f"{type(exc).__name__}: {exc}"}
+        )
 
     if req_counts is None and met is None:
         raise ReadOnlyMode("telemetry unavailable on both paths", gaps=gaps)
 
-    used, served = (req_counts, "primary") if req_counts is not None else (met.counts if met else None, "backup")
+    used, served = (
+        (req_counts, "primary") if req_counts is not None else (met.counts if met else None, "backup")
+    )
     assert used is not None
     if met:
         queries += met.queries
@@ -96,10 +132,24 @@ def observe_run(
     minutes = None
     if (objective is None and svc.budgeting_method == "timeslices") or budgeting == "timeslices":
         minutes = request_path.minute_slices(buckets, lambda b: not any(r.matches(b) for r in rules))
-    cn, ce = (sum(b.count for b in buckets if b.is_canary), sum(b.count for b in buckets if b.is_canary and b.error))
-    args = dict(service_name=name, service=svc, exclusion_specs=cfg.slo.exclusions, tiers=cfg.slo.burn_rate_ladder, data_seconds=data_seconds,
-                snapshot_id=cfg.snapshot_id, reading=reading, history_assumption=history, objective_override=objective,
-                method_override=budgeting, minutes=minutes, canary_error_rate=(ce / cn if cn else None))
+    cn, ce = (
+        sum(b.count for b in buckets if b.is_canary),
+        sum(b.count for b in buckets if b.is_canary and b.error),
+    )
+    args = dict(
+        service_name=name,
+        service=svc,
+        exclusion_specs=cfg.slo.exclusions,
+        tiers=cfg.slo.burn_rate_ladder,
+        data_seconds=data_seconds,
+        snapshot_id=cfg.snapshot_id,
+        reading=reading,
+        history_assumption=history,
+        objective_override=objective,
+        method_override=budgeting,
+        minutes=minutes,
+        canary_error_rate=(ce / cn if cn else None),
+    )
     sli = compute_sli(counts=used, served_by=served, **args)
 
     if met and req_counts is not None:
@@ -107,13 +157,31 @@ def observe_run(
         ok, diff = metric_path.agree(sli.sli, other.sli, cfg.slo.dual_path_tolerance_pp)
         sli = sli.model_copy(update={"path_agreement": ok})
         if not ok:
-            gaps.append({"kind": "paths_disagree", "what": f"request path and metric path disagree by {diff} pp", "why": "an exclusion or a series differs between the two paths"})
+            gaps.append(
+                {
+                    "kind": "paths_disagree",
+                    "what": f"request path and metric path disagree by {diff} pp",
+                    "why": "an exclusion or a series differs between the two paths",
+                }
+            )
     elif met is None and req_counts is not None:
         sli = sli.model_copy(update={"path_agreement": False})
-        gaps.append({"kind": "backup_unavailable", "what": "metric path unavailable", "why": "served by the request path alone"})
+        gaps.append(
+            {
+                "kind": "backup_unavailable",
+                "what": "metric path unavailable",
+                "why": "served by the request path alone",
+            }
+        )
 
-    det = detect(sli, objective=objective if objective is not None else svc.objective, buckets=buckets, rules=rules,
-                 not_ready_pods=not_ready_pods(metrics, run_id, start, end), min_events=svc.min_events_for_paging)
+    det = detect(
+        sli,
+        objective=objective if objective is not None else svc.objective,
+        buckets=buckets,
+        rules=rules,
+        not_ready_pods=not_ready_pods(metrics, run_id, start, end),
+        min_events=svc.min_events_for_paging,
+    )
     return Observed(sli, buckets, rules, det, gaps, queries)
 
 
@@ -123,35 +191,74 @@ class ObserveStage:
     def run(self, ctx: PipelineContext) -> StageResult | ChainEnded:
         store = ctx.ports.audit_store
         cfg: ConfigBundle = ctx.config
-        if ctx.scratch.get("kind") == "advanced" or (store.platform_state_get(f"run_meta:{ctx.run_id}") or {}).get("kind") in ("advanced", "variant"):
+        if ctx.scratch.get("kind") == "advanced" or (
+            store.platform_state_get(f"run_meta:{ctx.run_id}") or {}
+        ).get("kind") in ("advanced", "variant"):
             from .advanced import observe_advanced  # Part II evaluator (Prompt 3)
 
             return observe_advanced(ctx)
         try:
             obs = observe_run(store=store, metrics=ctx.ports.metrics, cfg=cfg, run_id=ctx.run_id)
         except ReadOnlyMode as exc:
-            ev = make_event("source_status_changed", f"run:{ctx.run_id}", {"run_id": ctx.run_id, "source": "telemetry", "status": "DOWN", "note": str(exc)}, config_snapshot_id=ctx.config_snapshot_id)
+            ev = make_event(
+                "source_status_changed",
+                f"run:{ctx.run_id}",
+                {"run_id": ctx.run_id, "source": "telemetry", "status": "DOWN", "note": str(exc)},
+                config_snapshot_id=ctx.config_snapshot_id,
+            )
             return ChainEnded(self.name, "telemetry unavailable on both paths; read-only", [ev])
         except ObserveError as exc:
             return ChainEnded(self.name, str(exc))
 
         name, _ = edge_service(cfg)
-        payload = {"run_id": ctx.run_id, "service": name, "sli": obs.sli.model_dump(mode="json"), "gaps": obs.gaps, "queries": obs.queries,
-                   "note": f"SLI {obs.sli.sli:.4%}, burn {obs.sli.single_window_burn:g}×"}
+        payload = {
+            "run_id": ctx.run_id,
+            "service": name,
+            "sli": obs.sli.model_dump(mode="json"),
+            "gaps": obs.gaps,
+            "queries": obs.queries,
+            "note": f"SLI {obs.sli.sli:.4%}, burn {obs.sli.single_window_burn:g}×",
+        }
         if obs.detection is None:
-            ev = make_event("indicator_computed", f"run:{ctx.run_id}", payload, config_snapshot_id=ctx.config_snapshot_id, decision_source="rule_decided")
+            ev = make_event(
+                "indicator_computed",
+                f"run:{ctx.run_id}",
+                payload,
+                config_snapshot_id=ctx.config_snapshot_id,
+                decision_source="rule_decided",
+            )
             return ChainEnded(self.name, "nothing user-visible is burning", [ev])
         iid = new_incident_id()
         meta = ctx.ports.audit_store.platform_state_get(f"run_meta:{ctx.run_id}") or {}
         stream = incident_stream(iid)
-        det = make_event("incident_detected", stream, {
-            "incident_id": iid, "run_id": ctx.run_id, "scenario": meta.get("scenario"), "service": name,
-            "summary": f"{name} user-visible error rate {obs.sli.error_rate:.2%}, burn {obs.sli.single_window_burn:g}×",
-            "severity": obs.detection.severity, "severity_reason": obs.detection.reason, "subset": obs.detection.subset,
-            "autonomy_level": cfg.agent.autonomy.default, "note": obs.detection.reason,
-        }, config_snapshot_id=ctx.config_snapshot_id, decision_source="rule_decided")
-        ind = make_event("indicator_computed", stream, {**payload, "incident_id": iid}, config_snapshot_id=ctx.config_snapshot_id, decision_source="rule_decided")
-        return StageResult(events=[det, ind], scratch={"incident_id": iid, "state": "DETECTED", "sli": obs.sli})
+        det = make_event(
+            "incident_detected",
+            stream,
+            {
+                "incident_id": iid,
+                "run_id": ctx.run_id,
+                "scenario": meta.get("scenario"),
+                "service": name,
+                "summary": f"{name} user-visible error rate {obs.sli.error_rate:.2%}, burn {obs.sli.single_window_burn:g}×",
+                "severity": obs.detection.severity,
+                "severity_reason": obs.detection.reason,
+                "subset": obs.detection.subset,
+                "autonomy_level": cfg.agent.autonomy.default,
+                "note": obs.detection.reason,
+            },
+            config_snapshot_id=ctx.config_snapshot_id,
+            decision_source="rule_decided",
+        )
+        ind = make_event(
+            "indicator_computed",
+            stream,
+            {**payload, "incident_id": iid},
+            config_snapshot_id=ctx.config_snapshot_id,
+            decision_source="rule_decided",
+        )
+        return StageResult(
+            events=[det, ind], scratch={"incident_id": iid, "state": "DETECTED", "sli": obs.sli}
+        )
 
 
 STAGE = ObserveStage()

@@ -1,4 +1,5 @@
 """§1.7 numeric oracles, reproduced from stored rows (never hard-coded in logic)."""
+
 from __future__ import annotations
 
 import copy
@@ -12,7 +13,11 @@ def rule(sli, rid):
 
 def test_a_is_142x_and_spends_1_64_percent_of_the_budget(make_world) -> None:
     sli = make_world("A").observe().sli
-    assert (sli.good, sli.total) == (25_740, 30_000) and sli.error_rate == 0.142 and sli.single_window_burn == 142.0
+    assert (
+        (sli.good, sli.total) == (25_740, 30_000)
+        and sli.error_rate == 0.142
+        and sli.single_window_burn == 142.0
+    )
     assert sli.budget.total == 259_200 and sli.budget.consumed == 4_260 and sli.budget.consumed_pct == 1.64
     assert [t.fired for t in sli.tiers] == [True, True, True, True]
     assert [t.action for t in sli.tiers] == ["page", "page", "ticket", "ticket"]
@@ -27,14 +32,21 @@ def test_a_at_99_percent_is_14_2x_tier1_off_tier2_on(make_world) -> None:
 
 def test_a_clean_history_one_hour_window_is_11_8x(make_world) -> None:
     sli = make_world("A").observe(history="clean").sli
-    assert {w.window: w.burn for w in sli.windows}["1h"] == 11.8 and {w.window: w.burn for w in sli.windows}["5m"] == 142.0
+    assert {w.window: w.burn for w in sli.windows}["1h"] == 11.8 and {w.window: w.burn for w in sli.windows}[
+        "5m"
+    ] == 142.0
     assert not sli.tiers[0].fired and "§17 #5" in sli.assumption_note
 
 
-@pytest.mark.parametrize(("reading", "removed", "kept_err", "kept", "burn"), [("part1", 4_080, 181, 25_920, 7.0), ("corrected", 4_242, 18, 25_758, 0.7)])
+@pytest.mark.parametrize(
+    ("reading", "removed", "kept_err", "kept", "burn"),
+    [("part1", 4_080, 181, 25_920, 7.0), ("corrected", 4_242, 18, 25_758, 0.7)],
+)
 def test_b_canary_is_excluded(make_world, reading, removed, kept_err, kept, burn) -> None:
     sli = make_world("B", reading).observe().sli
-    assert rule(sli, "canary-route").removed == removed and sli.total == kept and sli.budget.consumed == kept_err
+    assert (
+        rule(sli, "canary-route").removed == removed and sli.total == kept and sli.budget.consumed == kept_err
+    )
     assert sli.single_window_burn == burn
     assert "rollout = canary" in rule(sli, "canary-route").explanation
 
@@ -55,14 +67,18 @@ def test_c_rate_limit_is_excluded_and_shed_is_30_percent(make_world) -> None:
 
 def test_d_retries_are_excluded_and_burn_is_40x(make_world) -> None:
     o = make_world("D").observe()
-    assert rule(o.sli, "retried-attempt").removed == 2_400 and o.sli.total == 30_000 and o.sli.error_rate == 0.04
+    assert (
+        rule(o.sli, "retried-attempt").removed == 2_400 and o.sli.total == 30_000 and o.sli.error_rate == 0.04
+    )
     assert o.sli.single_window_burn == 40.0 and o.detection.severity == "SEV-1"
 
 
 def test_e_is_below_burn_but_a_not_ready_pod_makes_it_sev2(make_world) -> None:
     o = make_world("E").observe()
     assert o.sli.single_window_burn == 0.4 and not any(t.fired for t in o.sli.tiers)
-    assert o.detection.severity == "SEV-2" and "payments-api-7d9f8c6b5-x4k2p" in o.detection.reason  # named from the series, not from the code
+    assert (
+        o.detection.severity == "SEV-2" and "payments-api-7d9f8c6b5-x4k2p" in o.detection.reason
+    )  # named from the series, not from the code
 
 
 @pytest.mark.parametrize("sid", ["F", "G"])
@@ -87,7 +103,11 @@ def test_sli_without_each_rule_and_toggling_a_rule_moves_its_rows_back(make_worl
     cfg = copy.deepcopy(config)
     cfg.slo.exclusions[0].enabled = False
     off = make_world("B", "corrected", cfg=cfg).observe().sli
-    assert rule(off, "canary-route").removed == 0 and off.total == 30_000 and "disabled" in rule(off, "canary-route").explanation
+    assert (
+        rule(off, "canary-route").removed == 0
+        and off.total == 30_000
+        and "disabled" in rule(off, "canary-route").explanation
+    )
     assert off.error_rate == pytest.approx(4_260 / 30_000)
     assert sli.sli_without["canary-route"] == pytest.approx(off.sli)
 

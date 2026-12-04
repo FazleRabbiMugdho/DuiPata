@@ -1,4 +1,5 @@
 """The multi-window burn ladder (R1, §16 FAQ). A tier fires only when BOTH its long and short window burn >= factor."""
+
 from __future__ import annotations
 
 from core.config import LadderTier
@@ -44,7 +45,15 @@ def compute_windows(
             wt = int(rps * secs)
             we = errors
             rate = errors / wt
-        out.append(BurnWindow(window=w, error_rate=round(rate, 6), burn=round(burn_of(rate, objective), 1), good=wt - we, total=wt))
+        out.append(
+            BurnWindow(
+                window=w,
+                error_rate=round(rate, 6),
+                burn=round(burn_of(rate, objective), 1),
+                good=wt - we,
+                total=wt,
+            )
+        )
     return out
 
 
@@ -53,6 +62,16 @@ def evaluate_tiers(windows: list[BurnWindow], tiers: list[LadderTier]) -> list[T
     out = []
     for t in tiers:
         lb, sb = by[t.long].burn, by[t.short].burn
-        out.append(TierDecision(tier=t.tier, long=t.long, short=t.short, factor=t.factor, long_burn=lb, short_burn=sb,
-                                fired=lb >= t.factor and sb >= t.factor, action=t.action))
+        out.append(
+            TierDecision(
+                tier=t.tier,
+                long=t.long,
+                short=t.short,
+                factor=t.factor,
+                long_burn=lb,
+                short_burn=sb,
+                fired=lb >= t.factor and sb >= t.factor,
+                action=t.action,
+            )
+        )
     return out

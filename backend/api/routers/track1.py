@@ -11,8 +11,11 @@ from typing import Annotated, Any, Literal
 from fastapi import APIRouter, Depends
 from fastapi.responses import PlainTextResponse
 
+import wiring
 from core.models import AlertStatus, HealthSnapshot, SliResult, SourceStatus
+from core.models.errors import NotFound, ValidationFailed
 
+from .. import t1_service as t1
 from ..deps import Caller, caller, require_permission
 from ..errors import not_built
 from ..schemas import (
@@ -26,16 +29,45 @@ router = APIRouter()
 TRACK = 1
 
 
+def _jsonable(d: dict[str, Any]) -> dict[str, Any]:
+    from fastapi.encoders import jsonable_encoder
+
+    return jsonable_encoder(d)
+
+
 @router.get("/services", response_model=list[ServiceInfo], summary="Directory, owner, edge-path membership")
 def list_services(*, who: Annotated[Caller, Depends(caller)]) -> list[ServiceInfo]:
-    raise not_built(TRACK, "GET /services")
+    app = wiring.get_app()
+    store, cfg = app.ports.audit_store, t1.active_config(app)
+    rid = t1.latest_run(store)
+    ctx = (t1.run_meta(store, rid).get("context") or {}) if rid else {}
+    known = {x["id"]: x for x in (ctx.get("services") or [])}
+    names = list(dict.fromkeys([*cfg.slo.services, *known]))
+    return [
+        ServiceInfo(
+            name=n,
+            owner=known.get(n, {}).get("owner"),
+            edge_path=bool(
+                known.get(n, {}).get("edge_path", n in cfg.slo.services and cfg.slo.services[n].edge_path)
+            ),
+            objective=cfg.slo.services[n].objective if n in cfg.slo.services else None,
+        )
+        for n in names
+    ]
 
 
 @router.get(
     "/slo", response_model=dict[str, Any], summary="Objectives, windows, exclusions, ladder, page thresholds"
 )
 def get_slo(*, who: Annotated[Caller, Depends(caller)]) -> dict[str, Any]:
-    raise not_built(TRACK, "GET /slo")
+    app = wiring.get_app()
+    cfg = t1.active_config(app)
+    return {
+        "snapshot_id": cfg.snapshot_id,
+        "slo_snapshot_id": cfg.snapshots["slo"].id,
+        "yaml": cfg.snapshots["slo"].yaml,
+        "config": cfg.slo.model_dump(mode="json"),
+    }
 
 
 @router.put(
@@ -45,7 +77,12 @@ def get_slo(*, who: Annotated[Caller, Depends(caller)]) -> dict[str, Any]:
     dependencies=[Depends(require_permission("edit_slo"))],
 )
 def put_slo(*, body: SloPut, who: Annotated[Caller, Depends(caller)]) -> dict[str, Any]:
-    raise not_built(TRACK, "PUT /slo")
+    from pydantic import ValidationError
+
+    try:
+        return t1.save_slo(wiring.get_app(), body.yaml, who.actor, who.role)
+    except (ValidationError, ValueError) as exc:
+        raise ValidationFailed("slo.yaml is not valid", field="yaml", errors=str(exc)[:600]) from exc
 
 
 @router.get(
@@ -57,12 +94,21 @@ def get_sli(
     *,
     service: str,
     run_id: str | None = None,
-    reading: Literal["corrected", "part1"] = "corrected",
+    reading: Literal["corrected", "part1"] | None = None,
     history_assumption: Literal["sustained", "clean"] | None = None,
     objective: float | None = None,
+    budgeting: Literal["occurrences", "timeslices"] | None = None,
     who: Annotated[Caller, Depends(caller)],
 ) -> SliResult:
-    raise not_built(TRACK, "GET /sli/{service}")
+    app = wiring.get_app()
+    cfg = t1.active_config(app)
+    if service not in cfg.slo.services:
+        raise NotFound(f"no SLO is configured for '{service}'", kind="service", id=service)
+    rid = t1.resolve_run(app.ports.audit_store, run_id, reading)
+    obs, _ = t1.compute(
+        app, rid, reading=reading, history=history_assumption, objective=objective, budgeting=budgeting
+    )
+    return obs.sli
 
 
 @router.get("/observations", response_model=Page, summary="Request rows (paged), metrics, logs, spans")
@@ -76,7 +122,21 @@ def list_observations(
     limit: int = 100,
     who: Annotated[Caller, Depends(caller)],
 ) -> Page:
-    raise not_built(TRACK, "GET /observations")
+    store = wiring.get_app().ports.audit_store
+    rid = run_id
+    t1.run_meta(store, rid)
+    flt: dict[str, Any] = {"offset": offset, "limit": limit}
+    if start:
+        flt["start"] = start
+    if end:
+        flt["end"] = end
+    rows = store.query_observations(rid, kind, flt)
+    items = [{**r, **({"ts": r["ts"].isoformat()} if r.get("ts") else {})} for r in rows]
+    return Page(
+        items=[_jsonable(i) for i in items],
+        total=len(items) + offset,
+        next_offset=offset + limit if len(items) == limit else None,
+    )
 
 
 @router.post(

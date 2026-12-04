@@ -3,6 +3,7 @@
 A request row is removed by the FIRST enabled rule that matches it, in config order, so the per-rule counts add up
 to exactly what was removed. A disabled rule removes nothing and says so.
 """
+
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -31,7 +32,9 @@ class ExclusionRule:
     def __init__(self, spec: ExclusionSpec) -> None:
         unknown = set(spec.match) - _KNOWN
         if unknown:
-            raise ValueError(f"exclusion '{spec.id}': unknown match key(s) {sorted(unknown)}; known: {sorted(_KNOWN)}")
+            raise ValueError(
+                f"exclusion '{spec.id}': unknown match key(s) {sorted(unknown)}; known: {sorted(_KNOWN)}"
+            )
         self.spec = spec
 
     @property
@@ -105,4 +108,9 @@ def count_buckets(buckets: list[Bucket], rules: list[ExclusionRule]) -> RuleCoun
 
 
 def explain_all(rules: list[ExclusionRule], counts: RuleCounts) -> list[ExclusionResult]:
-    return [ExclusionResult(rule_id=r.id, removed=counts.removed[r.id][0], explanation=r.explain(counts.removed[r.id][0])) for r in rules]
+    return [
+        ExclusionResult(
+            rule_id=r.id, removed=counts.removed[r.id][0], explanation=r.explain(counts.removed[r.id][0])
+        )
+        for r in rules
+    ]

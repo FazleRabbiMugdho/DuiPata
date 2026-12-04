@@ -1,4 +1,5 @@
 """Incident detection (§2.2): a tier fires, or a subset breaches while the user-visible SLI does not."""
+
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -33,8 +34,15 @@ def canary_rate(buckets: list[Bucket]) -> tuple[int, int]:
     return n, e
 
 
-def detect(sli: SliResult, *, objective: float, buckets: list[Bucket], rules: list[ExclusionRule],
-           not_ready_pods: list[str], min_events: int) -> Detection | None:
+def detect(
+    sli: SliResult,
+    *,
+    objective: float,
+    buckets: list[Bucket],
+    rules: list[ExclusionRule],
+    not_ready_pods: list[str],
+    min_events: int,
+) -> Detection | None:
     fired = [t for t in sli.tiers if t.fired]
     pages = [t for t in fired if t.action == "page"]
     if pages:
@@ -42,14 +50,29 @@ def detect(sli: SliResult, *, objective: float, buckets: list[Bucket], rules: li
         return Detection("SEV-1", f"burn {t.long_burn:g}× ≥ {t.factor:g}× on {t.long}/{t.short}")
     if fired:
         t = max(fired, key=lambda x: x.factor)
-        return Detection("SEV-3", f"below page threshold; ticket (burn {t.long_burn:g}× ≥ {t.factor:g}× on {t.long}/{t.short})")
+        return Detection(
+            "SEV-3",
+            f"below page threshold; ticket (burn {t.long_burn:g}× ≥ {t.factor:g}× on {t.long}/{t.short})",
+        )
     allowed = 1.0 - objective
     n, e = canary_rate(buckets)
     if n >= min_events and e / n > allowed:
-        return Detection("SEV-2", f"canary subset failing: {e:,} of {n:,} canary requests ({e / n:.1%}) while users see {sli.error_rate:.2%}", "canary")
+        return Detection(
+            "SEV-2",
+            f"canary subset failing: {e:,} of {n:,} canary requests ({e / n:.1%}) while users see {sli.error_rate:.2%}",
+            "canary",
+        )
     if not_ready_pods:
-        return Detection("SEV-2", f"pod not ready: {', '.join(sorted(not_ready_pods))}; users see {sli.error_rate:.2%}, inside the objective", "pod")
+        return Detection(
+            "SEV-2",
+            f"pod not ready: {', '.join(sorted(not_ready_pods))}; users see {sli.error_rate:.2%}, inside the objective",
+            "pod",
+        )
     for route, (t, er) in sorted(route_rates(buckets, rules).items()):
         if t >= min_events and er / t > allowed and sli.error_rate <= allowed:
-            return Detection("SEV-2", f"route {route} failing: {er:,} of {t:,} ({er / t:.1%}) while the service total is inside the objective", f"route:{route}")
+            return Detection(
+                "SEV-2",
+                f"route {route} failing: {er:,} of {t:,} ({er / t:.1%}) while the service total is inside the objective",
+                f"route:{route}",
+            )
     return None

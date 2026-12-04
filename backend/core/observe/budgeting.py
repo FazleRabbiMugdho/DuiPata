@@ -1,4 +1,5 @@
 """Budgeting method (R8, Strategy): Occurrences or Timeslices, chosen by config only."""
+
 from __future__ import annotations
 
 from typing import Literal, Protocol

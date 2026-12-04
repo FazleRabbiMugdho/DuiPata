@@ -260,3 +260,20 @@ def adapter_options() -> dict[str, list[str]]:
         if name != "endpoints":
             out[name] = list(get_args(field_.annotation))
     return out
+
+
+def with_slo(bundle: ConfigBundle, slo_yaml: str) -> ConfigBundle:
+    """A copy of the bundle with a new slo.yaml: new snapshot ids, everything else unchanged (PUT /slo, R8)."""
+    snaps = dict(bundle.snapshots)
+    snaps["slo"] = snapshot_of("slo", slo_yaml)
+    new_id = snapshot_of("bundle", "".join(snaps[k].sha256 for k in sorted(snaps))).id
+    return ConfigBundle(
+        slo=parse_text("slo", slo_yaml),
+        agent=bundle.agent,
+        adapters=bundle.adapters,
+        safety_chain=bundle.safety_chain,
+        ladder=bundle.ladder,
+        mechanisms=bundle.mechanisms,
+        snapshots=snaps,
+        snapshot_id=new_id,
+    )

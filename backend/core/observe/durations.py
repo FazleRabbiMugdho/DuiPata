@@ -1,4 +1,5 @@
 """'5m' / '1h' / '3d' -> seconds. One parser, used by the ladder, the R8 evaluator and the exports."""
+
 from __future__ import annotations
 
 _UNIT = {"s": 1, "m": 60, "h": 3600, "d": 86400}

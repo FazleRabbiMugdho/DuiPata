@@ -23,18 +23,30 @@ def types(store, stream):
 
 def test_a_creates_an_incident_with_generated_id_and_a_severity_hint(config) -> None:
     app, ctx, ended = run(config, "A")
-    assert ended is None and ctx.incident_id and ctx.incident_id.startswith("INC-") and ctx.scratch["state"] == "DETECTED"
+    assert (
+        ended is None
+        and ctx.incident_id
+        and ctx.incident_id.startswith("INC-")
+        and ctx.scratch["state"] == "DETECTED"
+    )
     evs = app.ports.audit_store.read(f"incident:{ctx.incident_id}")
     assert [e.type for e in evs] == ["incident_detected", "indicator_computed", "stage_completed"]
     assert evs[0].payload["severity"] == "SEV-1" and "14.4" in evs[0].payload["severity_reason"]
-    assert evs[1].payload["sli"]["budget"]["consumed_pct"] == 1.64 and evs[1].config_snapshot_id == config.snapshot_id
+    assert (
+        evs[1].payload["sli"]["budget"]["consumed_pct"] == 1.64
+        and evs[1].config_snapshot_id == config.snapshot_id
+    )
     assert app.ports.audit_store.projection("incidents")[0]["severity"] == "SEV-1"
 
 
 def test_the_collect_stage_records_what_it_collected(config) -> None:
     app, ctx, _ = run(config, "A")
     ev = app.ports.audit_store.read(f"run:{ctx.run_id}")[0]
-    assert ev.type == "evidence_collected" and ev.payload["counts"]["requests"] == 30_000 and ev.payload["counts"]["observations"] > 10
+    assert (
+        ev.type == "evidence_collected"
+        and ev.payload["counts"]["requests"] == 30_000
+        and ev.payload["counts"]["observations"] > 10
+    )
 
 
 def test_replaying_the_same_run_leaves_row_counts_unchanged(config) -> None:
@@ -51,8 +63,17 @@ def test_nothing_burning_ends_the_chain_but_still_records_the_indicator(config) 
     cfg = copy.deepcopy(config)
     cfg.slo.services["payments-api"].objective = 0.5  # a 14.2% error rate is far inside a 50% objective
     app, ctx, ended = run(cfg, "A")
-    assert isinstance(ended, ChainEnded) and ended.reason == "nothing user-visible is burning" and ctx.incident_id is None
-    assert types(app.ports.audit_store, f"run:{ctx.run_id}") == ["evidence_collected", "stage_completed", "indicator_computed", "chain_ended"]
+    assert (
+        isinstance(ended, ChainEnded)
+        and ended.reason == "nothing user-visible is burning"
+        and ctx.incident_id is None
+    )
+    assert types(app.ports.audit_store, f"run:{ctx.run_id}") == [
+        "evidence_collected",
+        "stage_completed",
+        "indicator_computed",
+        "chain_ended",
+    ]
 
 
 def test_no_bundle_ends_the_chain_with_a_reason(config) -> None:
