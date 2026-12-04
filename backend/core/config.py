@@ -88,6 +88,17 @@ class CollectCfg(DModel):
     down_after_failures: int = 3
 
 
+class AlertsCfg(DModel):
+    """The three 14B alerts (R13). Every number the evaluator uses is here."""
+
+    heartbeat_max_age_s: int = 15
+    queue_max_age_s: int = 60
+    stalled_for_s: int = 30
+    self_heal_window_s: int = 300
+    evaluate_every_s: int = 15
+    own_slo_objective: float = 0.99  # DuiPata's own SLO: share of API requests that are not 5xx
+
+
 class SloConfig(DModel):
     services: dict[str, ServiceSlo]
     reading_default: Literal["corrected", "part1"]
@@ -101,6 +112,7 @@ class SloConfig(DModel):
     timezone: TimezoneCfg
     correlate: CorrelateCfg = CorrelateCfg()
     collect: CollectCfg = CollectCfg()
+    alerts: AlertsCfg = AlertsCfg()
 
 
 class CircuitBreakerCfg(DModel):

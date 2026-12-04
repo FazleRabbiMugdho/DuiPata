@@ -1,4 +1,61 @@
-# Owned by Track 1 (R13 alert rules). Empty group so Prometheus starts cleanly in Wave 0.
+# Track 1 (R13). The three 14B alerts, the dead-man's switch and DuiPata's own SLO. The same conditions run in-app
+# (worker/handlers_track1.py), so alerts work with no Prometheus; these rules are the external, independent copy.
 groups:
-  - name: duipata
-    rules: []
+  - name: duipata-alerts
+    rules:
+      # 1. Fast burn on BOTH windows. Clears when the 5m window drops under the factor (the short window resets fast, statement 17 #6).
+      - alert: DuiPataBurnPage
+        expr: duipata_sli_burn{window="1h"} >= 14.4 and on(service) duipata_sli_burn{window="5m"} >= 14.4
+        for: 0m
+        labels: {severity: page}
+        annotations:
+          summary: "{{ $labels.service }} burns the error budget at 14.4x or more on 1h and 5m"
+          recovery: "clears when duipata_sli_burn{window=\"5m\"} < 14.4"
+          evidence: 'duipata_sli_burn{service="{{ $labels.service }}"}'
+
+      # 2. The worker stopped, or the queue is stale.
+      - alert: DuiPataWorkerStalled
+        expr: (time() - duipata_worker_heartbeat_timestamp) > 15 or duipata_outbox_oldest_age_seconds > 60
+        for: 30s
+        labels: {severity: page}
+        annotations:
+          summary: "The DuiPata worker has not made progress for 30 s"
+          recovery: "clears when the heartbeat age is under 15 s and the oldest pending row is under 60 s"
+          evidence: "duipata_worker_heartbeat_timestamp, duipata_outbox_oldest_age_seconds"
+
+      # 3. A GitOps controller reverted something DuiPata (or a person) changed.
+      - alert: DuiPataSelfHealRevert
+        expr: increase(duipata_self_heal_reverts_total[5m]) > 0
+        for: 0m
+        labels: {severity: ticket}
+        annotations:
+          summary: "A self-heal controller reverted a change in the last 5 minutes"
+          recovery: "clears after 5 minutes with no revert"
+          evidence: "duipata_self_heal_reverts_total"
+
+      # Dead-man's switch: always firing. If it stops arriving, monitoring is blind.
+      - alert: DuiPataWatchdog
+        expr: vector(1)
+        labels: {severity: none}
+        annotations:
+          summary: "Always firing. If this alert is absent, the monitoring path is broken."
+
+  # DuiPata's own SLO: 99% of API requests are not 5xx over 1h, with multi-window burn rules (budget 1%).
+  - name: duipata-own-slo
+    rules:
+      - record: duipata:api_error_ratio:rate5m
+        expr: sum(rate(duipata_http_requests_total{code=~"5.."}[5m])) / sum(rate(duipata_http_requests_total[5m]))
+      - record: duipata:api_error_ratio:rate1h
+        expr: sum(rate(duipata_http_requests_total{code=~"5.."}[1h])) / sum(rate(duipata_http_requests_total[1h]))
+      - alert: DuiPataOwnSloBurn
+        expr: duipata:api_error_ratio:rate1h > (14.4 * 0.01) and duipata:api_error_ratio:rate5m > (14.4 * 0.01)
+        for: 0m
+        labels: {severity: page}
+        annotations:
+          summary: "DuiPata's own API burns its 99% SLO at 14.4x or more on 1h and 5m"
+      - alert: DuiPataOwnSloSlowBurn
+        expr: duipata:api_error_ratio:rate1h > (6 * 0.01) and duipata:api_error_ratio:rate5m > (6 * 0.01)
+        for: 0m
+        labels: {severity: ticket}
+        annotations:
+          summary: "DuiPata's own API burns its 99% SLO at 6x or more"

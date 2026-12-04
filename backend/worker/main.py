@@ -116,7 +116,7 @@ class Worker:
 
 def main() -> None:
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s %(message)s")
-    otel.setup(None)
+    otel.setup(None)  # JSON logs, tracer provider and the :9464 metrics endpoint
     w = Worker(wiring.get_app())
     signal.signal(signal.SIGTERM, lambda *_: setattr(w, "stop", True))
     w.run()

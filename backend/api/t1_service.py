@@ -243,3 +243,20 @@ def sources(app: wiring.App) -> list[Any]:
             )
         )
     return out
+
+
+_OBS_CACHE: dict[tuple[str, str], Any] = {}
+
+
+def compute_cached(app: wiring.App, run_id: str):  # noqa: ANN201
+    """observe_run for the default view, cached by (run, config snapshot): metrics scrapes must stay cheap on a 72 h run."""
+    cfg = active_config(app)
+    key = (run_id, cfg.snapshot_id)
+    if key not in _OBS_CACHE:
+        if len(_OBS_CACHE) > 8:
+            _OBS_CACHE.clear()
+        _OBS_CACHE[key] = (
+            observe_run(store=app.ports.audit_store, metrics=app.ports.metrics, cfg=cfg, run_id=run_id),
+            cfg,
+        )
+    return _OBS_CACHE[key]

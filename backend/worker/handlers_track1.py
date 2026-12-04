@@ -90,4 +90,32 @@ def source_health(
     return changed
 
 
-PERIODIC: dict[str, tuple[float, Callable[..., Any]]] = {"source_health": (1.0, source_health)}
+_cursor = {"revert_id": 0.0, "alerts": -1e9}
+
+
+def alerts_and_metrics(app: Any) -> None:
+    """Every `alerts.evaluate_every_s`: the three 14B alerts and the dead-man's switch, the self-observation gauges and this worker's own numbers."""
+    from api import t1_health
+    from observability import metrics
+
+    store = app.ports.audit_store
+    st = store.outbox_stats()
+    metrics.OUTBOX_DEPTH.set(st.depth)
+    metrics.OUTBOX_OLDEST.set(st.oldest_age_s or 0)
+    seen = {e.ts.timestamp() for e in store.read_type("self_heal_reverted", 200)}
+    new = [t for t in seen if t > _cursor["revert_id"]]
+    if new:
+        metrics.SELF_HEAL_REVERTS.inc(len(new))
+        _cursor["revert_id"] = max(new)
+    if time.monotonic() - _cursor["alerts"] < app.config.slo.alerts.evaluate_every_s:
+        return
+    _cursor["alerts"] = time.monotonic()
+    t1_health.evaluate_alerts(app)
+    t1_health.check_blind(app)
+    t1_health.flush_own_stats(store, os.environ.get("DUIPATA_INSTANCE", "worker"))
+
+
+PERIODIC: dict[str, tuple[float, Callable[..., Any]]] = {
+    "source_health": (1.0, source_health),
+    "alerts_and_metrics": (1.0, alerts_and_metrics),
+}

@@ -11,3 +11,4 @@ One line per request: `- [T<n>] <file> <what and why>`.
 - [T1] New path GET /sli/{service}/advanced (Part II findings: latency, merchants, routes, sparkline data). Additive; the 72 h run has more to show than SliResult holds.
 - [T1] infra/otel-collector.yaml: health_check extension on :13133; infra/replay.sh and infra/backfill_counters.sh added (Track 1 owns these).
 - [T1] frontend/src/components/domain/DegradedBanner.tsx: optional `message` prop; DegradedSlot also renders features/track1/SourceBanner (R7 banner). Additive.
+- [T1] HealthSnapshot gains optional services, worker, own, llm, monitoring_blind, instances_seen; AlertStatus gains optional severity, condition, recovery, window, last_fired, last_cleared, value. All default empty/None, so Tracks 2-4 are unaffected.

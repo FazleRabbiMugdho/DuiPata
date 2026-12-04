@@ -17,7 +17,6 @@ from core.models.errors import NotFound, ValidationFailed
 
 from .. import t1_service as t1
 from ..deps import Caller, caller, require_permission
-from ..errors import not_built
 from ..schemas import (
     Page,
     ServiceInfo,
@@ -161,14 +160,18 @@ def list_sources(*, who: Annotated[Caller, Depends(caller)]) -> list[SourceStatu
     summary="Request rate, latency, own SLO, per-service burn, budget, excluded counts per rule",
 )
 def platform_health(*, who: Annotated[Caller, Depends(caller)]) -> HealthSnapshot:
-    raise not_built(TRACK, "GET /platform/health")
+    from .. import t1_health
+
+    return t1_health.health(wiring.get_app())
 
 
 @router.get(
     "/alerts", response_model=list[AlertStatus], summary="The three 14B alerts plus the dead-man's switch"
 )
 def list_alerts(*, who: Annotated[Caller, Depends(caller)]) -> list[AlertStatus]:
-    raise not_built(TRACK, "GET /alerts")
+    from .. import t1_health
+
+    return t1_health.alerts_view(wiring.get_app())
 
 
 @router.get("/export/openslo/{service}", response_class=PlainTextResponse, summary="OpenSLO YAML (R8)")
