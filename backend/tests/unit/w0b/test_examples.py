@@ -39,7 +39,7 @@ def test_canary_example_removes_4242_and_burns_below_one() -> None:
     b = examples.sli_b_corrected()
     assert (
         b.exclusions[0].removed == 4_242
-        and b.exclusions[0].explanation == "rollout = canary"
+        and b.exclusions[0].explanation == "removed 4,242 requests: rollout = canary"
         and b.single_window_burn == 0.7
     )
 
@@ -93,6 +93,6 @@ def test_scenario_list_covers_a_to_r_and_the_ten_variants() -> None:
 
 def test_export_mocks_writes_valid_json(tmp_path) -> None:
     files = export_mocks(tmp_path)
-    assert len(files) == 19
+    assert len(files) == 20
     for f in files:
         json.loads(f.read_text(encoding="utf-8"))

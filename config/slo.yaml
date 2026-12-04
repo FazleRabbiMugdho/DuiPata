@@ -54,3 +54,16 @@ timezone:
   store: UTC
   display: "+06:00"
   label: BST
+correlate:
+  lookback_hours: 72                    # Correlate searches this far back for changes (R9)
+collect:
+  poll_seconds: 5                        # health polling of the telemetry sources (R7)
+  degraded_after_failures: 1
+  down_after_failures: 3
+alerts:
+  heartbeat_max_age_s: 15               # DuiPataWorkerStalled: heartbeat older than this ...
+  queue_max_age_s: 60                    # ... or the oldest pending outbox row older than this
+  stalled_for_s: 30                      # ... for this long
+  self_heal_window_s: 300                # DuiPataSelfHealRevert looks back this far and clears after this much quiet
+  evaluate_every_s: 15
+  own_slo_objective: 0.99                # DuiPata's own SLO: share of API requests that are not 5xx

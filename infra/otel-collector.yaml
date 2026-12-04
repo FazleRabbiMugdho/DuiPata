@@ -1,5 +1,10 @@
 # copied from hackathon-materials/stack; extended for DuiPata
 # Minimum Collector pipeline from Part II, Section 18 (R7).
+# DuiPata (Track 1): the health_check extension is what the source-status poller probes (R7).
+extensions:
+  health_check:
+    endpoint: 0.0.0.0:13133
+
 receivers:
   otlp:
     protocols:
@@ -31,6 +36,8 @@ processors:
     decision_wait: 10s
     policies:
       - { name: keep-errors, type: status_code, status_code: { status_codes: [ERROR] } }
+      # DuiPata's own traces are always kept (R13): one span per stage, per port call, llm.call, agent.tool.*
+      - { name: keep-duipata, type: string_attribute, string_attribute: { key: service.namespace, values: [duipata] } }
       - { name: sample-rest, type: probabilistic, probabilistic: { sampling_percentage: 10 } }
 
 exporters:
@@ -44,6 +51,7 @@ exporters:
   debug: { verbosity: basic }
 
 service:
+  extensions: [health_check]
   pipelines:
     traces:
       receivers: [otlp]

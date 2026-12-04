@@ -2,7 +2,7 @@
 
 import { create } from "zustand"
 import { persist } from "zustand/middleware"
-import { createTrack1Slice, type Track1Slice } from "./slices/track1"
+import { createTrack1Slice, track1Actions, type Track1Slice } from "./slices/track1"
 import { createTrack2Slice, type Track2Slice } from "./slices/track2"
 import { createTrack3Slice, type Track3Slice } from "./slices/track3"
 import { createTrack4Slice, type Track4Slice } from "./slices/track4"
@@ -34,6 +34,7 @@ export const useStore = create<Root>()(
       degraded: null,
       setDegraded: (degraded) => set({ degraded }),
       ...createTrack1Slice(),
+      ...track1Actions((p) => set(p)),
       ...createTrack2Slice(),
       ...createTrack3Slice(),
       ...createTrack4Slice(),

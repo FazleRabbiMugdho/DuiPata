@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next"
-import { JetBrains_Mono, Noto_Sans_Bengali, Public_Sans } from "next/font/google"
+import localFont from "next/font/local"
 import { ThemeProvider } from "next-themes"
 import type { ReactNode } from "react"
 import { Toaster } from "@/components/ui/sonner"
@@ -7,10 +7,10 @@ import { TooltipProvider } from "@/components/ui/tooltip"
 import { QueryProvider } from "@/lib/api/query"
 import "@/styles/globals.css"
 
-/** F6 Public Record. next/font self-hosts the files at build time, so judging works with no network. */
-const ui = Public_Sans({ subsets: ["latin"], weight: ["400", "500", "600", "700"], variable: "--nf-ui", display: "swap" })
-const bn = Noto_Sans_Bengali({ subsets: ["bengali", "latin"], weight: ["400", "500", "600"], variable: "--nf-bn", display: "swap" })
-const mono = JetBrains_Mono({ subsets: ["latin"], weight: ["400", "500", "600"], variable: "--nf-mono", display: "swap" })
+/** F6 Public Record, committed as woff2 in ./fonts (scripts/fetch-fonts.mjs refreshes them): the build and the demo need no network. */
+const ui = localFont({ src: [{ path: "./fonts/public-sans-latin.woff2", weight: "100 900", style: "normal" }], variable: "--nf-ui", display: "swap" })
+const bn = localFont({ src: [{ path: "./fonts/noto-sans-bengali-bengali.woff2", weight: "100 900", style: "normal" }], variable: "--nf-bn", display: "swap" })
+const mono = localFont({ src: [{ path: "./fonts/jetbrains-mono-latin.woff2", weight: "100 800", style: "normal" }], variable: "--nf-mono", display: "swap" })
 
 export const metadata: Metadata = {
   title: { default: "DuiPata", template: "%s · DuiPata" },

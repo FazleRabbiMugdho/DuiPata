@@ -377,12 +377,18 @@
             "in": "query",
             "required": false,
             "schema": {
-              "enum": [
-                "corrected",
-                "part1"
+              "anyOf": [
+                {
+                  "enum": [
+                    "corrected",
+                    "part1"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
               ],
-              "type": "string",
-              "default": "corrected",
               "title": "Reading"
             }
           },
@@ -420,6 +426,26 @@
                 }
               ],
               "title": "Objective"
+            }
+          },
+          {
+            "name": "budgeting",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "occurrences",
+                    "timeslices"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Budgeting"
             }
           },
           {
@@ -1015,6 +1041,132 @@
               "text/plain": {
                 "schema": {
                   "type": "string"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/sli/{service}/advanced": {
+      "get": {
+        "summary": "Part II findings for a 72 h run: latency SLI, merchants, routes, sparklines",
+        "description": "Added by Track 1 (docs/CONTRACT_CHANGES.md): the extras the SliResult has no room for.",
+        "operationId": "get_sli_advanced_sli__service__advanced_get",
+        "parameters": [
+          {
+            "name": "service",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Service"
+            }
+          },
+          {
+            "name": "run_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Run Id"
+            }
+          },
+          {
+            "name": "objective",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Objective"
+            }
+          },
+          {
+            "name": "budgeting",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "occurrences",
+                    "timeslices"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Budgeting"
+            }
+          },
+          {
+            "name": "x-duipata-role",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Duipata-Role"
+            }
+          },
+          {
+            "name": "x-duipata-actor",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Duipata-Actor"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "title": "Response Get Sli Advanced Sli  Service  Advanced Get"
                 }
               }
             }
@@ -3662,6 +3814,86 @@
             },
             "type": "array",
             "title": "Evidence"
+          },
+          "severity": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Severity"
+          },
+          "condition": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Condition"
+          },
+          "recovery": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Recovery"
+          },
+          "window": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Window"
+          },
+          "last_fired": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Fired"
+          },
+          "last_cleared": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Cleared"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value"
           }
         },
         "additionalProperties": false,
@@ -4065,6 +4297,16 @@
               }
             ],
             "title": "Total"
+          },
+          "gap_points": {
+            "type": "integer",
+            "title": "Gap Points",
+            "default": 0
+          },
+          "no_data": {
+            "type": "boolean",
+            "title": "No Data",
+            "default": false
           }
         },
         "additionalProperties": false,
@@ -4689,6 +4931,70 @@
             "type": "boolean",
             "title": "Sample",
             "default": false
+          },
+          "services": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Services"
+          },
+          "worker": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Worker"
+          },
+          "own": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Own"
+          },
+          "llm": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Llm"
+          },
+          "monitoring_blind": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Monitoring Blind"
+          },
+          "instances_seen": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Instances Seen"
           }
         },
         "additionalProperties": false,
@@ -5753,6 +6059,39 @@
             "title": "Path Agreement",
             "default": true
           },
+          "request_path_sli": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Request Path Sli"
+          },
+          "metric_path_sli": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Metric Path Sli"
+          },
+          "path_diff_pp": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Path Diff Pp"
+          },
           "assumption_note": {
             "anyOf": [
               {
@@ -5987,6 +6326,16 @@
             "type": "string",
             "title": "Action",
             "default": "page"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "firing",
+              "ok",
+              "no_data"
+            ],
+            "title": "State",
+            "default": "ok"
           }
         },
         "additionalProperties": false,
