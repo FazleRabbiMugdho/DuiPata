@@ -171,3 +171,22 @@ def test_sources_are_ok_for_the_fixture_adapters(env) -> None:
     assert [s["name"] for s in j] == ["metrics", "logs", "traces", "changes"] and {
         s["status"] for s in j
     } == {"OK"}
+
+
+def test_a_query_printed_by_the_platform_runs_as_shown(env) -> None:
+    """Evidence links show PromQL/LogQL/TraceQL text; pasting it into the explorer returns the same rows."""
+    app, c = env
+    ctx = replay(app)
+    for port, q in (
+        ("metrics", "name=http_requests_errors_total label.service=payments-api"),
+        ("logs", "response_flags=UO"),
+        ("traces", '{"kind": "CLIENT"}'),
+    ):
+        first = c.post("/telemetry/query", json={"port": port, "query": q, "run_id": ctx.run_id}).json()
+        again = c.post(
+            "/telemetry/query", json={"port": port, "query": first["query_text"], "run_id": ctx.run_id}
+        )
+        assert again.status_code == 200, (port, first["query_text"], again.text)
+        assert [r["id"] for r in again.json()["rows"]] == [r["id"] for r in first["rows"]] and first[
+            "count"
+        ] > 0

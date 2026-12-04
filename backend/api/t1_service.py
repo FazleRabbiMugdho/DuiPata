@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 import time
 from pathlib import Path
 from typing import Any
@@ -126,16 +127,42 @@ def parse_yaml(text: str) -> dict[str, Any]:
     return yaml.safe_load(text) or {}
 
 
+_PROM = re.compile(r"^sum\(\s*([A-Za-z_:][\w:]*)\s*\{([^}]*)\}\s*\)")
+_PAIR = re.compile(r'([\w.]+)\s*=\s*"([^"]*)"')
+
+
 def parse_query_text(text: str) -> dict[str, Any]:
-    """'name=envoy_x service=payments-api label.rollout=canary' (or a JSON object) -> FixtureQuery filters."""
+    """Accepts what the platform itself prints, so a query from an evidence link runs as shown:
+    PromQL  sum(name{a="b",c=""})[5m]      LogQL  {service="x"} | response_flags="UO"
+    TraceQL { resource.service.name="x" && status=error }      or key=value pairs, or a JSON object."""
     import json
 
     text = text.strip()
+    m = _PROM.match(text)
+    if m:
+        pairs = _PAIR.findall(m.group(2))
+        return {
+            "name": m.group(1),
+            "labels": {k: v for k, v in pairs if v},
+            "absent_labels": [k for k, v in pairs if not v],
+        }
     if text.startswith("{"):
         try:
             return json.loads(text)
-        except ValueError as exc:
-            raise ValidationFailed("the query is not valid JSON", field="query") from exc
+        except ValueError:
+            pass
+        pairs = dict(_PAIR.findall(text))
+        out: dict[str, Any] = {}
+        if "resource.service.name" in pairs:
+            out["service"] = pairs["resource.service.name"]
+        for k in ("service", "trace_id", "response_flags"):
+            if k in pairs:
+                out[k] = pairs[k]
+        for k, v in re.findall(r"\b(status|kind)=(\w+)", text):
+            out[k] = v.upper()
+        if out:
+            return out
+        raise ValidationFailed("cannot read that query", field="query")
     f: dict[str, Any] = {}
     for part in text.split():
         if "=" not in part:
