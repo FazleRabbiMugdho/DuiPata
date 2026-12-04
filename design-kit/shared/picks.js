@@ -1,4 +1,4 @@
-/* CHA-BAGAN OPS AI design kit: shared header, theme switch, picks tray, copy and download.
+/* DuiPata design kit: shared header, theme switch, picks tray, copy and download.
    Needs window.KIT from shared/kit-data.js. No dependencies, no build step. */
 (function () {
   "use strict";
@@ -117,7 +117,7 @@
     var here = (location.pathname.split("/").pop() || "index.html");
     var nav = PAGES.map(function (p) { return '<a href="' + p[0] + '"' + (p[0] === here ? ' aria-current="page"' : "") + ">" + p[1] + "</a>"; }).join("");
     host.className = "topbar";
-    host.innerHTML = '<a class="brand" href="index.html">' + KIT.logo.replace("<svg ", '<svg role="img" aria-label="CHA-BAGAN OPS AI mark" ') + '<span>CHA-BAGAN OPS AI<small>Design kit · pick, then build</small></span></a>' +
+    host.innerHTML = '<a class="brand" href="index.html">' + KIT.logo.replace("<svg ", '<svg role="img" aria-label="DuiPata mark" ') + '<span>DuiPata<small>Design kit · pick, then build</small></span></a>' +
       '<button class="theme-btn nav-toggle" type="button" aria-expanded="false" aria-controls="kit-nav">' + svg('<path d="M4 7h16M4 12h16M4 17h16"/>') + '<span>Pages</span></button>' +
       '<nav class="nav" id="kit-nav" aria-label="Kit pages">' + nav + "</nav>" +
       '<button class="theme-btn" type="button" data-theme-toggle aria-label="Switch light or dark theme">' + svg(state.theme === "dark" ? MOON : SUN) + "<span></span></button>";

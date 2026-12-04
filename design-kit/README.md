@@ -1,4 +1,4 @@
-# CHA-BAGAN OPS AI design kit
+# DuiPata design kit
 
 An option kit for the operator console. Open it, pick options, export your picks. The app is built from the picks later. Nothing here is the app.
 
