@@ -29,6 +29,9 @@ package = false
 pythonpath = ["."]
 testpaths = ["tests"]
 addopts = "-q"
+markers = [
+    "chaos: needs the docker stack and DUIPATA_CHAOS=1",
+]
 
 [tool.ruff]
 line-length = 110
