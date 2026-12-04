@@ -14,6 +14,7 @@ import { Button } from "@/components/ui/button"
 import type { IconName } from "@/lib/icon-names"
 import { burn, count, pct } from "@/lib/format"
 import { mocks } from "@/mocks"
+import { KitLibrary } from "./KitLibrary"
 
 const SOURCES: DecisionSource[] = ["ai_proposed", "rule_decided", "human_confirmed", "system_refused"]
 const LABELS: EvidenceKind[] = ["implemented", "simulated", "measured", "proposed"]
@@ -163,6 +164,7 @@ export function DesignSections({ theme }: { theme: "dark" | "light" }) {
           ))}
         </ul>
       </Block>
+      <KitLibrary />
       <p className="sr-only">{theme} frame end</p>
     </div>
   )

@@ -11,6 +11,7 @@
 @import "./dp/sprites.css";
 @import "./dp/watermarks.css";
 @import "./patterns.css";
+@import "./motion.css";
 @import "./app.css";
 
 @custom-variant dark (&:is([data-theme="dark"], [data-theme="dark"] *));

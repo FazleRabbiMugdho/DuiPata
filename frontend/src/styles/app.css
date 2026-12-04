@@ -23,29 +23,6 @@ button, [role="button"], a.btn, summary { min-height: var(--target-min); }
 /* two-voice text (estate kit: .dp-w-m / .dp-w-h / .dp-w-d / .dp-w-u). Semantic, never decoration. */
 .voice-m { color: var(--brand); } .voice-h { color: var(--accent); } .voice-d { color: var(--danger); }
 
-/* ---- M1 page-enter 220 ms ---- */
-@keyframes m1-page-enter { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
-.m1-enter { animation: m1-page-enter var(--dur-base) var(--ease-out) both; }
-/* ---- M17 state-transition 320 ms: the chip pops once, then settles ---- */
-@keyframes m17-state { 0% { transform: scale(.92); opacity: .5; } 60% { transform: scale(1.04); } 100% { transform: none; opacity: 1; } }
-.m17-state { animation: m17-state var(--dur-slow) var(--ease-out) both; }
-/* ---- M23 evidence-flash 600 ms: the source row lights, then fades ---- */
-@keyframes m23-flash { 0% { background: color-mix(in oklab, var(--accent) 38%, transparent); } 100% { background: transparent; } }
-.m23-flash { animation: m23-flash var(--dur-slowest) var(--ease-out) both; }
-/* ---- M24 refusal-stamp 260 ms ---- */
-@keyframes m24-stamp { 0% { transform: scale(1.5) rotate(-12deg); opacity: 0; } 70% { transform: scale(.96) rotate(-8deg); opacity: 1; } 100% { transform: scale(1) rotate(-8deg); } }
-.m24-stamp { animation: m24-stamp 260ms var(--ease-out) both; }
-/* ---- M26 replay-step 220 ms ---- */
-@keyframes m26-step { from { background: color-mix(in oklab, var(--brand) 22%, transparent); } to { background: transparent; } }
-.m26-step { animation: m26-step var(--dur-base) var(--ease-out) both; }
-/* ---- M27 live-tick 600 ms: a heartbeat dot, only on live views ---- */
-@keyframes m27-tick { 0% { transform: scale(1); opacity: 1; } 70% { transform: scale(2.4); opacity: 0; } 100% { opacity: 0; } }
-.m27-live { position: relative; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--brand); }
-.m27-live::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: var(--brand); animation: m27-tick var(--dur-slowest) var(--ease-out) infinite; animation-duration: 2400ms; }
-/* ---- M28 degraded-banner 320 ms ---- */
-@keyframes m28-banner { from { transform: translateY(-100%); opacity: 0; } to { transform: none; opacity: 1; } }
-.m28-banner { animation: m28-banner var(--dur-slow) var(--ease-out) both; }
-
 /* reduced motion: every animation and transition collapses to 1 ms, and the estate kit's own clock stops */
 @media (prefers-reduced-motion: reduce) {
   :root { --dp-speed: .001; }

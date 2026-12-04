@@ -58,7 +58,9 @@ class UnknownAdapter(ValueError):
 
 
 def config_dir() -> Path:
-    return Path(os.environ.get("DUIPATA_CONFIG_DIR", "config")).resolve()
+    """DUIPATA_CONFIG_DIR, resolved against the working directory first and the repository root second."""
+    p = Path(os.environ.get("DUIPATA_CONFIG_DIR", "config"))
+    return (p if p.is_absolute() or p.exists() else Path(__file__).resolve().parents[1] / p).resolve()
 
 
 def check_choice(port: str, name: str) -> None:

@@ -110,3 +110,14 @@ def test_runner_notifies_observers(config, ports) -> None:
     r.on_stage_end.append(lambda n, c: seen.append(f"end:{n}"))
     r.run(PipelineContext("RUN-ABCDEFGH", ports, config))
     assert seen == ["start:collect", "end:collect"]
+
+
+def test_config_dir_resolves_from_the_backend_folder(monkeypatch) -> None:
+    """`uv --directory backend run ...` starts in backend/, where a relative 'config' does not exist."""
+    import os
+
+    import wiring
+
+    monkeypatch.chdir(wiring.__file__.rsplit("wiring.py", 1)[0])
+    monkeypatch.delenv("DUIPATA_CONFIG_DIR", raising=False)
+    assert (wiring.config_dir() / "slo.yaml").exists() and os.getcwd().endswith("backend")

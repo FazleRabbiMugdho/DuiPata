@@ -9,7 +9,9 @@
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
     "gen:api": "openapi-typescript openapi.json -o src/lib/api/schema.d.ts",
-    "e2e": "playwright test"
+    "e2e": "playwright test",
+    "mocks:sync": "cd ../backend && uv run python -m cli export-mocks && uv run python -m cli export-openapi && cd ../frontend && pnpm gen:api",
+    "fonts:fetch": "node scripts/fetch-fonts.mjs"
   },
   "dependencies": {
     "@tanstack/react-query": "^5.108.4",

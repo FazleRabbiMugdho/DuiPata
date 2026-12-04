@@ -1,0 +1,44 @@
+/* DuiPata motion IDs (design kit 08-motion). Motion explains a state change; it never animates a number while someone reads it. */
+
+/* ---- M1 page-enter 220 ms ---- */
+@keyframes m1-page-enter { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.m1-enter { animation: m1-page-enter var(--dur-base) var(--ease-out) both; }
+/* ---- M17 state-transition 320 ms: the chip pops once, then settles ---- */
+@keyframes m17-state { 0% { transform: scale(.92); opacity: .5; } 60% { transform: scale(1.04); } 100% { transform: none; opacity: 1; } }
+.m17-state { animation: m17-state var(--dur-slow) var(--ease-out) both; }
+/* ---- M23 evidence-flash 600 ms: the source row lights, then fades ---- */
+@keyframes m23-flash { 0% { background: color-mix(in oklab, var(--accent) 38%, transparent); } 100% { background: transparent; } }
+.m23-flash { animation: m23-flash var(--dur-slowest) var(--ease-out) both; }
+/* ---- M24 refusal-stamp 260 ms ---- */
+@keyframes m24-stamp { 0% { transform: scale(1.5) rotate(-12deg); opacity: 0; } 70% { transform: scale(.96) rotate(-8deg); opacity: 1; } 100% { transform: scale(1) rotate(-8deg); } }
+.m24-stamp { animation: m24-stamp 260ms var(--ease-out) both; }
+/* ---- M26 replay-step 220 ms ---- */
+@keyframes m26-step { from { background: color-mix(in oklab, var(--brand) 22%, transparent); } to { background: transparent; } }
+.m26-step { animation: m26-step var(--dur-base) var(--ease-out) both; }
+/* ---- M27 live-tick 600 ms: a heartbeat dot, only on live views ---- */
+@keyframes m27-tick { 0% { transform: scale(1); opacity: 1; } 70% { transform: scale(2.4); opacity: 0; } 100% { opacity: 0; } }
+.m27-live { position: relative; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--brand); }
+.m27-live::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: var(--brand); animation: m27-tick var(--dur-slowest) var(--ease-out) infinite; animation-duration: 2400ms; }
+/* ---- M28 degraded-banner 320 ms ---- */
+@keyframes m28-banner { from { transform: translateY(-100%); opacity: 0; } to { transform: none; opacity: 1; } }
+.m28-banner { animation: m28-banner var(--dur-slow) var(--ease-out) both; }
+
+
+/* ---- M7 count-up 480 ms: only on FIRST reveal of a number, never while someone is reading it ---- */
+@keyframes m7-count { from { opacity: 0; transform: translateY(.35em); filter: blur(2px); } to { opacity: 1; transform: none; filter: none; } }
+.m7-count { animation: m7-count var(--dur-slower) var(--ease-out) both; }
+/* ---- M18 guard-check: eight guards light in order, 225 ms apart (1800 ms sequence). Set --i (0..7) on each. ---- */
+@keyframes m18-guard { 0% { background: transparent; transform: translateX(-6px); opacity: .35; } 40% { background: color-mix(in oklab, var(--brand) 24%, transparent); opacity: 1; } 100% { background: transparent; transform: none; opacity: 1; } }
+.m18-guard { animation: m18-guard 450ms var(--ease-out) both; animation-delay: calc(var(--i, 0) * 225ms); }
+/* ---- M19 exclusion-waterfall 1200 ms: the gross bar steps down by each exclusion. Set --from and --to (0..1). ---- */
+@keyframes m19-step { from { transform: scaleX(var(--from, 1)); } to { transform: scaleX(var(--to, .5)); } }
+.m19-bar { transform-origin: left center; animation: m19-step 1200ms var(--ease-in-out) both; }
+/* ---- M20 burn-ladder-fill 480 ms: a tier fills to its burn. Set --fill (0..1). ---- */
+@keyframes m20-fill { from { transform: scaleX(0); } to { transform: scaleX(var(--fill, 1)); } }
+.m20-fill { transform-origin: left center; animation: m20-fill var(--dur-slower) var(--ease-out) both; }
+/* ---- M21 approval-hold: demo 600 ms, real timeout 10 min. At zero it ESCALATES, never approves. Set --hold (ms). ---- */
+@keyframes m21-hold { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+.m21-hold { transform-origin: left center; animation: m21-hold var(--hold, 600ms) linear both; background: var(--accent); }
+/* ---- M22 kill-switch-stop 420 ms: everything stops, then a single settle ---- */
+@keyframes m22-stop { 0% { transform: scale(1); } 35% { transform: scale(.94); } 100% { transform: scale(1); box-shadow: 0 0 0 3px var(--accent); } }
+.m22-stop { animation: m22-stop 420ms var(--ease-in-out) both; }
