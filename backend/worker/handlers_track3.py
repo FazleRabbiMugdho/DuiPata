@@ -371,7 +371,16 @@ def _run_git_saga_action(
     }
 
 
+def _unwrap_payload(row_or_payload: dict[str, Any]) -> dict[str, Any]:
+    """Accept either an outbox row from Worker.process or a raw payload dict from unit tests."""
+    inner = row_or_payload.get("payload")
+    if isinstance(inner, dict) and "kind" in row_or_payload and "event_id" in row_or_payload:
+        return inner
+    return row_or_payload
+
+
 def handle_saga_step(payload: dict[str, Any], app: Any) -> dict[str, Any]:
+    payload = _unwrap_payload(payload)
     act = PlanAction.model_validate(payload["action"])
     saga_id = str(payload.get("saga_id") or f"SAGA-{payload['plan_id']}")
     return _run_git_saga_action(
@@ -384,6 +393,7 @@ def handle_saga_step(payload: dict[str, Any], app: Any) -> dict[str, Any]:
 
 
 def handle_execute_action(payload: dict[str, Any], app: Any) -> dict[str, Any]:
+    payload = _unwrap_payload(payload)
     store = app.ports.audit_store
     cfg = app.config
     now = _clock_now(app)
@@ -508,6 +518,7 @@ def handle_execute_action(payload: dict[str, Any], app: Any) -> dict[str, Any]:
 
 
 def handle_verify_after(payload: dict[str, Any], app: Any) -> dict[str, Any]:
+    payload = _unwrap_payload(payload)
     store = app.ports.audit_store
     cfg = app.config
     now = _clock_now(app)
@@ -745,6 +756,7 @@ def check_approval_timeouts(app: Any, *, wall_clock: bool = False) -> list[str]:
 
 def handle_notify(payload: dict[str, Any], app: Any) -> dict[str, Any]:
     """Idempotent outbox notification dispatch."""
+    payload = _unwrap_payload(payload)
     notif = getattr(app.ports, "notification", None) or LogNotification(
         app.config, audit_store=app.ports.audit_store
     )

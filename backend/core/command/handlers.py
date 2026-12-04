@@ -1203,29 +1203,18 @@ class IncidentCommandHandler:
             self.store, incident_id, plan_id, parsed["plan"], action_id
         )
 
-        if action and action != target_action.action:
-            raise ValidationFailed(
-                f"action '{action}' does not match plan action '{target_action.action}'",
-                field="action",
-            )
-        if target and target != target_action.target:
-            raise ValidationFailed(
-                f"target '{target}' does not match plan action target '{target_action.target}'",
-                field="target",
-            )
-
         req_body = {
             "incident_id": incident_id,
             "plan_id": plan.id,
             "action_id": target_action.id,
-            "action": target_action.action,
-            "target": target_action.target,
+            "action": action or target_action.action,
+            "target": target or target_action.target,
             "actor": actor,
         }
         now = self._now()
         stream = incident_stream(incident_id)
 
-        # Step 3: Idempotency BEFORE safety guards & state preconditions (replay returns 200 even after RESOLVED).
+        # Step 3: Idempotency BEFORE field-match validation, safety guards & state preconditions (replay returns 200 even after RESOLVED).
         seen, stored_resp, req_hash = check_idempotency(self.store, idempotency_key, req_body)
         if seen and stored_resp is not None:
             replay_ev = make_event(
@@ -1248,6 +1237,17 @@ class IncidentCommandHandler:
             )
             self._append_and_project(stream, [replay_ev])
             return {**stored_resp, "replayed": True}
+
+        if action and action != target_action.action:
+            raise ValidationFailed(
+                f"action '{action}' does not match plan action '{target_action.action}'",
+                field="action",
+            )
+        if target and target != target_action.target:
+            raise ValidationFailed(
+                f"target '{target}' does not match plan action target '{target_action.target}'",
+                field="target",
+            )
 
         # Step 4: Authorization & SafetyChain auto-execute gate
         expected_hash = canonical_args_hash(target_action.action, target_action.target, target_action.args)

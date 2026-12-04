@@ -237,12 +237,15 @@ def reseed(*, body: ReseedIn, who: Annotated[Caller, Depends(caller)]) -> dict[s
         base_run = _replay(eval_app, sid, ReplayIn(reading="corrected"), who)
         seeded_run = _replay(eval_app, sid, ReplayIn(reading="corrected", seed_dir=seed_dir), who)
         before, after = _fingerprint(eval_app, base_run), _fingerprint(eval_app, seeded_run)
+        same = {k: v for k, v in before.items() if k != "incident_id"} == {
+            k: v for k, v in after.items() if k != "incident_id"
+        }
         rows.append(
             {
                 "scenario": sid,
                 "default": before,
                 "reseeded": after,
-                "same_decisions": before == after,
+                "same_decisions": same,
                 "different_ids": before.get("incident_id") != after.get("incident_id"),
             }
         )
