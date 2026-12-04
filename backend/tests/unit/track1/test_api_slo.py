@@ -126,3 +126,48 @@ def test_services_and_observations(env) -> None:
         "items"
     ]
     assert c.get("/observations", params={"run_id": "RUN-AAAAAAAA"}).status_code == 404
+
+
+def test_telemetry_query_returns_rows_and_the_real_query_text(env) -> None:
+    app, c = env
+    ctx = replay(app)
+    r = c.post(
+        "/telemetry/query",
+        json={
+            "port": "metrics",
+            "query": "name=envoy_cluster_upstream_rq_pending_overflow",
+            "run_id": ctx.run_id,
+        },
+    )
+    j = r.json()
+    assert r.status_code == 200 and j["count"] == 1 and j["rows"][0]["points"][0]["value"] == 4260.0
+    assert (
+        j["query_text"].startswith("sum(envoy_cluster_upstream_rq_pending_overflow") and j["duration_ms"] >= 0
+    )
+    logs = c.post(
+        "/telemetry/query", json={"port": "logs", "query": "response_flags=UO", "run_id": ctx.run_id}
+    ).json()
+    assert logs["count"] == 2 and "response_flags" in logs["query_text"]
+    spans = c.post("/telemetry/query", json={"port": "traces", "query": '{"kind": "CLIENT"}'}).json()
+    assert spans["count"] == 2 and "kind=client" in spans["query_text"]
+
+
+def test_telemetry_query_rejects_nonsense(env) -> None:
+    app, c = env
+    replay(app)
+    r = c.post("/telemetry/query", json={"port": "metrics", "query": "not a pair"})
+    assert r.status_code == 422 and r.json()["error"] == "VALIDATION_FAILED"
+    assert (
+        c.post(
+            "/telemetry/query", json={"port": "metrics", "query": "name=x", "run_id": "RUN-AAAAAAAA"}
+        ).status_code
+        == 404
+    )
+
+
+def test_sources_are_ok_for_the_fixture_adapters(env) -> None:
+    _, c = env
+    j = c.get("/sources").json()
+    assert [s["name"] for s in j] == ["metrics", "logs", "traces", "changes"] and {
+        s["status"] for s in j
+    } == {"OK"}

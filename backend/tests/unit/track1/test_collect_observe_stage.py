@@ -82,3 +82,22 @@ def test_no_bundle_ends_the_chain_with_a_reason(config) -> None:
     stages = wiring.build_stages()
     ended = PipelineRunner({"collect": stages["collect"]}).run(ctx)
     assert ended.reason == "no telemetry bundle for this run"
+
+
+def test_both_paths_down_records_the_source_and_ends_the_chain_read_only(config) -> None:
+    app = wiring.build_app(config, overrides={"audit_store": "sqlite_test", "clock": "fixture"})
+    ctx = PipelineContext(run_id=new_run_id(), ports=app.ports, config=app.config)
+    ctx.scratch["bundle"] = load_bundle("A")
+    stages = wiring.build_stages()
+    PipelineRunner({"collect": stages["collect"]}).run(ctx)
+    app.ports.audit_store.req.clear()  # request path empty
+
+    class Boom:
+        def query(self, *a, **k):
+            raise RuntimeError("prometheus down")
+
+    app.ports.metrics = Boom()
+    ended = PipelineRunner({"observe": stages["observe"]}).run(ctx)
+    assert ended.reason == "telemetry unavailable on both paths; read-only"
+    kinds = [e.type for e in app.ports.audit_store.read(f"run:{ctx.run_id}")]
+    assert "source_status_changed" in kinds and kinds[-1] == "chain_ended"

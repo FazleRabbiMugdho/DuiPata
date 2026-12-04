@@ -145,14 +145,14 @@ def list_observations(
     summary="Run a PromQL/LogQL/TraceQL or fixture query through the port; returns rows plus a query-log entry",
 )
 def telemetry_query(*, body: TelemetryQueryIn, who: Annotated[Caller, Depends(caller)]) -> dict[str, Any]:
-    raise not_built(TRACK, "POST /telemetry/query")
+    return t1.telemetry_query(wiring.get_app(), body)
 
 
 @router.get(
     "/sources", response_model=list[SourceStatus], summary="Source status OK/DEGRADED/DOWN, since, gaps"
 )
 def list_sources(*, who: Annotated[Caller, Depends(caller)]) -> list[SourceStatus]:
-    raise not_built(TRACK, "GET /sources")
+    return t1.sources(wiring.get_app())
 
 
 @router.get(

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import time
 from pathlib import Path
 from typing import Any
 
@@ -12,9 +13,10 @@ from adapters.fixtures.loader import load_bundle
 from core.collect.ingest import ingest
 from core.config import ConfigBundle, with_slo
 from core.events import make_event
-from core.models.errors import NotFound
+from core.models.errors import NotFound, ValidationFailed
 from core.models.ids import new_run_id
 from core.observe.stage import observe_run
+from core.ports.types import FixtureQuery
 
 _CACHE: dict[str, ConfigBundle] = {}
 
@@ -122,3 +124,85 @@ def save_slo(
 
 def parse_yaml(text: str) -> dict[str, Any]:
     return yaml.safe_load(text) or {}
+
+
+def parse_query_text(text: str) -> dict[str, Any]:
+    """'name=envoy_x service=payments-api label.rollout=canary' (or a JSON object) -> FixtureQuery filters."""
+    import json
+
+    text = text.strip()
+    if text.startswith("{"):
+        try:
+            return json.loads(text)
+        except ValueError as exc:
+            raise ValidationFailed("the query is not valid JSON", field="query") from exc
+    f: dict[str, Any] = {}
+    for part in text.split():
+        if "=" not in part:
+            raise ValidationFailed(
+                f"cannot read '{part}': use key=value pairs, for example name=http_requests_total",
+                field="query",
+            )
+        k, v = part.split("=", 1)
+        if k.startswith("label."):
+            f.setdefault("labels", {})[k[6:]] = v
+        else:
+            f[k] = v
+    return f
+
+
+def telemetry_query(app: wiring.App, body: Any) -> dict[str, Any]:
+    """Run one query through a port and say exactly what ran. Fixture adapters take key=value filters, live ones take QL text."""
+    from datetime import datetime, timedelta, timezone
+
+    store = app.ports.audit_store
+    rid = body.run_id or latest_run(store)
+    if not rid:
+        raise NotFound("no run has been replayed yet", kind="run", id=None)
+    meta = run_meta(store, rid)
+    start = body.start or datetime.fromisoformat(meta["window_start"])
+    end = body.end or datetime.fromisoformat(meta["window_end"])
+    filters = {**parse_query_text(body.query), "run_id": rid}
+    fq = FixtureQuery(kind={"metrics": "metric", "logs": "log", "traces": "span"}[body.port], filters=filters)
+    t0 = time.perf_counter()
+    port = {"metrics": app.ports.metrics, "logs": app.ports.logs, "traces": app.ports.traces}[body.port]
+    if body.port == "metrics":
+        res = port.query(fq, start, end)
+        rows = [s.model_dump(mode="json") for s in res.series]
+    elif body.port == "logs":
+        res = port.query(fq, start, end)
+        rows = [x.model_dump(mode="json") for x in res.lines]
+    else:
+        res = port.search(fq, start, end)
+        rows = [x.model_dump(mode="json") for x in res.spans]
+    ms = int((time.perf_counter() - t0) * 1000)
+    _ = (timezone, timedelta)
+    return {
+        "run_id": rid,
+        "port": body.port,
+        "query_text": res.query,
+        "rows": rows,
+        "count": len(rows),
+        "duration_ms": ms,
+        "evidence_label": "measured",
+    }
+
+
+def sources(app: wiring.App) -> list[Any]:
+    """Per-source status. Prompt 3 makes these live (Collector health, adapter errors); until then a fixture source is OK."""
+    from core.models.platform import SourceStatus
+
+    store = app.ports.audit_store
+    out = []
+    for name in ("metrics", "logs", "traces", "changes"):
+        st = store.platform_state_get(f"source_status:{name}") or {}
+        out.append(
+            SourceStatus(
+                name=name,
+                status=st.get("status", "OK"),
+                since=st.get("since"),
+                detail=st.get("detail", f"{app.choices.get(name, 'fixture')} adapter"),
+                gaps=st.get("gaps", []),
+            )
+        )
+    return out
