@@ -68,11 +68,22 @@ def test_every_section_2_10_path_is_declared(client) -> None:
         assert p in paths, p
 
 
-def test_unbuilt_endpoint_names_its_owner(client) -> None:
-    r = client.get("/services")
+def test_unbuilt_endpoint_names_its_owner() -> None:
+    """A not-built endpoint answers 501 NOT_BUILT naming its track. Tested on a stub route so it stays true as tracks fill in the real ones."""
+    from fastapi import FastAPI
+
+    from api import errors
+
+    app = FastAPI()
+    errors.install(app)
+
+    @app.get("/stub")
+    def stub() -> None:
+        raise errors.not_built(3, "GET /stub")
+
+    r = TestClient(app).get("/stub")
     assert r.status_code == 501
-    assert r.json()["error"] == "NOT_BUILT" and r.json()["detail"]["owner"] == "T1"
-    assert client.get("/incidents").json()["detail"]["owner"] == "T3"
+    assert r.json()["error"] == "NOT_BUILT" and r.json()["detail"] == {"owner": "T3", "endpoint": "GET /stub"}
 
 
 def test_role_headers_and_forbidden_names_required_role(client) -> None:

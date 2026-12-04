@@ -23,6 +23,9 @@ class BurnWindow(DModel):
     burn: float
     good: int | None = None
     total: int | None = None
+    # R8: a window that contains scrape gaps says so; a window with no usable points is NO_DATA, never zero
+    gap_points: int = 0
+    no_data: bool = False
 
 
 class TierDecision(DModel):
@@ -34,6 +37,7 @@ class TierDecision(DModel):
     short_burn: float
     fired: bool
     action: str = "page"
+    state: Literal["firing", "ok", "no_data"] = "ok"
 
 
 class BudgetStatus(DModel):
@@ -59,6 +63,10 @@ class SliResult(DModel):
     budget: BudgetStatus
     served_by: Literal["primary", "backup"] = "primary"
     path_agreement: bool = True
+    # R1 dual path (App. A.3): the SLI each path computed on its own; None when that path was unavailable
+    request_path_sli: float | None = None
+    metric_path_sli: float | None = None
+    path_diff_pp: float | None = None
     assumption_note: str | None = None
     canary_health: float | None = None
     shed_rate: float | None = None

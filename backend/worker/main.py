@@ -15,7 +15,7 @@ from typing import Any
 
 import wiring
 from core.events import make_event
-from observability import otel
+from observability import metrics, otel
 
 from . import handlers_pipeline, handlers_track1, handlers_track2, handlers_track3
 
@@ -55,6 +55,7 @@ class Worker:
         self.store.platform_state_set(
             "worker_heartbeat", {"instance": self.name, "ts": datetime.now(UTC).isoformat()}
         )
+        metrics.WORKER_HEARTBEAT.set(time.time())
 
     def escalate_if_incident(self, row: dict[str, Any], error: str) -> None:
         iid = (row.get("payload") or {}).get("incident_id")
@@ -116,7 +117,7 @@ class Worker:
 
 def main() -> None:
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s %(message)s")
-    otel.setup(None)
+    otel.setup(None)  # JSON logs, tracer provider and the :9464 metrics endpoint
     w = Worker(wiring.get_app())
     signal.signal(signal.SIGTERM, lambda *_: setattr(w, "stop", True))
     w.run()

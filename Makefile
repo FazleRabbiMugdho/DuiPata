@@ -1,5 +1,7 @@
 # DuiPata. Needs: docker, uv, pnpm, python 3.12+. Run `make check` before every push.
-COMPOSE = docker compose -f infra/docker-compose.yml
+# compose reads .env from the compose file's folder (infra/), so hand it the repo-root .env explicitly when it exists
+ENVF = $(if $(wildcard .env),--env-file .env,)
+COMPOSE = docker compose $(ENVF) -f infra/docker-compose.yml
 
 .PHONY: up up-core down migrate seed test arch lint check e2e demo-reset freeze
 

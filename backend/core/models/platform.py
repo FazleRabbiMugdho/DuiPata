@@ -21,6 +21,14 @@ class AlertStatus(DModel):
     name: str
     state: Literal["firing", "ok", "pending"]
     evidence: list[str] = Field(default_factory=list)
+    # R13: every alert states its condition, window and recovery, and when it last fired and cleared
+    severity: str | None = None
+    condition: str | None = None
+    recovery: str | None = None
+    window: str | None = None
+    last_fired: datetime | None = None
+    last_cleared: datetime | None = None
+    value: dict[str, Any] | None = None
 
 
 class WorkerStatus(DModel):
@@ -44,6 +52,13 @@ class HealthSnapshot(DModel):
     sources: list[SourceStatus] = Field(default_factory=list)
     alerts: list[AlertStatus] = Field(default_factory=list)
     sample: bool = False
+    # 14B / R13 additions (all optional, filled by GET /platform/health)
+    services: list[dict[str, Any]] = Field(default_factory=list)
+    worker: dict[str, Any] | None = None
+    own: dict[str, Any] | None = None
+    llm: dict[str, Any] | None = None
+    monitoring_blind: dict[str, Any] | None = None
+    instances_seen: list[dict[str, Any]] = Field(default_factory=list)
 
 
 class ScenarioInfo(DModel):

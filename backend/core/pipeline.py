@@ -17,6 +17,8 @@ STAGE_ORDER = ("collect", "observe", "correlate", "attribute", "decide", "remedi
 class ChainEnded:
     stage: str
     reason: str
+    # events the stage still wants recorded when it ends the chain (e.g. indicator_computed when nothing is burning)
+    events: list[EventBase] = field(default_factory=list)
 
 
 @dataclass
@@ -142,7 +144,7 @@ class PipelineRunner:
                 {**base, "reason": result.reason, "note": result.reason},
                 config_snapshot_id=ctx.config_snapshot_id,
             )
-            self._persist(ctx, [ev], [])
+            self._persist(ctx, [*result.events, ev], [])
             for cb in self.on_stage_end:
                 cb(name, ctx)
             return result
