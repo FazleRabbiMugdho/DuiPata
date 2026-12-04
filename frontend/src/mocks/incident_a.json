@@ -1,0 +1,17 @@
+{
+  "id": "INC-A4F3XQ",
+  "run_id": "RUN-7K2MPQ3D",
+  "scenario": "A",
+  "service": "payments-api",
+  "summary": "payments-api is returning 503s; the broken object is ledger-service's DestinationRule",
+  "severity": "SEV-1",
+  "severity_reason": "burn 142x exceeds the 14.4x page threshold on both windows",
+  "status": "AWAITING_APPROVAL",
+  "pipeline_status": "planned",
+  "decision_status": "awaiting_approval",
+  "autonomy_level": "L1",
+  "error_budget_consumed": 4260.0,
+  "error_budget_remaining": 254940.0,
+  "updated_at": "2026-12-02T20:05:40Z",
+  "sample": false
+}

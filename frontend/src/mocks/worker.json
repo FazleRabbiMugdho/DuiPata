@@ -1,0 +1,13 @@
+{
+  "instance": "worker@duipata",
+  "heartbeat_age_s": 0.4,
+  "queue_depth": 0,
+  "oldest_age_s": null,
+  "done": 12,
+  "failed": 0,
+  "api_instances_seen": [
+    "api1",
+    "api2"
+  ],
+  "sample": true
+}

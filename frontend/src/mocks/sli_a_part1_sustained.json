@@ -1,0 +1,119 @@
+{
+  "service": "payments-api",
+  "reading": "part1",
+  "history_assumption": "sustained",
+  "good": 25740,
+  "total": 30000,
+  "sli": 0.858,
+  "error_rate": 0.142,
+  "exclusions": [],
+  "sli_without": {},
+  "single_window_burn": 142.0,
+  "windows": [
+    {
+      "window": "5m",
+      "error_rate": 0.142,
+      "burn": 142.0,
+      "good": 25740,
+      "total": 30000
+    },
+    {
+      "window": "30m",
+      "error_rate": 0.142,
+      "burn": 142.0,
+      "good": 154440,
+      "total": 180000
+    },
+    {
+      "window": "1h",
+      "error_rate": 0.142,
+      "burn": 142.0,
+      "good": 308880,
+      "total": 360000
+    },
+    {
+      "window": "2h",
+      "error_rate": 0.142,
+      "burn": 142.0,
+      "good": 617760,
+      "total": 720000
+    },
+    {
+      "window": "6h",
+      "error_rate": 0.142,
+      "burn": 142.0,
+      "good": 1853280,
+      "total": 2160000
+    },
+    {
+      "window": "1d",
+      "error_rate": 0.142,
+      "burn": 142.0,
+      "good": 7413120,
+      "total": 8640000
+    },
+    {
+      "window": "3d",
+      "error_rate": 0.142,
+      "burn": 142.0,
+      "good": 22239360,
+      "total": 25920000
+    }
+  ],
+  "tiers": [
+    {
+      "tier": 1,
+      "long": "1h",
+      "short": "5m",
+      "factor": 14.4,
+      "long_burn": 142.0,
+      "short_burn": 142.0,
+      "fired": true,
+      "action": "page"
+    },
+    {
+      "tier": 2,
+      "long": "6h",
+      "short": "30m",
+      "factor": 6.0,
+      "long_burn": 142.0,
+      "short_burn": 142.0,
+      "fired": true,
+      "action": "page"
+    },
+    {
+      "tier": 3,
+      "long": "1d",
+      "short": "2h",
+      "factor": 3.0,
+      "long_burn": 142.0,
+      "short_burn": 142.0,
+      "fired": true,
+      "action": "ticket"
+    },
+    {
+      "tier": 4,
+      "long": "3d",
+      "short": "6h",
+      "factor": 1.0,
+      "long_burn": 142.0,
+      "short_burn": 142.0,
+      "fired": true,
+      "action": "ticket"
+    }
+  ],
+  "budget": {
+    "total": 259200.0,
+    "consumed": 4260.0,
+    "remaining": 254940.0,
+    "consumed_pct": 1.64
+  },
+  "served_by": "primary",
+  "path_agreement": true,
+  "assumption_note": "History assumed sustained: the 5-minute error rate is taken to hold for every longer window.",
+  "canary_health": null,
+  "shed_rate": 0.0,
+  "config_snapshot_id": "CFG-SNAP-example0000",
+  "evidence_label": "measured",
+  "sample": false
+}

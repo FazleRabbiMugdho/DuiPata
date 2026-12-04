@@ -15,6 +15,7 @@ class BlastRadius(DModel):
     user_visible_error_rate: float = 0.0
     internal_error_rate: float = 0.0
     amplification: float | None = None
+    sample: bool = False
 
 
 class Severity(DModel):

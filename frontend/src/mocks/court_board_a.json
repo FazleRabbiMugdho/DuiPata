@@ -1,0 +1,116 @@
+[
+  {
+    "hypothesis": {
+      "id": "H1",
+      "mechanism": "connection_pool_exhaustion",
+      "object_kind": "DestinationRule",
+      "object_name": "ledger-service",
+      "field": "trafficPolicy.connectionPool.http.http1MaxPendingRequests",
+      "claim": "A pool limit on ledger-service's DestinationRule was lowered, so calls overflow with 503 UO.",
+      "proposed_by": "ai_proposed"
+    },
+    "checks": [
+      {
+        "signal": "upstream_cx_overflow rising",
+        "expected": "> 0 before the 503s",
+        "observed_value": 4688,
+        "verdict": "observed",
+        "evidence_id": "MET-A3"
+      },
+      {
+        "signal": "upstream_rq_pending_overflow equals the 503s",
+        "expected": "= failed edge requests",
+        "observed_value": 4260,
+        "verdict": "observed",
+        "evidence_id": "MET-A4"
+      },
+      {
+        "signal": "proxy log reset reason: overflow",
+        "expected": "response_flags UO",
+        "observed_value": "UO",
+        "verdict": "observed",
+        "evidence_id": "LOG-A1"
+      },
+      {
+        "signal": "CLIENT span with no callee SERVER span",
+        "expected": "orphan client span",
+        "observed_value": "tr-a01",
+        "verdict": "observed",
+        "evidence_id": "SPN-A3"
+      },
+      {
+        "signal": "callee pods healthy",
+        "expected": "all replicas ready",
+        "observed_value": null,
+        "verdict": "unavailable",
+        "evidence_id": null
+      }
+    ],
+    "verdict": "SUPPORTED",
+    "observed_count": 4,
+    "total_count": 5,
+    "note": null
+  },
+  {
+    "hypothesis": {
+      "id": "H2",
+      "mechanism": "dependency_down",
+      "object_kind": "Deployment",
+      "object_name": "ledger-service",
+      "field": null,
+      "claim": "ledger-service itself is unhealthy, so its callers fail.",
+      "proposed_by": "ai_proposed"
+    },
+    "checks": [
+      {
+        "signal": "ledger replicas ready",
+        "expected": "fewer than desired",
+        "observed_value": 8,
+        "verdict": "contradicted",
+        "evidence_id": "MET-A8"
+      },
+      {
+        "signal": "ledger SERVER spans erroring",
+        "expected": "errors on the callee",
+        "observed_value": 0,
+        "verdict": "contradicted",
+        "evidence_id": "SPN-A3"
+      }
+    ],
+    "verdict": "RULED_OUT",
+    "observed_count": 0,
+    "total_count": 2,
+    "note": "The dependency is healthy; the failure happens before it."
+  },
+  {
+    "hypothesis": {
+      "id": "H3",
+      "mechanism": "retry_amplification",
+      "object_kind": "VirtualService",
+      "object_name": "payments-api",
+      "field": null,
+      "claim": "Retries multiplied the load until the edge failed.",
+      "proposed_by": "ai_proposed"
+    },
+    "checks": [
+      {
+        "signal": "attempts per request > 1",
+        "expected": "attempt_number > 1 rows",
+        "observed_value": 1,
+        "verdict": "contradicted",
+        "evidence_id": null
+      },
+      {
+        "signal": "load amplification",
+        "expected": "> 1.5x",
+        "observed_value": 1.0,
+        "verdict": "contradicted",
+        "evidence_id": "MET-A4"
+      }
+    ],
+    "verdict": "RULED_OUT",
+    "observed_count": 0,
+    "total_count": 2,
+    "note": null
+  }
+]

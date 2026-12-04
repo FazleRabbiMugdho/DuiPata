@@ -1,0 +1,56 @@
+{
+  "request_rate_per_min": 6000.0,
+  "latency_p95_ms": 212.0,
+  "own_slo": 0.9996,
+  "per_service_burn": {
+    "payments-api": 142.0
+  },
+  "budget_remaining": 254940.0,
+  "excluded_by_rule": {
+    "canary-route": 0,
+    "mesh-local-rate-limit": 0,
+    "retried-attempt": 0
+  },
+  "sources": [
+    {
+      "name": "metrics",
+      "status": "OK",
+      "since": null,
+      "detail": null,
+      "gaps": []
+    },
+    {
+      "name": "logs",
+      "status": "OK",
+      "since": null,
+      "detail": null,
+      "gaps": []
+    },
+    {
+      "name": "traces",
+      "status": "DEGRADED",
+      "since": null,
+      "detail": "tail sampler dropped part of one trace",
+      "gaps": [
+        "tr-a01"
+      ]
+    }
+  ],
+  "alerts": [
+    {
+      "id": "burn-fast",
+      "name": "Fast burn",
+      "state": "firing",
+      "evidence": [
+        "MET-A2"
+      ]
+    },
+    {
+      "id": "deadman",
+      "name": "Pipeline heartbeat",
+      "state": "ok",
+      "evidence": []
+    }
+  ],
+  "sample": true
+}

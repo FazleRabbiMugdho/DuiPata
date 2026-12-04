@@ -35,6 +35,8 @@ class MetricSeries(DModel):
     labels: dict[str, str] = Field(default_factory=dict)
     type: Literal["counter", "gauge", "histogram"] = "gauge"
     points: list[MetricPoint] = Field(default_factory=list)
+    window_start: datetime | None = None
+    window_end: datetime | None = None
     acl_notes: list[str] = Field(default_factory=list)
 
 

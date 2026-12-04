@@ -1,0 +1,83 @@
+{
+  "id": "PLAN-R7T2KB",
+  "incident_id": "INC-A4F3XQ",
+  "actions": [
+    {
+      "id": "ACT-C5N2WD",
+      "action": "open_revert_pr",
+      "target": "DestinationRule/ledger-service",
+      "args": {
+        "field": "trafficPolicy.connectionPool.http.http1MaxPendingRequests",
+        "to_value": "1024"
+      },
+      "ladder_level": 6,
+      "idempotency_class": "idempotent",
+      "reversibility": true,
+      "blast_radius": 1,
+      "requires_approval": true,
+      "guard_verdicts": [
+        {
+          "guard": "human_recency",
+          "verdict": "REQUIRE_APPROVAL",
+          "reason": "last human change was 10 minutes ago, inside the 30-minute hold",
+          "error_code": "RECENT_HUMAN_CHANGE",
+          "details": {
+            "principal": "farhana.akter@kolapata.example",
+            "age_minutes": 10
+          }
+        },
+        {
+          "guard": "emergency",
+          "verdict": "PASS",
+          "reason": "no EMERGENCY- marker or change record on the target",
+          "error_code": null,
+          "details": {}
+        },
+        {
+          "guard": "self_heal_ownership",
+          "verdict": "PASS",
+          "reason": "no self-healing controller owns the path",
+          "error_code": null,
+          "details": {}
+        },
+        {
+          "guard": "sync_window",
+          "verdict": "PASS",
+          "reason": "no deny window is active",
+          "error_code": null,
+          "details": {}
+        },
+        {
+          "guard": "idempotency",
+          "verdict": "PASS",
+          "reason": "open_revert_pr is idempotent and reversible",
+          "error_code": null,
+          "details": {}
+        },
+        {
+          "guard": "blast_radius",
+          "verdict": "PASS",
+          "reason": "1 service touched, limit 1",
+          "error_code": null,
+          "details": {}
+        },
+        {
+          "guard": "autonomy_level",
+          "verdict": "REQUIRE_APPROVAL",
+          "reason": "action class L1: a named human approves the exact args",
+          "error_code": null,
+          "details": {}
+        },
+        {
+          "guard": "approval",
+          "verdict": "REQUIRE_APPROVAL",
+          "reason": "no matching approval record yet; holding in AWAITING_APPROVAL",
+          "error_code": null,
+          "details": {}
+        }
+      ]
+    }
+  ],
+  "approval_state": "pending",
+  "edited_from": null
+}

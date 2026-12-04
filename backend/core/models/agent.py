@@ -34,3 +34,4 @@ class TrajectoryStep(DModel):
     tokens_in: int = 0
     tokens_out: int = 0
     ts: datetime | None = None
+    sample: bool = False

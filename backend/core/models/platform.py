@@ -31,6 +31,7 @@ class WorkerStatus(DModel):
     done: int = 0
     failed: int = 0
     api_instances_seen: list[str] = Field(default_factory=list)
+    sample: bool = False
 
 
 class HealthSnapshot(DModel):
