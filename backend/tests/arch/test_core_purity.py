@@ -38,6 +38,24 @@ def test_core_has_no_forbidden_imports() -> None:
     assert not offenders, f"core is not pure: {offenders}"
 
 
+def test_core_never_imports_the_composition_root() -> None:
+    offenders = {
+        str(p.relative_to(BACKEND)): sorted(top_modules(p) & {"wiring"})
+        for p in (BACKEND / "core").rglob("*.py")
+    }
+    offenders = {k: v for k, v in offenders.items() if v}
+    assert not offenders, f"core imports the composition root: {offenders}"
+
+
+def test_adapters_never_import_the_api() -> None:
+    offenders = {
+        str(p.relative_to(BACKEND)): sorted(top_modules(p) & {"api"})
+        for p in (BACKEND / "adapters").rglob("*.py")
+    }
+    offenders = {k: v for k, v in offenders.items() if v}
+    assert not offenders, f"adapters import the driving layer: {offenders}"
+
+
 def test_lint_imports_passes() -> None:
     r = subprocess.run(
         [sys.executable, "-m", "importlinter.cli", "--config", "importlinter.ini"],
