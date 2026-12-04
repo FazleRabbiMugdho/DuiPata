@@ -15,7 +15,7 @@ import {
 import { LIVE_INTERVAL_MS } from "@/lib/api/query"
 import { cn } from "@/lib/utils"
 import { useStore } from "@/store"
-import type { AmpReadingMode } from "@/store/slices/track2"
+import type { AmpReadingMode } from "@/store/slices/attribution"
 import { fetchTrack2Json, type BlastDetailResponse } from "./api"
 
 const EDGE_SERVICES = ["gateway-edge", "payments-api", "ledger-service", "kyc-service", "fx-rates-service"] as const

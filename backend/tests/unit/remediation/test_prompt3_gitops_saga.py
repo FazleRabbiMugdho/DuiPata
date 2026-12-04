@@ -20,7 +20,7 @@ from core.models import Attribution, BlastRadius, ChangeEvent, FieldChange, Plan
 from core.models.slo import BudgetStatus
 from core.pipeline import Ports
 from core.verify import evaluate_hold
-from worker.handlers_track3 import HANDLERS, tick_all_controllers
+from worker.handlers_remediation import HANDLERS, tick_all_controllers
 
 CONFIG_DIR = Path(__file__).resolve().parents[4] / "config"
 BASE_NOW = datetime(2026, 12, 3, 1, 40, 0, tzinfo=UTC)  # 07:40 BST

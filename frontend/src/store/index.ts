@@ -2,10 +2,10 @@
 
 import { create } from "zustand"
 import { persist } from "zustand/middleware"
-import { createTrack1Slice, track1Actions, type Track1Slice } from "./slices/track1"
-import { createTrack2Slice, type Track2Slice } from "./slices/track2"
-import { createTrack3Slice, type Track3Slice } from "./slices/track3"
-import { createTrack4Slice, type Track4Slice } from "./slices/track4"
+import { createTrack1Slice, track1Actions, type Track1Slice } from "./slices/observability"
+import { createTrack2Slice, type Track2Slice } from "./slices/attribution"
+import { createTrack3Slice, type Track3Slice } from "./slices/remediation"
+import { createTrack4Slice, type Track4Slice } from "./slices/platform"
 
 export type RoleId = "sre-oncall" | "platform-engineer" | "service-owner" | "eng-manager"
 

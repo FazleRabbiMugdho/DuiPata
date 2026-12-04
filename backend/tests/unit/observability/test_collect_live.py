@@ -13,7 +13,7 @@ from core.collect.ingest import ingest, observation_rows
 from core.collect.source_status import SourceMonitor
 from core.models.ids import new_run_id
 from core.ports.types import FixtureQuery
-from worker import handlers_track1 as h
+from worker import handlers_observability as h
 
 T0 = datetime(2026, 12, 2, 20, 0, tzinfo=UTC)
 

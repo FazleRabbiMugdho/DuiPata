@@ -9,7 +9,7 @@ from pathlib import Path
 from typing import Any
 
 from core import projections
-from core.command.projections_t3 import register_track3_reducers
+from core.command.projections_remediation import register_track3_reducers
 from core.events import EventBase
 from core.ports.types import BucketCount, OutboxStats
 

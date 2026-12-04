@@ -14,7 +14,7 @@ from core.config import load_config
 from core.events import incident_stream, make_event
 from core.models import PlanAction
 from core.pipeline import Ports
-from worker.handlers_track3 import HANDLERS
+from worker.handlers_remediation import HANDLERS
 
 CONFIG_DIR = Path(__file__).resolve().parents[4] / "config"
 BASE_NOW = datetime(2026, 12, 3, 5, 0, 0, tzinfo=UTC)

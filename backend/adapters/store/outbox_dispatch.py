@@ -11,7 +11,7 @@ from datetime import UTC, datetime
 from typing import Any
 
 from core import projections
-from core.command.projections_t3 import register_track3_reducers
+from core.command.projections_remediation import register_track3_reducers
 from core.events import EventBase, incident_stream
 from core.models import WorkerStatus
 from core.models.errors import IdempotencyKeyReused

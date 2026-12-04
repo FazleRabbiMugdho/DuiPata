@@ -47,7 +47,7 @@ from core.safety import (
 from core.safety.guards.helpers import canonical_args_hash
 from core.verify import count_identical_plans, escalate_on_loop_limit, evaluate_verification
 
-from .projections_t3 import register_track3_reducers, sync_views_for_events
+from .projections_remediation import register_track3_reducers, sync_views_for_events
 from .validate import (
     check_idempotency,
     require_non_empty,

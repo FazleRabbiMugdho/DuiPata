@@ -20,7 +20,7 @@ import {
   fetchAutonomy,
   normalizeApiError,
   toggleKillSwitch,
-} from "@/store/slices/track3"
+} from "@/store/slices/remediation"
 
 /**
  * Global Kill Switch control (R5).

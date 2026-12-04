@@ -18,7 +18,7 @@ from core.models.evidence import EvidenceSet
 from core.models.ids import new_incident_id
 from core.models.slo import BudgetStatus, SliResult
 from core.pipeline import ChainEnded, PipelineContext, PipelineRunner, Ports, StageResult
-from worker.handlers_track2 import run_agent
+from worker.handlers_attribution import run_agent
 
 
 def _run_attribute_on_bundle(

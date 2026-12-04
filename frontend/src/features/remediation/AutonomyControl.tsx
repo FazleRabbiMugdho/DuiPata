@@ -23,7 +23,7 @@ import {
   updateAutonomy,
   type AutonomyLevel,
   type AutonomyState,
-} from "@/store/slices/track3"
+} from "@/store/slices/remediation"
 
 const LEVELS: { id: AutonomyLevel; short: string; desc: string }[] = [
   { id: "L0", short: "Observe", desc: "Observe only — all write actions refused." },

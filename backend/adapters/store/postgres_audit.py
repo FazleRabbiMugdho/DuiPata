@@ -189,7 +189,7 @@ class PostgresAuditStore:
     # ---- CQRS projections ------------------------------------------------------------------------
     def _project(self, cur: psycopg.Cursor[Any], events: list[EventBase], last_seq: int) -> None:
         """Fold events into *_view tables inside the append transaction (rows stay rebuildable)."""
-        from core.command.projections_t3 import register_track3_reducers
+        from core.command.projections_remediation import register_track3_reducers
 
         register_track3_reducers()
         touched_inc: dict[str, dict[str, Any]] = {}
@@ -280,7 +280,7 @@ class PostgresAuditStore:
 
     def rebuild_projections(self) -> int:
         """Truncate every *_view table and replay the whole event stream through the reducers."""
-        from core.command.projections_t3 import register_track3_reducers
+        from core.command.projections_remediation import register_track3_reducers
 
         register_track3_reducers()
         with self._tx() as cur:

@@ -3,7 +3,7 @@
 import { useQuery } from "@tanstack/react-query"
 import { api, unwrap } from "@/lib/api/client"
 import type { components } from "@/lib/api/schema"
-import type { Budgeting, History, Reading } from "@/store/slices/track1"
+import type { Budgeting, History, Reading } from "@/store/slices/observability"
 
 /** Defaults are always filled by the server, so the optional marks from OpenAPI are dropped here. */
 export type SliResult = Required<components["schemas"]["SliResult"]>

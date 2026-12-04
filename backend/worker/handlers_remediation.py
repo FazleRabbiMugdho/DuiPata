@@ -10,7 +10,7 @@ from adapters.notification.log import LogNotification
 from adapters.remediation.git_pr import GitPrRemediation
 from adapters.remediation.gitops_sim import record_oob_drift, schedule_git_sync, tick_controller
 from adapters.remediation.simulated_cluster import SimulatedClusterRemediation
-from core.command.projections_t3 import register_track3_reducers, sync_views_for_events
+from core.command.projections_remediation import register_track3_reducers, sync_views_for_events
 from core.events import EventBase, incident_stream, make_event, parse_event
 from core.lifecycle import Command, State, TransitionContext, transition
 from core.models import Attribution, Plan, PlanAction

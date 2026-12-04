@@ -5,8 +5,8 @@ import { MobileNav } from "./SideNav"
 import { RoleSwitcher } from "./RoleSwitcher"
 import { Sprite } from "./Sprite"
 import { ThemeToggle } from "./ThemeToggle"
-import { AutonomyControl } from "@/features/track3/AutonomyControl"
-import { KillSwitch } from "@/features/track3/KillSwitch"
+import { AutonomyControl } from "@/features/remediation/AutonomyControl"
+import { KillSwitch } from "@/features/remediation/KillSwitch"
 
 /** Top bar on every screen: role, autonomy level, kill switch (amber), BST clock, theme. */
 export function TopBar() {

@@ -17,13 +17,13 @@ import wiring
 from core.events import make_event
 from observability import metrics, otel
 
-from . import handlers_pipeline, handlers_track1, handlers_track2, handlers_track3
+from . import handlers_attribution, handlers_observability, handlers_pipeline, handlers_remediation
 
 log = logging.getLogger("duipata.worker")
 TICK_S = 0.5
 LEASE_S = 30
 MAX_ATTEMPTS = 5
-HANDLER_MODULES = (handlers_pipeline, handlers_track1, handlers_track2, handlers_track3)
+HANDLER_MODULES = (handlers_pipeline, handlers_observability, handlers_attribution, handlers_remediation)
 
 
 def merged_handlers() -> dict[str, Any]:

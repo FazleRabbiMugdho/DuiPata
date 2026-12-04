@@ -41,7 +41,7 @@ import {
   type NormalizedApiError,
   type Plan,
   type PlanAction,
-} from "@/store/slices/track3"
+} from "@/store/slices/remediation"
 
 function errorIcon(code: string): IconName {
   if (code === "RECENT_HUMAN_CHANGE") return "dp-history"

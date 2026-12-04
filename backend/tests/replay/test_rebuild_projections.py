@@ -19,7 +19,7 @@ from core.lifecycle import Command, State, TransitionContext, transition
 from core.models import Attribution, BlastRadius, ChangeEvent, FieldChange, SliResult
 from core.models.slo import BudgetStatus
 from core.pipeline import Ports
-from worker.handlers_track3 import HANDLERS
+from worker.handlers_remediation import HANDLERS
 
 CONFIG_DIR = Path(__file__).resolve().parents[3] / "config"
 BASE_NOW = datetime(2026, 12, 3, 2, 0, 0, tzinfo=UTC)

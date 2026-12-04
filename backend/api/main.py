@@ -11,7 +11,7 @@ from fastapi.middleware.cors import CORSMiddleware
 import observability.otel as otel
 
 from . import errors
-from .routers import system, track1, track2, track3, track4
+from .routers import attribution, observability, platform, remediation, system
 
 EXPOSED = ["Idempotent-Replay", "X-Request-Id", "X-DuiPata-Instance", "X-DuiPata-Upstream"]
 
@@ -39,7 +39,7 @@ def create_app() -> FastAPI:
         return response
 
     errors.install(app)
-    for r in (system.router, track1.router, track2.router, track3.router, track4.router):
+    for r in (system.router, observability.router, attribution.router, remediation.router, platform.router):
         app.include_router(r)
     otel.setup(app)
     return app
