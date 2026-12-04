@@ -92,7 +92,7 @@ def execute_replay(row: dict[str, Any], app: wiring.App) -> None:
             variant=payload.get("variant"),
             root=_fixture_root(payload.get("seed_dir")),
         )
-        ctx.scratch["bundle"] = bundle
+        ctx.scratch.update(bundle=bundle, kind=bundle.kind)
         clock = app.ports.clock
         if hasattr(clock, "set"):
             clock.set(bundle.clock_time())

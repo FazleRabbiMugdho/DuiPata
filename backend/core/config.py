@@ -78,6 +78,27 @@ class TimezoneCfg(DModel):
     label: str
 
 
+class CorrelateCfg(DModel):
+    lookback_hours: int = 72  # how far back Correlate searches for changes (R9)
+
+
+class CollectCfg(DModel):
+    poll_seconds: int = 5  # health polling of the telemetry sources (R7)
+    degraded_after_failures: int = 1
+    down_after_failures: int = 3
+
+
+class AlertsCfg(DModel):
+    """The three 14B alerts (R13). Every number the evaluator uses is here."""
+
+    heartbeat_max_age_s: int = 15
+    queue_max_age_s: int = 60
+    stalled_for_s: int = 30
+    self_heal_window_s: int = 300
+    evaluate_every_s: int = 15
+    own_slo_objective: float = 0.99  # DuiPata's own SLO: share of API requests that are not 5xx
+
+
 class SloConfig(DModel):
     services: dict[str, ServiceSlo]
     reading_default: Literal["corrected", "part1"]
@@ -89,6 +110,9 @@ class SloConfig(DModel):
     verification: VerificationCfg
     grouping: GroupingCfg
     timezone: TimezoneCfg
+    correlate: CorrelateCfg = CorrelateCfg()
+    collect: CollectCfg = CollectCfg()
+    alerts: AlertsCfg = AlertsCfg()
 
 
 class CircuitBreakerCfg(DModel):
@@ -260,3 +284,20 @@ def adapter_options() -> dict[str, list[str]]:
         if name != "endpoints":
             out[name] = list(get_args(field_.annotation))
     return out
+
+
+def with_slo(bundle: ConfigBundle, slo_yaml: str) -> ConfigBundle:
+    """A copy of the bundle with a new slo.yaml: new snapshot ids, everything else unchanged (PUT /slo, R8)."""
+    snaps = dict(bundle.snapshots)
+    snaps["slo"] = snapshot_of("slo", slo_yaml)
+    new_id = snapshot_of("bundle", "".join(snaps[k].sha256 for k in sorted(snaps))).id
+    return ConfigBundle(
+        slo=parse_text("slo", slo_yaml),
+        agent=bundle.agent,
+        adapters=bundle.adapters,
+        safety_chain=bundle.safety_chain,
+        ladder=bundle.ladder,
+        mechanisms=bundle.mechanisms,
+        snapshots=snaps,
+        snapshot_id=new_id,
+    )

@@ -43,14 +43,34 @@
       "state": "firing",
       "evidence": [
         "MET-A2"
-      ]
+      ],
+      "severity": null,
+      "condition": null,
+      "recovery": null,
+      "window": null,
+      "last_fired": null,
+      "last_cleared": null,
+      "value": null
     },
     {
       "id": "deadman",
       "name": "Pipeline heartbeat",
       "state": "ok",
-      "evidence": []
+      "evidence": [],
+      "severity": null,
+      "condition": null,
+      "recovery": null,
+      "window": null,
+      "last_fired": null,
+      "last_cleared": null,
+      "value": null
     }
   ],
-  "sample": true
+  "sample": true,
+  "services": [],
+  "worker": null,
+  "own": null,
+  "llm": null,
+  "monitoring_blind": null,
+  "instances_seen": []
 }

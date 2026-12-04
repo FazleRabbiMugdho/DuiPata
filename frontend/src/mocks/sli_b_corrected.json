@@ -10,11 +10,11 @@
     {
       "rule_id": "canary-route",
       "removed": 4242,
-      "explanation": "rollout = canary"
+      "explanation": "removed 4,242 requests: rollout = canary"
     }
   ],
   "sli_without": {
-    "canary-route": 0.9993
+    "canary-route": 0.858
   },
   "single_window_burn": 0.7,
   "windows": [
@@ -23,49 +23,63 @@
       "error_rate": 0.000699,
       "burn": 0.7,
       "good": 25740,
-      "total": 25758
+      "total": 25758,
+      "gap_points": 0,
+      "no_data": false
     },
     {
       "window": "30m",
       "error_rate": 0.000699,
       "burn": 0.7,
       "good": 154440,
-      "total": 154548
+      "total": 154548,
+      "gap_points": 0,
+      "no_data": false
     },
     {
       "window": "1h",
       "error_rate": 0.000699,
       "burn": 0.7,
       "good": 308880,
-      "total": 309096
+      "total": 309096,
+      "gap_points": 0,
+      "no_data": false
     },
     {
       "window": "2h",
       "error_rate": 0.000699,
       "burn": 0.7,
       "good": 617760,
-      "total": 618192
+      "total": 618192,
+      "gap_points": 0,
+      "no_data": false
     },
     {
       "window": "6h",
       "error_rate": 0.000699,
       "burn": 0.7,
       "good": 1853280,
-      "total": 1854576
+      "total": 1854576,
+      "gap_points": 0,
+      "no_data": false
     },
     {
       "window": "1d",
       "error_rate": 0.000699,
       "burn": 0.7,
       "good": 7413120,
-      "total": 7418304
+      "total": 7418304,
+      "gap_points": 0,
+      "no_data": false
     },
     {
       "window": "3d",
       "error_rate": 0.000699,
       "burn": 0.7,
       "good": 22239360,
-      "total": 22254912
+      "total": 22254912,
+      "gap_points": 0,
+      "no_data": false
     }
   ],
   "tiers": [
@@ -77,7 +91,8 @@
       "long_burn": 0.7,
       "short_burn": 0.7,
       "fired": false,
-      "action": "page"
+      "action": "page",
+      "state": "ok"
     },
     {
       "tier": 2,
@@ -87,7 +102,8 @@
       "long_burn": 0.7,
       "short_burn": 0.7,
       "fired": false,
-      "action": "page"
+      "action": "page",
+      "state": "ok"
     },
     {
       "tier": 3,
@@ -97,7 +113,8 @@
       "long_burn": 0.7,
       "short_burn": 0.7,
       "fired": false,
-      "action": "ticket"
+      "action": "ticket",
+      "state": "ok"
     },
     {
       "tier": 4,
@@ -107,7 +124,8 @@
       "long_burn": 0.7,
       "short_burn": 0.7,
       "fired": false,
-      "action": "ticket"
+      "action": "ticket",
+      "state": "ok"
     }
   ],
   "budget": {
@@ -118,6 +136,9 @@
   },
   "served_by": "primary",
   "path_agreement": true,
+  "request_path_sli": null,
+  "metric_path_sli": null,
+  "path_diff_pp": null,
   "assumption_note": null,
   "canary_health": 0.1414,
   "shed_rate": null,

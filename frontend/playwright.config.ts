@@ -5,6 +5,7 @@ export default defineConfig({
   timeout: 60_000,
   expect: { timeout: 10_000 },
   fullyParallel: true,
+  workers: process.env.CI ? 2 : 3, // the stack and the prod server share this machine: more workers made timings flaky
   reporter: [["list"]],
   use: { baseURL: "http://localhost:3001", trace: "retain-on-failure" },
   // The prompt asks for one desktop and one mobile project. Specs that test both themes/viewports themselves

@@ -88,7 +88,7 @@ class App:
     choices: dict[str, str]
 
     def runner(self) -> PipelineRunner:
-        return PipelineRunner(build_stages())
+        return otel.instrument_runner(PipelineRunner(build_stages()))
 
 
 def build_stages() -> dict[str, Stage | list[Stage]]:

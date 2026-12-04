@@ -57,6 +57,7 @@ from core.models.errors import (
     RecentHumanChange,
     VerificationRequired,
 )
+from core.models.ids import new_run_id
 
 TOTAL, FAILED, BUDGET = 30_000, 4_260, 259_200  # statement scenario A and Appendix C
 INC, RUN, PLAN, ACT = "INC-A4F3XQ", "RUN-7K2MPQ3D", "PLAN-R7T2KB", "ACT-C5N2WD"
@@ -136,6 +137,9 @@ def sli_a(reading: str = "corrected", history: str = "sustained") -> SliResult:
         ),
         served_by="primary",
         path_agreement=True,
+        request_path_sli=round((TOTAL - FAILED) / TOTAL, 4),
+        metric_path_sli=round((TOTAL - FAILED) / TOTAL, 4),
+        path_diff_pp=0.0,
         assumption_note=note,
         canary_health=None,
         shed_rate=0.0,
@@ -156,8 +160,12 @@ def sli_b_corrected() -> SliResult:
         total=25_758,
         sli=round(25_740 / 25_758, 5),
         error_rate=round(18 / 25_758, 5),
-        exclusions=[ExclusionResult(rule_id="canary-route", removed=4_242, explanation="rollout = canary")],
-        sli_without={"canary-route": round(25_740 / 25_758, 5)},
+        exclusions=[
+            ExclusionResult(
+                rule_id="canary-route", removed=4_242, explanation="removed 4,242 requests: rollout = canary"
+            )
+        ],
+        sli_without={"canary-route": round(1 - 4_260 / 30_000, 6)},
         single_window_burn=0.7,
         windows=w,
         tiers=_tiers(w),
@@ -663,6 +671,21 @@ def error_bodies() -> dict[str, ErrorBody]:
     }
 
 
+def advanced_i() -> dict[str, Any]:
+    """The real Part II computation for scenario I, as the GET /sli/{service}/advanced payload (not sample data)."""
+    import wiring
+    from core.collect.ingest import ingest
+    from core.config import load_config
+    from core.observe.stage import observe_run
+
+    cfg = load_config(wiring.config_dir())
+    app = wiring.build_app(cfg, overrides={"audit_store": "sqlite_test", "clock": "fixture"})
+    rid = new_run_id()
+    ingest(app.ports.audit_store, rid, load_bundle("I"))
+    obs = observe_run(store=app.ports.audit_store, metrics=app.ports.metrics, cfg=cfg, run_id=rid)
+    return {"run_id": rid, "available": True, **obs.extras}
+
+
 def all_examples(config: ConfigBundle | None = None) -> dict[str, BaseModel | list[Any] | dict[str, Any]]:
     return {
         "sli_a_corrected_sustained": sli_a("corrected", "sustained"),
@@ -684,4 +707,5 @@ def all_examples(config: ConfigBundle | None = None) -> dict[str, BaseModel | li
         "adapters": adapter_matrix(config),
         "scenarios": scenarios(),
         "errors": error_bodies(),
+        "advanced_i": advanced_i(),
     }

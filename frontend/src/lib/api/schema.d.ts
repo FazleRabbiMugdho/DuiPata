@@ -243,6 +243,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/sli/{service}/advanced": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Part II findings for a 72 h run: latency SLI, merchants, routes, sparklines
+         * @description Added by Track 1 (docs/CONTRACT_CHANGES.md): the extras the SliResult has no room for.
+         */
+        get: operations["get_sli_advanced_sli__service__advanced_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/incidents/{incident_id}/court": {
         parameters: {
             query?: never;
@@ -796,6 +816,22 @@ export interface components {
             state: "firing" | "ok" | "pending";
             /** Evidence */
             evidence?: string[];
+            /** Severity */
+            severity?: string | null;
+            /** Condition */
+            condition?: string | null;
+            /** Recovery */
+            recovery?: string | null;
+            /** Window */
+            window?: string | null;
+            /** Last Fired */
+            last_fired?: string | null;
+            /** Last Cleared */
+            last_cleared?: string | null;
+            /** Value */
+            value?: {
+                [key: string]: unknown;
+            } | null;
         };
         /** ApprovalIn */
         ApprovalIn: {
@@ -948,6 +984,16 @@ export interface components {
             good?: number | null;
             /** Total */
             total?: number | null;
+            /**
+             * Gap Points
+             * @default 0
+             */
+            gap_points: number;
+            /**
+             * No Data
+             * @default false
+             */
+            no_data: boolean;
         };
         /** CalibrationReport */
         CalibrationReport: {
@@ -1156,6 +1202,30 @@ export interface components {
              * @default false
              */
             sample: boolean;
+            /** Services */
+            services?: {
+                [key: string]: unknown;
+            }[];
+            /** Worker */
+            worker?: {
+                [key: string]: unknown;
+            } | null;
+            /** Own */
+            own?: {
+                [key: string]: unknown;
+            } | null;
+            /** Llm */
+            llm?: {
+                [key: string]: unknown;
+            } | null;
+            /** Monitoring Blind */
+            monitoring_blind?: {
+                [key: string]: unknown;
+            } | null;
+            /** Instances Seen */
+            instances_seen?: {
+                [key: string]: unknown;
+            }[];
         };
         /** HistoryEntry */
         HistoryEntry: {
@@ -1544,6 +1614,12 @@ export interface components {
              * @default true
              */
             path_agreement: boolean;
+            /** Request Path Sli */
+            request_path_sli?: number | null;
+            /** Metric Path Sli */
+            metric_path_sli?: number | null;
+            /** Path Diff Pp */
+            path_diff_pp?: number | null;
             /** Assumption Note */
             assumption_note?: string | null;
             /** Canary Health */
@@ -1627,6 +1703,12 @@ export interface components {
              * @default page
              */
             action: string;
+            /**
+             * State
+             * @default ok
+             * @enum {string}
+             */
+            state: "firing" | "ok" | "no_data";
         };
         /** TrajectoryStep */
         TrajectoryStep: {
@@ -1954,9 +2036,10 @@ export interface operations {
         parameters: {
             query?: {
                 run_id?: string | null;
-                reading?: "corrected" | "part1";
+                reading?: ("corrected" | "part1") | null;
                 history_assumption?: ("sustained" | "clean") | null;
                 objective?: number | null;
+                budgeting?: ("occurrences" | "timeslices") | null;
             };
             header?: {
                 "x-duipata-role"?: string | null;
@@ -2217,6 +2300,46 @@ export interface operations {
                 };
                 content: {
                     "text/plain": string;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_sli_advanced_sli__service__advanced_get: {
+        parameters: {
+            query?: {
+                run_id?: string | null;
+                objective?: number | null;
+                budgeting?: ("occurrences" | "timeslices") | null;
+            };
+            header?: {
+                "x-duipata-role"?: string | null;
+                "x-duipata-actor"?: string | null;
+            };
+            path: {
+                service: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
                 };
             };
             /** @description Validation Error */

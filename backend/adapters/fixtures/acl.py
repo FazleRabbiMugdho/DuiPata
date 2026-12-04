@@ -7,14 +7,14 @@ Identity is exact after normalisation: fx-rates-service and fx-rates-cache never
 from __future__ import annotations
 
 import json
-import re
 from datetime import UTC, datetime
 from typing import Any
 
 SPAN_KIND = {0: "INTERNAL", 1: "INTERNAL", 2: "SERVER", 3: "CLIENT", 4: "PRODUCER", 5: "CONSUMER"}
 STATUS_CODE = {0: "UNSET", 1: "OK", 2: "ERROR"}
+from core.correlate.normalise import normalise_service as _core_normalise  # noqa: E402
+
 SERVICE_KEYS = ("service.name", "Service_Name", "service_name")
-_ENVOY = re.compile(r"^(?:outbound|inbound)\|\d+\|[^|]*\|(?P<host>[^|]+)$")
 
 
 def parse_ts(value: str | int | float | datetime) -> datetime:
@@ -33,15 +33,8 @@ def parse_ts(value: str | int | float | datetime) -> datetime:
 
 
 def normalise_service(raw: str | None) -> str | None:
-    """'Ledger_Service' -> 'ledger-service'; 'outbound|8080||ledger-service.payments.svc.cluster.local' -> 'ledger-service'."""
-    if raw is None:
-        return None
-    name = raw.strip()
-    m = _ENVOY.match(name)
-    if m:
-        name = m.group("host")
-    name = name.lower().replace("_", "-")
-    return name.split(".", 1)[0]
+    """One definition of service identity, shared with core (core.correlate.normalise)."""
+    return _core_normalise(raw)
 
 
 def rewrite_service(raw: str | None, notes: list[str], label: str = "service") -> str | None:

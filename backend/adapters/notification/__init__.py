@@ -1,3 +1,9 @@
-"""Adapter registry for this port family. REGISTRY maps an adapter name to a factory(config, **deps)."""
+"""Notification adapter registry (`log`, `webhook_local`)."""
 
-REGISTRY: dict = {}
+from .log import LogNotification
+from .webhook_local import WebhookLocalNotification
+
+REGISTRY: dict = {
+    "log": LogNotification,
+    "webhook_local": WebhookLocalNotification,
+}
