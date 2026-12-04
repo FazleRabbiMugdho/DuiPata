@@ -118,7 +118,7 @@ function Body({ h }: { h: Health }) {
           <p className="num text-3xl">{own?.p95_ms == null ? "no traffic yet" : `${own.p95_ms} ms p95`}</p>
           <p className="text-sm text-muted-foreground">p50 {own?.p50_ms ?? "-"} ms · p99 {own?.p99_ms ?? "-"} ms · {own?.requests ?? 0} requests</p>
           <p className="mt-2 text-xs text-muted-foreground"><b className="text-ink">Method.</b> {own?.method}</p>
-          <p className="mt-2 text-xs text-muted-foreground">LLM adapter: <span className="font-mono">{h.llm?.adapter as string}</span>, breaker <span className="font-mono">{h.llm?.breaker as string}</span> (falls back to {h.llm?.fallback as string}).</p>
+          <LlmStatusLine llm={h.llm} />
           <EvidenceLabel kind="measured" className="mt-2" />
         </section>
       </div>
@@ -151,5 +151,38 @@ function AlertRow({ a }: { a: Alert }) {
       </dl>
       <p className="mt-2 text-xs"><Link href={`/telemetry?port=metrics&q=${encodeURIComponent(`name=duipata_${a.id === "DuiPataBurnPage" ? "sli_burn" : "worker_heartbeat_timestamp"}`)}`} className="font-medium">Evidence query</Link></p>
     </li>
+  )
+}
+
+function LlmStatusLine({ llm }: { llm: Health["llm"] }) {
+  if (!llm) return null
+  const adapter = llm.adapter as string | undefined
+  const breaker = llm.breaker as string | undefined
+  const fallback = llm.fallback as string | undefined
+  const activeProvider = llm.active_provider as string | undefined
+  const activeModel = llm.active_model as string | undefined
+  const fallbackProvider = llm.fallback_provider as string | undefined
+  const fallbackModel = llm.fallback_model as string | undefined
+  const primaryBreaker = llm.primary_breaker as string | undefined
+
+  if (!fallbackProvider) {
+    return (
+      <p className="mt-2 text-xs text-muted-foreground">
+        LLM adapter: <span className="font-mono">{adapter}</span>, breaker <span className="font-mono">{breaker}</span> (falls back to {fallback}).
+      </p>
+    )
+  }
+
+  const usingFallback = primaryBreaker === "open" || activeProvider === fallbackProvider
+  return (
+    <p className="mt-2 text-xs text-muted-foreground">
+      LLM: <span className="font-mono">{adapter}</span> · active{" "}
+      <span className={cn("font-mono", usingFallback && "font-semibold text-sev-2")}>
+        {activeProvider}{activeModel ? ` (${activeModel})` : ""}
+      </span>
+      {usingFallback ? <span className="ml-1 font-medium text-sev-2">[local fallback]</span> : null}
+      {" "}· fallback <span className="font-mono">{fallbackProvider}{fallbackModel ? ` (${fallbackModel})` : ""}</span> → {fallback} · breaker{" "}
+      <span className="font-mono">{breaker}</span>.
+    </p>
   )
 }

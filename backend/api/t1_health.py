@@ -236,10 +236,13 @@ def health(app: wiring.App) -> HealthSnapshot:
     ob = cfg.slo.alerts.own_slo_objective
     own_slo = (1 - own["errors_5xx"] / own["requests"]) if own["requests"] else None
     breaker = getattr(app.ports.reasoning, "breaker", None)
+    raw_reasoning = getattr(getattr(app.ports.reasoning, "_port", app.ports.reasoning), "_port", app.ports.reasoning)
+    llm_status = raw_reasoning.status() if callable(getattr(raw_reasoning, "status", None)) else {}
     llm = {
         "adapter": app.choices.get("reasoning"),
         "breaker": getattr(breaker, "state", "closed"),
         "fallback": cfg.agent.reasoning.circuit_breaker.fallback,
+        **llm_status,
     }
     from api.t1_service import sources
 
