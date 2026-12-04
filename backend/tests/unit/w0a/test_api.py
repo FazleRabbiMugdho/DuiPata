@@ -69,7 +69,7 @@ def test_every_section_2_10_path_is_declared(client) -> None:
 
 
 def test_unbuilt_endpoint_names_its_owner(client) -> None:
-    r = client.get("/services")
+    r = client.get("/alerts")
     assert r.status_code == 501
     assert r.json()["error"] == "NOT_BUILT" and r.json()["detail"]["owner"] == "T1"
     assert client.get("/incidents").json()["detail"]["owner"] == "T3"
