@@ -1,7 +1,7 @@
 "use client"
 
 import { KitIcon } from "./KitIcon"
-import { SourceBanner } from "@/features/track1/SourceBanner"
+import { SourceBanner } from "@/features/observability/SourceBanner"
 import { useStore } from "@/store"
 import { cn } from "@/lib/utils"
 

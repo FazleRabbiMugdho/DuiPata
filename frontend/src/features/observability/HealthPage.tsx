@@ -13,7 +13,7 @@ import { TwoVoice } from "@/components/domain/Voice"
 import Link from "next/link"
 import { burn, count, pct } from "@/lib/format"
 import { cn } from "@/lib/utils"
-import { WorkerTiles } from "@/features/track3/WorkerTiles"
+import { WorkerTiles } from "@/features/remediation/WorkerTiles"
 import { useHealth, type Health } from "./hooks"
 
 type Alert = NonNullable<Health["alerts"]>[number]

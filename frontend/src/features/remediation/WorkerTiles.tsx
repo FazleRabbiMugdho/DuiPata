@@ -4,7 +4,7 @@ import { useQuery } from "@tanstack/react-query"
 import { EvidenceLabel, KitIcon, Sprite } from "@/components/domain"
 import { Badge } from "@/components/ui/badge"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { TRACK3_KEYS, fetchWorkerStatus, type WorkerStatus } from "@/store/slices/track3"
+import { TRACK3_KEYS, fetchWorkerStatus, type WorkerStatus } from "@/store/slices/remediation"
 
 /**
  * Outbox Worker & HA API Replica Tiles (Prompt 4).

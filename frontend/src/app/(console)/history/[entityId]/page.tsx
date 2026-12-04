@@ -1,5 +1,5 @@
 import type { Metadata } from "next"
-import { AuditHistory } from "@/features/track3/AuditHistory"
+import { AuditHistory } from "@/features/remediation/AuditHistory"
 
 export const metadata: Metadata = { title: "History" }
 export default function Page() {

@@ -95,7 +95,7 @@ _cursor = {"revert_id": 0.0, "alerts": -1e9}
 
 def alerts_and_metrics(app: Any) -> None:
     """Every `alerts.evaluate_every_s`: the three 14B alerts and the dead-man's switch, the self-observation gauges and this worker's own numbers."""
-    from api import t1_health
+    from api import health_checks
     from observability import metrics
 
     store = app.ports.audit_store
@@ -110,9 +110,9 @@ def alerts_and_metrics(app: Any) -> None:
     if time.monotonic() - _cursor["alerts"] < app.config.slo.alerts.evaluate_every_s:
         return
     _cursor["alerts"] = time.monotonic()
-    t1_health.evaluate_alerts(app)
-    t1_health.check_blind(app)
-    t1_health.flush_own_stats(store, os.environ.get("DUIPATA_INSTANCE", "worker"))
+    health_checks.evaluate_alerts(app)
+    health_checks.check_blind(app)
+    health_checks.flush_own_stats(store, os.environ.get("DUIPATA_INSTANCE", "worker"))
 
 
 PERIODIC: dict[str, tuple[float, Callable[..., Any]]] = {

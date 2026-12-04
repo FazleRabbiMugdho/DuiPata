@@ -10,7 +10,7 @@ from opentelemetry.sdk.trace.export.in_memory_span_exporter import InMemorySpanE
 
 import wiring
 from adapters.fixtures.loader import load_bundle
-from api import t1_health
+from api import health_checks
 from api.main import create_app
 from core.events import make_event
 from core.models.ids import new_run_id
@@ -227,17 +227,17 @@ def test_worker_stalled_fires_within_45_seconds_of_the_worker_stopping_and_clear
     store = app.ports.audit_store
     t0 = datetime.now(UTC)
     heartbeat(store, ago=20)  # the worker stopped 20 s ago
-    t1_health.evaluate_alerts(app, t0)
+    health_checks.evaluate_alerts(app, t0)
     assert store.platform_state_get("alert:DuiPataWorkerStalled")["state"] == "pending"
     heartbeat(store, ago=46)
-    t1_health.evaluate_alerts(app, t0 + timedelta(seconds=26))
+    health_checks.evaluate_alerts(app, t0 + timedelta(seconds=26))
     assert store.platform_state_get("alert:DuiPataWorkerStalled")["state"] == "firing"
     assert any(
         e.type == "alert_fired" and e.payload["alert"] == "DuiPataWorkerStalled"
         for e in store.read("platform")
     )
     heartbeat(store, ago=1)
-    t1_health.evaluate_alerts(app, t0 + timedelta(seconds=41))
+    health_checks.evaluate_alerts(app, t0 + timedelta(seconds=41))
     assert store.platform_state_get("alert:DuiPataWorkerStalled")["state"] == "ok"
     assert any(
         e.type == "alert_cleared" and e.payload["alert"] == "DuiPataWorkerStalled"
@@ -261,11 +261,11 @@ def test_self_heal_revert_alert_follows_the_event_and_two_evaluators_write_one_f
         expected_seq=0,
     )
     now = datetime.now(UTC)
-    t1_health.evaluate_alerts(app, now)
+    health_checks.evaluate_alerts(app, now)
     store.platform_state_set(
         "alert:DuiPataSelfHealRevert", {}
     )  # a second evaluator that has not seen the state yet
-    t1_health.evaluate_alerts(app, now)
+    health_checks.evaluate_alerts(app, now)
     fired = [
         e
         for e in store.read("platform")
@@ -288,7 +288,7 @@ def test_platform_health_reports_every_14b_field(api) -> None:
     ingest(store, new_run_id(), load_bundle("B"))
     for _ in range(5):
         c.get("/ready")
-    t1_health.flush_own_stats(store, "api1")
+    health_checks.flush_own_stats(store, "api1")
     j = c.get("/platform/health").json()
     s = j["services"][0]
     assert (
@@ -323,7 +323,7 @@ def test_monitoring_blind_is_set_when_prometheus_is_unreachable_and_clears_when_
     app, _ = api
     monkeypatch.setenv("DUIPATA_EXPECT_PROMETHEUS", "1")
     monkeypatch.setattr(httpx, "get", lambda *a, **k: (_ for _ in ()).throw(httpx.ConnectError("refused")))
-    b = t1_health.check_blind(app)
+    b = health_checks.check_blind(app)
     assert b and b["reason"] == "Prometheus unreachable"
 
     class R:
@@ -332,7 +332,7 @@ def test_monitoring_blind_is_set_when_prometheus_is_unreachable_and_clears_when_
 
     monkeypatch.setattr(httpx, "get", lambda *a, **k: R())
     assert (
-        t1_health.check_blind(app) is None
+        health_checks.check_blind(app) is None
         and app.ports.audit_store.platform_state_get("monitoring_blind") is None
     )
 
@@ -348,11 +348,11 @@ def test_a_prometheus_without_the_watchdog_is_also_blind(api, monkeypatch) -> No
             return {"data": {"result": []}}
 
     monkeypatch.setattr(httpx, "get", lambda *a, **k: R())
-    assert "watchdog" in t1_health.check_blind(app)["reason"].lower()
+    assert "watchdog" in health_checks.check_blind(app)["reason"].lower()
 
 
 def test_blind_is_not_evaluated_unless_prometheus_is_expected(api) -> None:
-    assert t1_health.check_blind(api[0]) is None
+    assert health_checks.check_blind(api[0]) is None
 
 
 def test_a_chain_that_ends_marks_the_stage_and_the_run_with_the_reason(config, spans) -> None:

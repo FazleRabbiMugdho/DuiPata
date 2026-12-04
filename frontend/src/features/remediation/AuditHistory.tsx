@@ -19,7 +19,7 @@ import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import type { IconName } from "@/lib/icon-names"
-import { TRACK3_KEYS, fetchHistory, type HistoryEntry } from "@/store/slices/track3"
+import { TRACK3_KEYS, fetchHistory, type HistoryEntry } from "@/store/slices/remediation"
 
 type CategoryFilter = "all" | "approvals" | "actions" | "verification" | "gitops" | "state"
 

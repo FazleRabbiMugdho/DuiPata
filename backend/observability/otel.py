@@ -144,9 +144,9 @@ def _mount_api(app: Any) -> None:
                     flush["t"] = time.time()
                     try:
                         import wiring
-                        from api import t1_health
+                        from api import health_checks
 
-                        t1_health.flush_own_stats(wiring.get_app().ports.audit_store, inst)
+                        health_checks.flush_own_stats(wiring.get_app().ports.audit_store, inst)
                     except Exception:  # noqa: BLE001
                         pass
 

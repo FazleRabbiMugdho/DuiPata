@@ -1,5 +1,5 @@
 # Track 1 (R13). The three 14B alerts, the dead-man's switch and DuiPata's own SLO. The same conditions run in-app
-# (worker/handlers_track1.py), so alerts work with no Prometheus; these rules are the external, independent copy.
+# (worker/handlers_observability.py), so alerts work with no Prometheus; these rules are the external, independent copy.
 groups:
   - name: duipata-alerts
     rules:

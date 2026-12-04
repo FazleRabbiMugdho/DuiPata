@@ -160,18 +160,18 @@ def list_sources(*, who: Annotated[Caller, Depends(caller)]) -> list[SourceStatu
     summary="Request rate, latency, own SLO, per-service burn, budget, excluded counts per rule",
 )
 def platform_health(*, who: Annotated[Caller, Depends(caller)]) -> HealthSnapshot:
-    from .. import t1_health
+    from .. import health_checks
 
-    return t1_health.health(wiring.get_app())
+    return health_checks.health(wiring.get_app())
 
 
 @router.get(
     "/alerts", response_model=list[AlertStatus], summary="The three 14B alerts plus the dead-man's switch"
 )
 def list_alerts(*, who: Annotated[Caller, Depends(caller)]) -> list[AlertStatus]:
-    from .. import t1_health
+    from .. import health_checks
 
-    return t1_health.alerts_view(wiring.get_app())
+    return health_checks.alerts_view(wiring.get_app())
 
 
 @router.get("/export/openslo/{service}", response_class=PlainTextResponse, summary="OpenSLO YAML (R8)")
