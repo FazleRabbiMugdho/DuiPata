@@ -22,15 +22,20 @@ import { Textarea } from "@/components/ui/textarea"
 import { cn } from "@/lib/utils"
 import type { IconName } from "@/lib/icon-names"
 import { mocks } from "@/mocks"
-import { useStore } from "@/store"
+import { SEEDED_ACTORS, useStore } from "@/store"
 import {
   TRACK3_KEYS,
+  closeIncident,
   createIncidentPlan,
+  executePlanAction,
   fetchAutonomy,
   fetchIncidentDetail,
   normalizeApiError,
   patchIncident,
+  reopenIncident,
+  resumeIncident,
   submitPlanApproval,
+  submitVerification,
   type GuardVerdict,
   type NormalizedApiError,
   type Plan,
@@ -82,6 +87,9 @@ export function PlanSafety({
   const [argsJsonText, setArgsJsonText] = useState("")
   const [customActionsText, setCustomActionsText] = useState("")
   const [sevEditReason, setSevEditReason] = useState("")
+  const [idempotencyKey, setIdempotencyKey] = useState(`exec-${incidentId}-001`)
+  const [verifyRationale, setVerifyRationale] = useState("")
+  const [lifecycleReason, setLifecycleReason] = useState("")
   const [apiError, setApiError] = useState<NormalizedApiError | null>(null)
   const [lastOutcomeMsg, setLastOutcomeMsg] = useState<string | null>(null)
 
@@ -185,10 +193,90 @@ export function PlanSafety({
       setSevEditReason("")
       setLastOutcomeMsg(`Updated incident ${inc.id} (${inc.severity}, ${inc.status}).`)
       void queryClient.invalidateQueries({ queryKey: TRACK3_KEYS.incident(incidentId) })
+      void queryClient.invalidateQueries({ queryKey: TRACK3_KEYS.history(incidentId) })
     },
     onError: (err) => {
       setApiError(normalizeApiError(err))
     },
+  })
+
+  const executeMut = useMutation({
+    mutationFn: () => {
+      if (!plan || !selectedAction) throw new Error("Select a plan action first")
+      return executePlanAction(incidentId, {
+        plan_id: plan.id,
+        action_id: selectedAction.id,
+        action: selectedAction.action,
+        target: selectedAction.target,
+        actor: SEEDED_ACTORS[role],
+        idempotency_key: idempotencyKey.trim(),
+      })
+    },
+    onSuccess: ({ data: res, replayed }) => {
+      setApiError(null)
+      setLastOutcomeMsg(
+        replayed
+          ? `Idempotent replay (HTTP 200): action ${String(res.action)} already dispatched cleanly.`
+          : `Queued ${String(res.action)} (${String(res.idempotency_key)}) via transactional outbox.`
+      )
+      void queryClient.invalidateQueries({ queryKey: TRACK3_KEYS.incident(incidentId) })
+      void queryClient.invalidateQueries({ queryKey: TRACK3_KEYS.history(incidentId) })
+    },
+    onError: (err) => setApiError(normalizeApiError(err)),
+  })
+
+  const verifyMut = useMutation({
+    mutationFn: (outcome: "recorded" | "not_recovered") =>
+      submitVerification(incidentId, { outcome, rationale: verifyRationale.trim() }),
+    onSuccess: (res) => {
+      setApiError(null)
+      setVerifyRationale("")
+      setLastOutcomeMsg(
+        `Verification recorded: status ${String(res.status)}${res.escalated ? " (escalated after 2nd failure)" : ""}.`
+      )
+      void queryClient.invalidateQueries({ queryKey: TRACK3_KEYS.incident(incidentId) })
+      void queryClient.invalidateQueries({ queryKey: TRACK3_KEYS.history(incidentId) })
+    },
+    onError: (err) => setApiError(normalizeApiError(err)),
+  })
+
+  const closeMut = useMutation({
+    mutationFn: (recovery: "recovered" | "partially_recovered" | "not_recovered") =>
+      closeIncident(incidentId, { recovery, rationale: lifecycleReason.trim() }),
+    onSuccess: (res) => {
+      setApiError(null)
+      setLifecycleReason("")
+      setLastOutcomeMsg(
+        `Closed incident (${String(res.status)}): error budget ${String(res.budget_consumed_pct ?? 0)}% consumed.`
+      )
+      void queryClient.invalidateQueries({ queryKey: TRACK3_KEYS.incident(incidentId) })
+      void queryClient.invalidateQueries({ queryKey: TRACK3_KEYS.history(incidentId) })
+    },
+    onError: (err) => setApiError(normalizeApiError(err)),
+  })
+
+  const reopenMut = useMutation({
+    mutationFn: () => reopenIncident(incidentId, { reason: lifecycleReason.trim() }),
+    onSuccess: (res) => {
+      setApiError(null)
+      setLifecycleReason("")
+      setLastOutcomeMsg(`Reopened incident (${String(res.status)}); prior closure preserved.`)
+      void queryClient.invalidateQueries({ queryKey: TRACK3_KEYS.incident(incidentId) })
+      void queryClient.invalidateQueries({ queryKey: TRACK3_KEYS.history(incidentId) })
+    },
+    onError: (err) => setApiError(normalizeApiError(err)),
+  })
+
+  const resumeMut = useMutation({
+    mutationFn: () => resumeIncident(incidentId, { reason: lifecycleReason.trim() }),
+    onSuccess: (res) => {
+      setApiError(null)
+      setLifecycleReason("")
+      setLastOutcomeMsg(`Resumed escalated incident -> ${String(res.status)}.`)
+      void queryClient.invalidateQueries({ queryKey: TRACK3_KEYS.incident(incidentId) })
+      void queryClient.invalidateQueries({ queryKey: TRACK3_KEYS.history(incidentId) })
+    },
+    onError: (err) => setApiError(normalizeApiError(err)),
   })
 
   function handleDecision(decision: "approve" | "reject" | "escalate") {
@@ -640,6 +728,119 @@ export function PlanSafety({
               >
                 Send to NEEDS_REVIEW
               </Button>
+            </div>
+          </div>
+
+          {/* Idempotent Outbox Execution (POST /actions) */}
+          {selectedAction ? (
+            <div className="flex flex-col gap-2 border-t border-line pt-3 sm:flex-row sm:items-center">
+              <Input
+                value={idempotencyKey}
+                onChange={(e) => setIdempotencyKey(e.target.value)}
+                placeholder="Idempotency-Key (min 8 chars)"
+                className="min-h-11 font-mono text-xs"
+                aria-label="Execution idempotency key"
+              />
+              <Button
+                type="button"
+                variant="outline"
+                disabled={executeMut.isPending || idempotencyKey.trim().length < 8}
+                onClick={() => executeMut.mutate()}
+                className="min-h-11 shrink-0 gap-1.5 text-xs"
+              >
+                <KitIcon name="dp-outbox" size={16} />
+                {executeMut.isPending ? "Dispatching..." : `Execute ${selectedAction.action}`}
+              </Button>
+            </div>
+          ) : null}
+        </CardContent>
+      </Card>
+
+      {/* Verification & Incident Closure / Reopen / Resume */}
+      <Card>
+        <CardHeader>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <CardTitle className="flex items-center gap-2 text-base">
+              <KitIcon name="dp-guard" size={20} className="text-brand" />
+              Verification & Incident Closure
+            </CardTitle>
+            <StateChip state={incident.status as IncidentState} />
+          </div>
+          <CardDescription>
+            Both cause removal and symptom resolution are required before closure. Reopen and Resume preserve audit history.
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-4 text-xs">
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+            <Input
+              value={verifyRationale}
+              onChange={(e) => setVerifyRationale(e.target.value)}
+              placeholder="Verification observation rationale..."
+              className="min-h-11 text-xs"
+              aria-label="Verification rationale"
+            />
+            <div className="flex flex-wrap gap-2">
+              <Button
+                type="button"
+                variant="outline"
+                disabled={verifyMut.isPending || !verifyRationale.trim()}
+                onClick={() => verifyMut.mutate("recorded")}
+                className="min-h-11 shrink-0"
+              >
+                Mark Verified
+              </Button>
+              <Button
+                type="button"
+                variant="outline"
+                disabled={verifyMut.isPending || !verifyRationale.trim()}
+                onClick={() => verifyMut.mutate("not_recovered")}
+                className="min-h-11 shrink-0"
+              >
+                Mark Not Recovered
+              </Button>
+            </div>
+          </div>
+
+          <div className="flex flex-col gap-2 border-t border-line pt-3 sm:flex-row sm:items-center">
+            <Input
+              value={lifecycleReason}
+              onChange={(e) => setLifecycleReason(e.target.value)}
+              placeholder="Closure / reopen / resume rationale..."
+              className="min-h-11 text-xs"
+              aria-label="Closure or reopen rationale"
+            />
+            <div className="flex flex-wrap gap-2">
+              <Button
+                type="button"
+                variant="outline"
+                disabled={closeMut.isPending || !lifecycleReason.trim()}
+                onClick={() => closeMut.mutate("recovered")}
+                className="min-h-11 shrink-0"
+              >
+                Close incident
+              </Button>
+              {incident.status === "RESOLVED" ? (
+                <Button
+                  type="button"
+                  variant="outline"
+                  disabled={reopenMut.isPending || !lifecycleReason.trim()}
+                  onClick={() => reopenMut.mutate()}
+                  className="min-h-11 shrink-0"
+                >
+                  Reopen
+                </Button>
+              ) : null}
+              {incident.status === "ESCALATED" ? (
+                <Button
+                  type="button"
+                  variant="outline"
+                  disabled={resumeMut.isPending || !lifecycleReason.trim()}
+                  onClick={() => resumeMut.mutate()}
+                  className="min-h-11 shrink-0"
+                >
+                  Resume
+                </Button>
+              ) : null}
             </div>
           </div>
         </CardContent>

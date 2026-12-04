@@ -26,23 +26,28 @@ from core.models import (
 from core.models.errors import (
     ApprovalRequired,
     ControllerConflict,
+    IdempotencyKeyReused,
     InvalidTransition,
     KillSwitchActive,
     NotFound,
     RecentHumanChange,
     ValidationFailed,
+    VerificationRequired,
 )
 from core.models.telemetry import ChangeEvent
 from core.pipeline import Ports
 from core.plan.ladder import build_plan
 from core.safety import SafetyChain, SafetyContext, effective_autonomy, ensure_store_reachable
 from core.safety.guards.helpers import canonical_args_hash
+from core.verify import evaluate_verification
 
 from .projections_t3 import register_track3_reducers, sync_views_for_events
 from .validate import (
+    check_idempotency,
     require_non_empty,
     resolve_incident_row,
     resolve_plan_row,
+    store_lock,
 )
 
 register_track3_reducers()
@@ -84,6 +89,27 @@ class IncidentCommandHandler:
         ids = self.store.append(stream_id, events, expected_seq=expected, outbox_rows=outbox_rows)
         sync_views_for_events(self.store, events, last_seq=expected + len(events))
         return ids
+
+    @staticmethod
+    def _find_action_in_plan(
+        store: Any, incident_id: str, plan_id: str, parsed_plan: Plan | None, action_id: str
+    ) -> tuple[Plan, PlanAction]:
+        plan = parsed_plan
+        if plan is None or plan.id != plan_id:
+            pr = resolve_plan_row(store, incident_id, plan_id)
+            plan = Plan(
+                id=pr["id"],
+                incident_id=incident_id,
+                actions=[PlanAction.model_validate(a) for a in pr["actions"]],
+                approval_state=pr["approval_state"],
+                edited_from=pr.get("edited_from"),
+            )
+        act = next((a for a in plan.actions if a.id == action_id), None)
+        if act is None:
+            raise NotFound(
+                f"action '{action_id}' was not found in plan '{plan_id}'", kind="action", id=action_id
+            )
+        return plan, act
 
     def _incident_events(self, incident_id: str) -> list[EventBase]:
         return list(self.store.read(incident_stream(incident_id)))
@@ -966,6 +992,7 @@ class IncidentCommandHandler:
                 decision_source="human_confirmed",
                 config_snapshot_id=self.config.snapshot_id,
                 reason=rationale,
+                verification_recorded=True,
             ),
         )
         to_append.extend(tr_evs)
@@ -1101,17 +1128,542 @@ class IncidentCommandHandler:
     def confirm_attribution(self, incident_id: str, decision: str, **kw: Any) -> dict[str, Any]:
         raise ValidationFailed("attribution confirmation is owned by Track 2", field="decision")
 
-    def execute_action(self, incident_id: str, plan_id: str, action_id: str, **kw: Any) -> dict[str, Any]:
-        raise ValidationFailed("execute_action is completed in Prompt 2", field="action_id")
+    def execute_action(
+        self,
+        incident_id: str,
+        plan_id: str,
+        action_id: str,
+        *,
+        action: str | None = None,
+        target: str | None = None,
+        actor: str = "sre-demo",
+        role: str = "sre-oncall",
+        idempotency_key: str = "",
+        dry_run: bool = False,
+        demo_override: bool = False,
+        **kw: Any,
+    ) -> dict[str, Any]:
+        """§12 validation order: presence -> resolve -> idempotency (before state!) -> safety -> state + outbox."""
+        ensure_store_reachable(self.store, self._now())
+        idempotency_key = require_non_empty(idempotency_key, "idempotency_key")
+        plan_id = require_non_empty(plan_id, "plan_id")
+        action_id = require_non_empty(action_id, "action_id")
 
-    def record_verification(self, incident_id: str, **kw: Any) -> dict[str, Any]:
-        raise ValidationFailed("record_verification is completed in Prompt 2", field="outcome")
+        row = resolve_incident_row(self.store, incident_id)
+        resolve_plan_row(self.store, incident_id, plan_id)
+        events = self._incident_events(incident_id)
+        parsed = self._extract_from_events(incident_id, events, row)
+        plan, target_action = self._find_action_in_plan(
+            self.store, incident_id, plan_id, parsed["plan"], action_id
+        )
 
-    def close(self, incident_id: str, **kw: Any) -> dict[str, Any]:
-        raise ValidationFailed("closure is completed in Prompt 2", field="recovery")
+        if action and action != target_action.action:
+            raise ValidationFailed(
+                f"action '{action}' does not match plan action '{target_action.action}'",
+                field="action",
+            )
+        if target and target != target_action.target:
+            raise ValidationFailed(
+                f"target '{target}' does not match plan action target '{target_action.target}'",
+                field="target",
+            )
 
-    def reopen(self, incident_id: str, reason: str, **kw: Any) -> dict[str, Any]:
-        raise ValidationFailed("reopen is completed in Prompt 2", field="reason")
+        req_body = {
+            "incident_id": incident_id,
+            "plan_id": plan.id,
+            "action_id": target_action.id,
+            "action": target_action.action,
+            "target": target_action.target,
+            "actor": actor,
+        }
+        now = self._now()
+        stream = incident_stream(incident_id)
 
-    def resume(self, incident_id: str, reason: str, **kw: Any) -> dict[str, Any]:
-        raise ValidationFailed("resume is completed in Prompt 2", field="reason")
+        # Step 3: Idempotency BEFORE safety guards & state preconditions (replay returns 200 even after RESOLVED).
+        seen, stored_resp, req_hash = check_idempotency(self.store, idempotency_key, req_body)
+        if seen and stored_resp is not None:
+            replay_ev = make_event(
+                "action_replayed",
+                stream,
+                {
+                    "run_id": row.get("run_id"),
+                    "incident_id": incident_id,
+                    "plan_id": plan.id,
+                    "action_id": target_action.id,
+                    "idempotency_key": idempotency_key,
+                    "note": f"replayed idempotent key {idempotency_key}",
+                    "config_snapshot_id": self.config.snapshot_id,
+                },
+                actor=actor,
+                role=role,
+                decision_source="rule_decided",
+                config_snapshot_id=self.config.snapshot_id,
+                ts=now,
+            )
+            self._append_and_project(stream, [replay_ev])
+            return {**stored_resp, "replayed": True}
+
+        # Step 4: Authorization & SafetyChain auto-execute gate
+        expected_hash = canonical_args_hash(target_action.action, target_action.target, target_action.args)
+        has_matching_approval = any(
+            a.decision == "approve"
+            and (a.action_id is None or a.action_id == target_action.id)
+            and (not a.args_hash or a.args_hash == expected_hash)
+            for a in parsed["approvals"]
+        )
+        eff_level, ks = self._effective_level(incident_id)
+        chain = SafetyChain(self.config)
+        out = chain.evaluate_action(
+            target_action,
+            SafetyContext(
+                incident_id=incident_id,
+                config=self.config,
+                now=now,
+                effective_autonomy=eff_level,
+                kill_switch=ks,
+                attribution=parsed["attribution"],
+                change_events=parsed["change_events"],
+                scenario_context=parsed["scenario_context"],
+                approvals=parsed["approvals"],
+                blast_services_count=len(parsed["blast"].services)
+                if parsed["blast"] and parsed["blast"].services
+                else 1,
+                is_auto_execute=(not has_matching_approval),
+                is_explicit_oob=(target_action.action == "roll_back"),
+                demo_override=demo_override,
+                remediation_adapter=self.config.adapters.remediation,
+            ),
+            audit_store=self.store,
+        )
+        if out.refused_by is not None:
+            ref = out.refused_by
+            ref_ev = make_event(
+                "action_refused",
+                stream,
+                {
+                    "run_id": row.get("run_id"),
+                    "incident_id": incident_id,
+                    "plan_id": plan.id,
+                    "action_id": target_action.id,
+                    "guard": ref.guard,
+                    "error_code": ref.error_code,
+                    "reason": ref.reason,
+                    "details": ref.details,
+                    "note": ref.reason,
+                    "config_snapshot_id": self.config.snapshot_id,
+                },
+                actor="safety-chain",
+                role="system",
+                decision_source="system_refused",
+                config_snapshot_id=self.config.snapshot_id,
+                ts=now,
+            )
+            self._append_and_project(stream, [ref_ev])
+            self._raise_guard_refusal(ref, row["status"])
+
+        # Step 5: State precondition + atomic same-tx idempotency + outbox write (with ConcurrencyError re-read).
+        for _attempt in range(3):
+            row = resolve_incident_row(self.store, incident_id)
+            cur_state = State(row["status"])
+            if cur_state not in (State.EXECUTING, State.PLANNING, State.AWAITING_APPROVAL):
+                raise InvalidTransition(cur_state.value, "execute")
+
+            dec_src = "human_confirmed" if parsed["approvals"] else "rule_decided"
+            to_append: list[EventBase] = [
+                make_event(
+                    "stage_completed",
+                    stream,
+                    {
+                        "run_id": row.get("run_id"),
+                        "incident_id": incident_id,
+                        "stage": "execute_queued",
+                        "plan_id": plan.id,
+                        "action_id": target_action.id,
+                        "idempotency_key": idempotency_key,
+                        "note": f"queued action {target_action.action} ({idempotency_key})",
+                        "config_snapshot_id": self.config.snapshot_id,
+                    },
+                    actor=actor,
+                    role=role,
+                    decision_source=dec_src,
+                    config_snapshot_id=self.config.snapshot_id,
+                    ts=now,
+                )
+            ]
+            if cur_state == State.PLANNING:
+                cur_state, tr = transition(
+                    cur_state,
+                    Command.AUTO_ALLOWED,
+                    TransitionContext(
+                        incident_id=incident_id,
+                        run_id=row.get("run_id"),
+                        actor=actor,
+                        role=role,
+                        decision_source=dec_src,
+                        config_snapshot_id=self.config.snapshot_id,
+                        reason=f"executing action {target_action.action}",
+                    ),
+                )
+                to_append.extend(tr)
+            elif cur_state == State.AWAITING_APPROVAL:
+                cur_state, tr = transition(
+                    cur_state,
+                    Command.APPROVE,
+                    TransitionContext(
+                        incident_id=incident_id,
+                        run_id=row.get("run_id"),
+                        actor=actor,
+                        role=role,
+                        decision_source="human_confirmed",
+                        config_snapshot_id=self.config.snapshot_id,
+                        reason=f"executing approved action {target_action.action}",
+                    ),
+                )
+                to_append.extend(tr)
+
+            outbox_row = {
+                "kind": "execute_action",
+                "idempotency_key": idempotency_key,
+                "event_index": 0,
+                "payload": {
+                    "incident_id": incident_id,
+                    "run_id": row.get("run_id"),
+                    "service": row.get("service") or "payments-api",
+                    "plan_id": plan.id,
+                    "action_id": target_action.id,
+                    "action": out.action.model_dump(mode="json"),
+                    "idempotency_key": idempotency_key,
+                    "actor": actor,
+                    "role": role,
+                    "dry_run": bool(dry_run),
+                },
+            }
+            resp: dict[str, Any] = {
+                "incident_id": incident_id,
+                "plan_id": plan.id,
+                "action_id": target_action.id,
+                "action": out.action.action,
+                "target": out.action.target,
+                "idempotency_key": idempotency_key,
+                "status": "queued",
+                "incident_status": cur_state.value,
+                "replayed": False,
+            }
+
+            with store_lock(self.store):
+                existing = self.store.idempotency_get(idempotency_key)
+                if existing is not None:
+                    if existing["request_hash"] != req_hash:
+                        raise IdempotencyKeyReused(
+                            f"idempotency key '{idempotency_key}' was already used with a different request body",
+                            idempotency_key=idempotency_key,
+                        )
+                    return {**dict(existing["response"]), "replayed": True}
+
+                won = self.store.idempotency_put(idempotency_key, req_hash, 200, resp, stream)
+                if not won:
+                    existing2 = self.store.idempotency_get(idempotency_key)
+                    if existing2 is None or existing2["request_hash"] != req_hash:
+                        raise IdempotencyKeyReused(
+                            f"idempotency key '{idempotency_key}' was already used with a different request body",
+                            idempotency_key=idempotency_key,
+                        )
+                    return {**dict(existing2["response"]), "replayed": True}
+
+                try:
+                    expected = self.store.last_seq(stream)
+                    self.store.append(stream, to_append, expected_seq=expected, outbox_rows=[outbox_row])
+                    sync_views_for_events(self.store, to_append, last_seq=expected + len(to_append))
+                    return resp
+                except RuntimeError as exc:
+                    if type(exc).__name__ == "ConcurrencyError":
+                        continue
+                    raise
+
+        raise InvalidTransition(resolve_incident_row(self.store, incident_id)["status"], "execute")
+
+    def record_verification(
+        self,
+        incident_id: str,
+        *,
+        outcome: str = "pass",
+        rationale: str = "",
+        evidence_ids: list[str] | None = None,
+        post_action_sli: Any = None,
+        post_action_observations: list[dict[str, Any]] | None = None,
+        live_value: Any = None,
+        action: PlanAction | None = None,
+        actor: str = "sre-demo",
+        role: str = "sre-oncall",
+        **kw: Any,
+    ) -> dict[str, Any]:
+        ensure_store_reachable(self.store, self._now())
+        rationale = require_non_empty(rationale, "rationale")
+        row = resolve_incident_row(self.store, incident_id)
+        cur_state = State(row["status"])
+        if cur_state not in (State.EXECUTING, State.VERIFYING):
+            raise InvalidTransition(cur_state.value, "verify")
+
+        events = self._incident_events(incident_id)
+        parsed = self._extract_from_events(incident_id, events, row)
+        prior_failures = sum(1 for e in events if e.type == "verification_failed")  # type: ignore[attr-defined]
+        now = self._now()
+
+        ver_out = evaluate_verification(
+            incident_id=incident_id,
+            run_id=row.get("run_id"),
+            current_state=cur_state,
+            service=row.get("service") or "payments-api",
+            config=self.config,
+            now=now,
+            action=action
+            or (parsed["plan"].actions[0] if parsed["plan"] and parsed["plan"].actions else None),
+            attribution=parsed["attribution"],
+            live_value=live_value,
+            post_action_observations=post_action_observations,
+            post_action_sli=post_action_sli,
+            prior_failures=prior_failures,
+            explicit_outcome=(
+                "pass"
+                if outcome in ("recorded", "pass")
+                else ("fail" if outcome in ("not_recovered", "fail") else None)
+            ),
+            rationale=rationale,
+            evidence_ids=evidence_ids,
+            actor=actor,
+            role=role,
+        )
+        self._append_and_project(incident_stream(incident_id), ver_out.events)
+        return {
+            "incident_id": incident_id,
+            "status": ver_out.new_state.value,
+            "passed": ver_out.passed,
+            "escalated": ver_out.escalated,
+            "verification": ver_out.verification.model_dump(mode="json"),
+        }
+
+    def close(
+        self,
+        incident_id: str,
+        *,
+        recovery: str = "recovered",
+        rationale: str = "",
+        actor: str = "sre-demo",
+        role: str = "sre-oncall",
+        **kw: Any,
+    ) -> dict[str, Any]:
+        ensure_store_reachable(self.store, self._now())
+        rationale = require_non_empty(rationale, "rationale")
+        row = resolve_incident_row(self.store, incident_id)
+        cur_state = State(row["status"])
+        if cur_state == State.RESOLVED:
+            raise InvalidTransition(cur_state.value, "close")
+
+        events = self._incident_events(incident_id)
+        parsed = self._extract_from_events(incident_id, events, row)
+        now = self._now()
+        stream = incident_stream(incident_id)
+
+        if not parsed["verification_recorded"]:
+            ref_ev = make_event(
+                "closure_refused",
+                stream,
+                {
+                    "run_id": row.get("run_id"),
+                    "incident_id": incident_id,
+                    "reason": "closure requires a recorded passing verification",
+                    "note": rationale,
+                    "config_snapshot_id": self.config.snapshot_id,
+                },
+                actor=actor,
+                role=role,
+                decision_source="system_refused",
+                config_snapshot_id=self.config.snapshot_id,
+                ts=now,
+            )
+            self._append_and_project(stream, [ref_ev])
+            raise VerificationRequired(
+                "closure needs a recorded passing verification",
+                incident_id=incident_id,
+                current_status=cur_state.value,
+            )
+
+        if cur_state != State.VERIFYING:
+            raise InvalidTransition(cur_state.value, "close")
+
+        sli: SliResult | None = parsed["sli"]
+        service = row.get("service") or (sli.service if sli else "payments-api")
+        svc_cfg = self.config.slo.services.get(service)
+        objective = svc_cfg.objective if svc_cfg else 0.999
+        window_days = svc_cfg.window_days if svc_cfg else 30
+
+        if sli is not None:
+            b_total = float(sli.budget.total)
+            b_consumed = float(sli.budget.consumed)
+            b_pct = round(float(sli.budget.consumed_pct), 2)
+        else:
+            b_total = TOTAL_30D_BUDGET_DEFAULT
+            b_consumed = float(row.get("error_budget_consumed") or 0.0)
+            b_pct = round((b_consumed / b_total) * 100.0, 2) if b_total else 0.0
+        b_remaining = max(0.0, round(b_total - b_consumed, 2))
+
+        res_ev = make_event(
+            "incident_resolved",
+            stream,
+            {
+                "run_id": row.get("run_id"),
+                "incident_id": incident_id,
+                "service": service,
+                "recovery": recovery,
+                "objective": objective,
+                "window_days": window_days,
+                "budget_total": b_total,
+                "budget_consumed": b_consumed,
+                "budget_remaining": b_remaining,
+                "budget_consumed_pct": b_pct,
+                "note": rationale,
+                "config_snapshot_id": self.config.snapshot_id,
+            },
+            actor=actor,
+            role=role,
+            decision_source="human_confirmed",
+            config_snapshot_id=self.config.snapshot_id,
+            ts=now,
+        )
+        new_state, tr_evs = transition(
+            cur_state,
+            Command.CLOSE,
+            TransitionContext(
+                incident_id=incident_id,
+                run_id=row.get("run_id"),
+                actor=actor,
+                role=role,
+                decision_source="human_confirmed",
+                config_snapshot_id=self.config.snapshot_id,
+                reason=rationale,
+                verification_recorded=True,
+            ),
+        )
+        self._append_and_project(stream, [res_ev, *tr_evs])
+        return {
+            "incident_id": incident_id,
+            "status": new_state.value,
+            "recovery": recovery,
+            "budget_consumed": b_consumed,
+            "budget_remaining": b_remaining,
+            "budget_consumed_pct": b_pct,
+            "closer": actor,
+            "rationale": rationale,
+        }
+
+    def reopen(
+        self,
+        incident_id: str,
+        reason: str,
+        *,
+        actor: str = "sre-demo",
+        role: str = "sre-oncall",
+        **kw: Any,
+    ) -> dict[str, Any]:
+        ensure_store_reachable(self.store, self._now())
+        reason = require_non_empty(reason, "reason")
+        row = resolve_incident_row(self.store, incident_id)
+        cur_state = State(row["status"])
+        new_state, tr_evs = transition(
+            cur_state,
+            Command.REOPEN,
+            TransitionContext(
+                incident_id=incident_id,
+                run_id=row.get("run_id"),
+                actor=actor,
+                role=role,
+                decision_source="human_confirmed",
+                config_snapshot_id=self.config.snapshot_id,
+                reason=reason,
+            ),
+        )
+        now = self._now()
+        stream = incident_stream(incident_id)
+        reopen_ev = make_event(
+            "incident_reopened",
+            stream,
+            {
+                "run_id": row.get("run_id"),
+                "incident_id": incident_id,
+                "note": reason,
+                "config_snapshot_id": self.config.snapshot_id,
+            },
+            actor=actor,
+            role=role,
+            decision_source="human_confirmed",
+            config_snapshot_id=self.config.snapshot_id,
+            ts=now,
+        )
+        self._append_and_project(stream, [reopen_ev, *tr_evs])
+        return {
+            "incident_id": incident_id,
+            "status": new_state.value,
+            "reason": reason,
+            "closure_preserved": True,
+        }
+
+    def resume(
+        self,
+        incident_id: str,
+        reason: str,
+        *,
+        actor: str = "sre-demo",
+        role: str = "sre-oncall",
+        **kw: Any,
+    ) -> dict[str, Any]:
+        ensure_store_reachable(self.store, self._now())
+        reason = require_non_empty(reason, "reason")
+        row = resolve_incident_row(self.store, incident_id)
+        cur_state = State(row["status"])
+        events = self._incident_events(incident_id)
+        prev_esc = next(
+            (
+                str(e.payload.get("reason") or e.payload.get("note") or "")
+                for e in reversed(events)
+                if e.type in ("incident_escalated", "approval_timed_out")  # type: ignore[attr-defined]
+            ),
+            "",
+        )
+        new_state, tr_evs = transition(
+            cur_state,
+            Command.HUMAN_RESUME,
+            TransitionContext(
+                incident_id=incident_id,
+                run_id=row.get("run_id"),
+                actor=actor,
+                role=role,
+                decision_source="human_confirmed",
+                config_snapshot_id=self.config.snapshot_id,
+                reason=reason,
+            ),
+        )
+        now = self._now()
+        stream = incident_stream(incident_id)
+        resume_ev = make_event(
+            "incident_resumed",
+            stream,
+            {
+                "run_id": row.get("run_id"),
+                "incident_id": incident_id,
+                "previous_escalation_reason": prev_esc,
+                "note": reason,
+                "config_snapshot_id": self.config.snapshot_id,
+            },
+            actor=actor,
+            role=role,
+            decision_source="human_confirmed",
+            config_snapshot_id=self.config.snapshot_id,
+            ts=now,
+        )
+        self._append_and_project(stream, [resume_ev, *tr_evs])
+        return {
+            "incident_id": incident_id,
+            "status": new_state.value,
+            "reason": reason,
+            "previous_escalation_reason": prev_esc,
+        }

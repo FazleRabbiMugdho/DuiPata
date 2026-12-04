@@ -160,6 +160,8 @@ def _on_saga_compensated(proj: Projections, ev: EventBase) -> None:
 
 def _on_incident_resolved(proj: Projections, ev: EventBase) -> None:
     p = ev.payload
+    if "budget_consumed" not in p or p["budget_consumed"] is None:
+        return
     row = _inc(proj, ev)
     consumed = float(p.get("budget_consumed") or 0)
     total = float(p.get("budget_total") or 259_200)

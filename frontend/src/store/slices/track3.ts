@@ -15,6 +15,10 @@ export type PlanAction = components["schemas"]["PlanAction"]
 export type PlanCreate = components["schemas"]["PlanCreate"]
 export type GuardVerdict = components["schemas"]["GuardVerdict"]
 export type ApprovalIn = components["schemas"]["ApprovalIn"]
+export type ActionIn = components["schemas"]["ActionIn"]
+export type VerificationIn = components["schemas"]["VerificationIn"]
+export type ClosureIn = components["schemas"]["ClosureIn"]
+export type ReasonIn = components["schemas"]["ReasonIn"]
 export type HistoryEntry = components["schemas"]["HistoryEntry"]
 export type ErrorBody = components["schemas"]["ErrorBody"]
 
@@ -81,6 +85,51 @@ export async function patchIncident(incidentId: string, body: IncidentPatch): Pr
   const { data } = await unwrap(
     api.PATCH("/incidents/{incident_id}", { params: { path: { incident_id: incidentId } }, body })
   )
+  return data
+}
+
+export async function executePlanAction(
+  incidentId: string,
+  body: ActionIn
+): Promise<{ data: Record<string, unknown>; replayed: boolean }> {
+  return unwrap(
+    api.POST("/incidents/{incident_id}/actions", { params: { path: { incident_id: incidentId } }, body })
+  )
+}
+
+export async function submitVerification(
+  incidentId: string,
+  body: VerificationIn
+): Promise<Record<string, unknown>> {
+  const { data } = await unwrap(
+    api.POST("/incidents/{incident_id}/verification", { params: { path: { incident_id: incidentId } }, body })
+  )
+  return data
+}
+
+export async function closeIncident(incidentId: string, body: ClosureIn): Promise<Record<string, unknown>> {
+  const { data } = await unwrap(
+    api.POST("/incidents/{incident_id}/closure", { params: { path: { incident_id: incidentId } }, body })
+  )
+  return data
+}
+
+export async function reopenIncident(incidentId: string, body: ReasonIn): Promise<Record<string, unknown>> {
+  const { data } = await unwrap(
+    api.POST("/incidents/{incident_id}/reopen", { params: { path: { incident_id: incidentId } }, body })
+  )
+  return data
+}
+
+export async function resumeIncident(incidentId: string, body: ReasonIn): Promise<Record<string, unknown>> {
+  const { data } = await unwrap(
+    api.POST("/incidents/{incident_id}/resume", { params: { path: { incident_id: incidentId } }, body })
+  )
+  return data
+}
+
+export async function fetchHistory(entityId: string): Promise<HistoryEntry[]> {
+  const { data } = await unwrap(api.GET("/history/{entity_id}", { params: { path: { entity_id: entityId } } }))
   return data
 }
 

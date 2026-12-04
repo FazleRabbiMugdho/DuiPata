@@ -4,9 +4,23 @@ from __future__ import annotations
 
 import hashlib
 import json
+import threading
 from typing import Any
 
 from core.models.errors import IdempotencyKeyReused, NotFound, ValidationFailed
+
+_LOCK_GUARD = threading.Lock()
+_STORE_LOCKS: dict[int, threading.Lock] = {}
+
+
+def store_lock(store: Any) -> threading.Lock:
+    sid = id(store)
+    with _LOCK_GUARD:
+        lk = _STORE_LOCKS.get(sid)
+        if lk is None:
+            lk = threading.Lock()
+            _STORE_LOCKS[sid] = lk
+        return lk
 
 
 def canonical_request_hash(body: dict[str, Any]) -> str:

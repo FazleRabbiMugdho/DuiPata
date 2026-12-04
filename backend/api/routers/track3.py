@@ -5,6 +5,7 @@ from __future__ import annotations
 from typing import Annotated, Any
 
 from fastapi import APIRouter, Depends
+from fastapi.responses import JSONResponse
 
 import wiring
 from adapters.store.outbox_dispatch import sync_corrections_from_stream
@@ -122,10 +123,20 @@ def post_approval(
     response_model=dict[str, Any],
     summary="Execute an approved action through the outbox; replay with the same key returns 200",
 )
-def post_action(
-    *, incident_id: str, body: ActionIn, who: Annotated[Caller, Depends(caller)]
-) -> dict[str, Any]:
-    raise not_built(TRACK, "POST /incidents/{incident_id}/actions")
+def post_action(*, incident_id: str, body: ActionIn, who: Annotated[Caller, Depends(caller)]) -> Any:
+    res = _cmd().execute_action(
+        incident_id,
+        body.plan_id,
+        body.action_id,
+        action=body.action,
+        target=body.target,
+        actor=body.actor or who.actor,
+        role=who.role,
+        idempotency_key=body.idempotency_key,
+    )
+    if res.get("replayed"):
+        return JSONResponse(content=res, headers={"Idempotent-Replay": "true"})
+    return res
 
 
 @router.post(
@@ -136,7 +147,13 @@ def post_action(
 def post_verification(
     *, incident_id: str, body: VerificationIn, who: Annotated[Caller, Depends(caller)]
 ) -> dict[str, Any]:
-    raise not_built(TRACK, "POST /incidents/{incident_id}/verification")
+    return _cmd().record_verification(
+        incident_id,
+        outcome=body.outcome,
+        rationale=body.rationale,
+        actor=who.actor,
+        role=who.role,
+    )
 
 
 @router.post(
@@ -148,7 +165,13 @@ def post_verification(
 def post_closure(
     *, incident_id: str, body: ClosureIn, who: Annotated[Caller, Depends(caller)]
 ) -> dict[str, Any]:
-    raise not_built(TRACK, "POST /incidents/{incident_id}/closure")
+    return _cmd().close(
+        incident_id,
+        recovery=body.recovery,
+        rationale=body.rationale,
+        actor=who.actor,
+        role=who.role,
+    )
 
 
 @router.post(
@@ -159,7 +182,7 @@ def post_closure(
 def post_reopen(
     *, incident_id: str, body: ReasonIn, who: Annotated[Caller, Depends(caller)]
 ) -> dict[str, Any]:
-    raise not_built(TRACK, "POST /incidents/{incident_id}/reopen")
+    return _cmd().reopen(incident_id, body.reason, actor=who.actor, role=who.role)
 
 
 @router.post(
@@ -171,7 +194,7 @@ def post_reopen(
 def post_resume(
     *, incident_id: str, body: ReasonIn, who: Annotated[Caller, Depends(caller)]
 ) -> dict[str, Any]:
-    raise not_built(TRACK, "POST /incidents/{incident_id}/resume")
+    return _cmd().resume(incident_id, body.reason, actor=who.actor, role=who.role)
 
 
 @router.get(
@@ -180,7 +203,7 @@ def post_resume(
     summary="Decision history of an incident, plan or action",
 )
 def get_history(*, entity_id: str, who: Annotated[Caller, Depends(caller)]) -> list[HistoryEntry]:
-    raise not_built(TRACK, "GET /history/{entity_id}")
+    return _cmd().get_history(entity_id)
 
 
 @router.get("/autonomy", response_model=AutonomyState, summary="Default and per-incident autonomy level")
