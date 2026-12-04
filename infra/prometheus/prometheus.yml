@@ -1,0 +1,15 @@
+# copied from hackathon-materials/stack; extended for DuiPata
+global:
+  scrape_interval: 15s
+scrape_configs:
+  - job_name: otel-collector
+    static_configs: [{ targets: ["otel-collector:8889"] }]
+  - job_name: prometheus
+    static_configs: [{ targets: ["localhost:9090"] }]
+  # R13: observe the observer. The platform's own /metrics, scraped directly as well.
+  - job_name: duipata
+    metrics_path: /metrics
+    static_configs:
+      - targets: ["api1:8000", "api2:8000", "worker:9464"]
+rule_files:
+  - /etc/prometheus/rules/*.yml

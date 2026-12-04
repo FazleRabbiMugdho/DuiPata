@@ -565,7 +565,7 @@ CREATE TABLE IF NOT EXISTS idempotency_keys (
 );
 
 CREATE TABLE IF NOT EXISTS observations (
-  id            TEXT PRIMARY KEY,                  -- source ID from fixture/backend (never rewritten)
+  id            TEXT        NOT NULL,              -- source ID from fixture/backend (never rewritten)
   run_id        TEXT        NOT NULL,              -- scenario replay run
   source        TEXT        NOT NULL,              -- 'fixture' | 'prometheus' | 'loki' | 'tempo' | 'git' | 'gitops' | 'k8s_audit' | 'feature_flag'
   kind          TEXT        NOT NULL CHECK (kind IN ('request','metric','counter','log','span','change')),
@@ -575,6 +575,7 @@ CREATE TABLE IF NOT EXISTS observations (
   payload       JSONB       NOT NULL,
   content_hash  TEXT        NOT NULL,
   ingested_at   TIMESTAMPTZ NOT NULL DEFAULT now(),
+  PRIMARY KEY (run_id, id),                          -- the same fixture id recurs in every replay run
   UNIQUE (run_id, content_hash)
 );
 CREATE INDEX IF NOT EXISTS observations_run_kind ON observations (run_id, kind);

@@ -1,0 +1,56 @@
+# DuiPata SLO configuration (R1, R8). Judges edit this; DuiPata recomputes from stored data.
+services:
+  payments-api:
+    edge_path: true
+    measured_at: gateway-edge
+    objective: 0.999
+    window_days: 30
+    budgeting_method: occurrences        # occurrences | timeslices (R8)
+    timeslice_minutes: 1
+    timeslice_good_threshold: 0.999
+    min_events_for_paging: 100           # low-traffic guard (R8): /v1/payments/payout
+    latency_sli:
+      enabled: true
+      threshold_ms: 300                  # fixture buckets: 100 / 300 / 1000 / +Inf
+      objective: 0.99
+    merchant_sli:
+      enabled: true
+      label: merchant
+      objective: 0.99
+      min_events: 50
+reading_default: corrected               # corrected | part1  (§17)
+history_assumption: sustained            # sustained | clean  (§17 #5)
+dual_path_tolerance_pp: 0.1              # request path vs metric path must agree within 0.1 pp
+exclusions:
+  - id: canary-route
+    enabled: true
+    explain: "rollout = canary"
+    match: { is_canary: true }
+  - id: mesh-local-rate-limit
+    enabled: true
+    explain: "mesh local rate limiter answered 429 RL before the app saw it"
+    match: { mesh_rejected: true }
+  - id: retried-attempt
+    enabled: true
+    explain: "retry of a request that already counts as failed"
+    match: { attempt_number_gt: 1 }
+burn_rate_ladder:                        # tiers fixed by §16 FAQ; action per tier is ours (FAQ allows ticket for 3-4)
+  - { tier: 1, long: 1h, short: 5m,  factor: 14.4, action: page }
+  - { tier: 2, long: 6h, short: 30m, factor: 6,    action: page }
+  - { tier: 3, long: 1d, short: 2h,  factor: 3,    action: ticket }   # visible, recorded decision; SEV-3
+  - { tier: 4, long: 3d, short: 6h,  factor: 1,    action: ticket }   # UI notes "Part I wording would page"
+safety:
+  human_change_hold_minutes: 30
+  emergency_pattern: "^EMERGENCY-"
+  change_record_pattern: "^(CHG|EMERGENCY)-[0-9]+"
+  bot_principals: ["ci-bot@kolapata.example", "renovate[bot]", "argocd-image-updater"]
+  self_heal_source: fixture_context      # controllers come from the scenario's context.controllers
+verification:
+  hold_minutes: 5                        # symptom must stay resolved this long (R12)
+  max_failed_verifications: 2            # then ESCALATED, never loop (R6)
+grouping:
+  alert_storm_window_seconds: 60         # scenario O
+timezone:
+  store: UTC
+  display: "+06:00"
+  label: BST

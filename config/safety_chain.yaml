@@ -1,0 +1,11 @@
+# Order is §19, exactly. Adding a guard = a new file in core/safety/guards/ + one line here.
+chain:
+  - human_recency
+  - emergency
+  - self_heal_ownership
+  - sync_window
+  - idempotency
+  - blast_radius
+  - autonomy_level
+  - approval
+pre_gate: [fail_closed, kill_switch]

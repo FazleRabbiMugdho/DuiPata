@@ -1,0 +1,4 @@
+# Owned by Track 1 (R13 alert rules). Empty group so Prometheus starts cleanly in Wave 0.
+groups:
+  - name: duipata
+    rules: []

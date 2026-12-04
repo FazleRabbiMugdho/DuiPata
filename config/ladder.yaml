@@ -1,0 +1,14 @@
+# Ordered least -> most invasive (R4). Classes drive the idempotency guard.
+levels:
+  - { action: retry_with_backoff,         level: 1, idempotency: idempotent,     reversible: true, scope: route }
+  - { action: refresh,                    level: 2, idempotency: idempotent,     reversible: true, scope: pod }
+  - { action: circuit_break_single_route, level: 3, idempotency: idempotent,     reversible: true, scope: route }
+  - { action: fall_back,                  level: 4, idempotency: idempotent,     reversible: true, scope: route }
+  - { action: shed_load,                  level: 5, idempotency: idempotent,     reversible: true, scope: service, hold: true }
+  - { action: open_revert_pr,             level: 6, idempotency: idempotent,     reversible: true, scope: object, via: git }
+  - { action: field_level_change,         level: 6, idempotency: idempotent,     reversible: true, scope: field,  via: git }
+  - { action: roll_back,                  level: 7, idempotency: non_idempotent, reversible: true, scope: object, via: out_of_band }
+  - { action: quarantine,                 level: 8, idempotency: non_idempotent, reversible: true, scope: service }
+  - { action: escalate,                   level: 9, idempotency: idempotent,     reversible: true, scope: none }
+forbidden_first_step: [restart_service, scale_service]   # R4: never "restart the service that looks broken"
+max_blast_services: 1

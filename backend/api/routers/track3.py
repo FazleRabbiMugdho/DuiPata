@@ -1,0 +1,183 @@
+"""Track 3: Safety chain, GitOps Saga remediation, verification and HA worker (R4, R5, R6, R11, R12, R17).
+
+Wave 0A declares every endpoint with its final path, method and models. Bodies answer 501 NOT_BUILT until the
+owning track replaces them. Do not rename paths or models: change requests go to docs/CONTRACT_CHANGES.md."""
+
+from __future__ import annotations
+
+from typing import Annotated, Any
+
+from fastapi import APIRouter, Depends
+
+from core.models import HistoryEntry, Incident, IncidentDetail, Plan, WorkerStatus
+
+from ..deps import Caller, caller, require_permission
+from ..errors import not_built
+from ..schemas import (
+    ActionIn,
+    ApprovalIn,
+    AutonomyPut,
+    AutonomyState,
+    ClosureIn,
+    IncidentPatch,
+    KillSwitchIn,
+    PlanCreate,
+    ReasonIn,
+    VerificationIn,
+)
+
+router = APIRouter()
+TRACK = 3
+
+
+@router.get("/incidents", response_model=list[Incident], summary="Incident list (projection)")
+def list_incidents(
+    *,
+    severity: str | None = None,
+    status: str | None = None,
+    service: str | None = None,
+    who: Annotated[Caller, Depends(caller)],
+) -> list[Incident]:
+    raise not_built(TRACK, "GET /incidents")
+
+
+@router.get(
+    "/incidents/{incident_id}",
+    response_model=IncidentDetail,
+    summary="Indicator, attribution, evidence, blast radius, plan, history summary, states",
+)
+def get_incident(*, incident_id: str, who: Annotated[Caller, Depends(caller)]) -> IncidentDetail:
+    raise not_built(TRACK, "GET /incidents/{incident_id}")
+
+
+@router.patch(
+    "/incidents/{incident_id}",
+    response_model=Incident,
+    summary="Change severity (with a reason) or send to NEEDS_REVIEW",
+    dependencies=[Depends(require_permission("change_severity"))],
+)
+def patch_incident(
+    *, incident_id: str, body: IncidentPatch, who: Annotated[Caller, Depends(caller)]
+) -> Incident:
+    raise not_built(TRACK, "PATCH /incidents/{incident_id}")
+
+
+@router.post(
+    "/incidents/{incident_id}/plans",
+    response_model=Plan,
+    summary="Build a plan from the ladder; run the safety chain; return guard verdicts",
+)
+def create_plan(*, incident_id: str, body: PlanCreate, who: Annotated[Caller, Depends(caller)]) -> Plan:
+    raise not_built(TRACK, "POST /incidents/{incident_id}/plans")
+
+
+@router.post(
+    "/incidents/{incident_id}/approvals",
+    response_model=dict[str, Any],
+    summary="Approve, reject or escalate a plan or action (exact args)",
+    dependencies=[Depends(require_permission("approve_plan"))],
+)
+def post_approval(
+    *, incident_id: str, body: ApprovalIn, who: Annotated[Caller, Depends(caller)]
+) -> dict[str, Any]:
+    raise not_built(TRACK, "POST /incidents/{incident_id}/approvals")
+
+
+@router.post(
+    "/incidents/{incident_id}/actions",
+    response_model=dict[str, Any],
+    summary="Execute an approved action through the outbox; replay with the same key returns 200",
+)
+def post_action(
+    *, incident_id: str, body: ActionIn, who: Annotated[Caller, Depends(caller)]
+) -> dict[str, Any]:
+    raise not_built(TRACK, "POST /incidents/{incident_id}/actions")
+
+
+@router.post(
+    "/incidents/{incident_id}/verification",
+    response_model=dict[str, Any],
+    summary="Record verification or return the incident to PLANNING",
+)
+def post_verification(
+    *, incident_id: str, body: VerificationIn, who: Annotated[Caller, Depends(caller)]
+) -> dict[str, Any]:
+    raise not_built(TRACK, "POST /incidents/{incident_id}/verification")
+
+
+@router.post(
+    "/incidents/{incident_id}/closure",
+    response_model=dict[str, Any],
+    summary="Close an incident; 409 VERIFICATION_REQUIRED without a recorded verification",
+    dependencies=[Depends(require_permission("close_incident"))],
+)
+def post_closure(
+    *, incident_id: str, body: ClosureIn, who: Annotated[Caller, Depends(caller)]
+) -> dict[str, Any]:
+    raise not_built(TRACK, "POST /incidents/{incident_id}/closure")
+
+
+@router.post(
+    "/incidents/{incident_id}/reopen",
+    response_model=dict[str, Any],
+    summary="RESOLVED -> ATTRIBUTING; the closure is preserved",
+)
+def post_reopen(
+    *, incident_id: str, body: ReasonIn, who: Annotated[Caller, Depends(caller)]
+) -> dict[str, Any]:
+    raise not_built(TRACK, "POST /incidents/{incident_id}/reopen")
+
+
+@router.post(
+    "/incidents/{incident_id}/resume",
+    response_model=dict[str, Any],
+    summary="ESCALATED -> PLANNING; the escalation reason is preserved",
+    dependencies=[Depends(require_permission("resume"))],
+)
+def post_resume(
+    *, incident_id: str, body: ReasonIn, who: Annotated[Caller, Depends(caller)]
+) -> dict[str, Any]:
+    raise not_built(TRACK, "POST /incidents/{incident_id}/resume")
+
+
+@router.get(
+    "/history/{entity_id}",
+    response_model=list[HistoryEntry],
+    summary="Decision history of an incident, plan or action",
+)
+def get_history(*, entity_id: str, who: Annotated[Caller, Depends(caller)]) -> list[HistoryEntry]:
+    raise not_built(TRACK, "GET /history/{entity_id}")
+
+
+@router.get("/autonomy", response_model=AutonomyState, summary="Default and per-incident autonomy level")
+def get_autonomy(*, who: Annotated[Caller, Depends(caller)]) -> AutonomyState:
+    raise not_built(TRACK, "GET /autonomy")
+
+
+@router.put(
+    "/autonomy",
+    response_model=AutonomyState,
+    summary="Set the autonomy level",
+    dependencies=[Depends(require_permission("change_autonomy"))],
+)
+def put_autonomy(*, body: AutonomyPut, who: Annotated[Caller, Depends(caller)]) -> AutonomyState:
+    raise not_built(TRACK, "PUT /autonomy")
+
+
+@router.post(
+    "/kill-switch",
+    response_model=dict[str, Any],
+    summary="Every incident drops to L0 within one step",
+    dependencies=[Depends(require_permission("kill_switch"))],
+)
+def post_kill_switch(*, body: KillSwitchIn, who: Annotated[Caller, Depends(caller)]) -> dict[str, Any]:
+    raise not_built(TRACK, "POST /kill-switch")
+
+
+@router.get(
+    "/platform/worker",
+    response_model=WorkerStatus,
+    summary="Worker heartbeat, queue depth, oldest age, counts, API instances seen",
+)
+def get_worker(*, who: Annotated[Caller, Depends(caller)]) -> WorkerStatus:
+    raise not_built(TRACK, "GET /platform/worker")
