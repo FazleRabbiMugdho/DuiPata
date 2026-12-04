@@ -1,0 +1,99 @@
+/* =====================================================================
+   DuiPata — motion, part 2: state change, flow, ceremony
+   ===================================================================== */
+
+/* ---- odometer: numbers roll like the beam of a tea-weighing scale ---- */
+.dp-odo { display: inline-flex; height: 1em; line-height: 1; overflow: hidden; vertical-align: bottom; font-variant-numeric: tabular-nums lining-nums; }
+.dp-odo__col { display: block; height: 1em; overflow: hidden; }
+.dp-odo__strip { display: block; transform: translateY(calc(var(--d, 0) * -1em)); transition: transform calc(1000ms * var(--dp-speed, 1)) var(--dp-ease-steep); transition-delay: calc(var(--k, 0) * 45ms); }
+.dp-odo__strip > span { display: block; height: 1em; line-height: 1; }
+.dp-odo__ch { display: block; height: 1em; line-height: 1; }
+
+/* ---- split-flap status: a station board, because a status change is an event ---- */
+.dp-flapword { display: inline-flex; gap: 3px; perspective: 420px; }
+.dp-fc { position: relative; display: inline-block; min-width: .8em; height: 1.55em; line-height: 1.55em; padding: 0 2px; text-align: center;
+  background: var(--dp-inset); border: 1px solid var(--dp-line); border-radius: 3px; font: 600 14px/1.55 var(--dp-font-data); letter-spacing: 0; }
+.dp-fc::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 1px; background: var(--dp-line-strong); pointer-events: none; }
+.dp-fc b { display: block; font-weight: inherit; }
+.dp-fc.flip b { animation: dp-flipc calc(380ms * var(--dp-speed, 1)) var(--dp-ease-settle); }
+@keyframes dp-flipc { 0% { transform: rotateX(0); } 49% { transform: rotateX(-88deg); opacity: .25; } 51% { transform: rotateX(88deg); opacity: .25; } 100% { transform: rotateX(0); } }
+
+/* ---- detection ripple: contour rings leave the incident, like a stone in a tea cup ---- */
+.dp-ripple { position: relative; display: inline-block; width: 12px; height: 12px; border-radius: 50%; background: var(--dp-danger); flex: none; }
+.dp-ripple i { position: absolute; inset: 0; border-radius: 50%; border: 1.5px solid var(--dp-danger); opacity: 0; animation: dp-rip calc(1700ms * var(--dp-speed, 1)) var(--dp-ease-steep) 3 both; animation-delay: calc(var(--k, 0) * 280ms); }
+@keyframes dp-rip { 0% { transform: scale(1); opacity: .9; } 100% { transform: scale(6); opacity: 0; } }
+
+/* ---- ink-draw: evidence links are drawn, in order, from hypothesis to proof ---- */
+.dp-ink path.ink { stroke-dasharray: var(--len, 300); stroke-dashoffset: var(--len, 300); }
+.dp-ink.run path.ink { animation: dp-inkd calc(1000ms * var(--dp-speed, 1)) var(--dp-ease-steep) forwards; animation-delay: calc(var(--d, 0) * 1ms); }
+@keyframes dp-inkd { to { stroke-dashoffset: 0; } }
+.dp-ink .nd { opacity: .25; transition: opacity 300ms; }
+.dp-ink.run .nd { opacity: 1; transition-delay: calc(var(--d, 0) * 1ms + 700ms); }
+
+/* ---- tally write ---- */
+.dp-tw line { stroke-dasharray: 1; stroke-dashoffset: 1; }
+.dp-tw.run line { animation: dp-inkd calc(340ms * var(--dp-speed, 1)) var(--dp-ease-settle) forwards; animation-delay: calc(var(--i, 0) * 300ms * var(--dp-speed, 1)); }
+
+/* ---- handoff: a bud travels from the agent to a human. Ownership has moved. ---- */
+.dp-handoff { position: relative; width: 360px; max-width: 100%; height: 112px; }
+.dp-handoff__n { position: absolute; top: 40px; height: 34px; padding: 0 12px; display: inline-flex; align-items: center; gap: 7px; border-radius: 17px; border: 1px solid var(--dp-line-strong); background: var(--dp-panel); font: 500 12px var(--dp-font-data); }
+.dp-handoff__n--a { left: 0; color: var(--dp-machine); } .dp-handoff__n--h { right: 0; color: var(--dp-text-2); }
+.dp-handoff__n .dp-icon { width: 15px; height: 15px; }
+.dp-handoff__tok { position: absolute; left: 0; top: 0; width: 14px; height: 14px; border-radius: 50% 50% 50% 0; background: var(--dp-human); opacity: 0;
+  offset-path: path("M104 57 C 150 -8, 210 -8, 254 57"); offset-rotate: 0deg; offset-distance: 0%; rotate: -45deg; }
+.dp-handoff.run .dp-handoff__tok { animation: dp-hand calc(1500ms * var(--dp-speed, 1)) var(--dp-ease-settle) forwards; }
+@keyframes dp-hand { 0% { offset-distance: 0%; opacity: 0; scale: .4; } 14% { opacity: 1; scale: 1; } 100% { offset-distance: 100%; opacity: 1; scale: 1; } }
+.dp-handoff.run .dp-handoff__n--h { animation: dp-own calc(900ms * var(--dp-speed, 1)) var(--dp-ease-pluck) calc(1350ms * var(--dp-speed, 1)) both; }
+@keyframes dp-own { from { border-color: var(--dp-line-strong); } to { border-color: var(--dp-human); color: var(--dp-human); background: var(--dp-accent-wash); } }
+
+/* ---- seal press ---- */
+.dp-seal { position: relative; }
+.dp-seal.press svg { animation: dp-press calc(760ms * var(--dp-speed, 1)) var(--dp-ease-pluck) both; }
+.dp-seal.press::after { content: ""; position: absolute; inset: 4%; border-radius: 50%; border: 2px solid currentColor; opacity: 0; animation: dp-presswave calc(900ms * var(--dp-speed, 1)) var(--dp-ease-steep) calc(300ms * var(--dp-speed, 1)) 1 both; }
+@keyframes dp-press { 0% { transform: scale(1.9) rotate(12deg); opacity: 0; filter: blur(5px); } 55% { transform: scale(.93) rotate(-1deg); opacity: 1; filter: blur(0); } 100% { transform: none; opacity: 1; } }
+@keyframes dp-presswave { 0% { transform: scale(1); opacity: .6; } 100% { transform: scale(1.5); opacity: 0; } }
+
+/* ---- leaf-fall: a verified closure. Quiet, once. ---- */
+.dp-fall { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 5; border-radius: inherit; }
+.dp-fall i { position: absolute; top: -20px; left: var(--x); animation: dp-fall calc(var(--t) * var(--dp-speed, 1)) linear var(--dl) 1 both; }
+.dp-fall i b { display: block; width: var(--w, 14px); height: calc(var(--w, 14px) * .64); border-radius: 0 100% 0 100%; background: var(--c, var(--dp-brand)); opacity: .9;
+  animation: dp-sway calc(var(--t) * var(--dp-speed, 1) / 2) ease-in-out var(--dl) 2 alternate both; }
+@keyframes dp-fall { 0% { transform: translateY(0); opacity: 0; } 8% { opacity: 1; } 82% { opacity: 1; } 100% { transform: translateY(var(--h, 320px)); opacity: 0; } }
+@keyframes dp-sway { from { transform: translateX(-24px) rotate(-40deg); } to { transform: translateX(24px) rotate(55deg); } }
+
+/* ---- rail bloom: the eight leaves open in order ---- */
+.dp-rail[data-bloom] li::before { animation: dp-bloom calc(520ms * var(--dp-speed, 1)) var(--dp-ease-pluck) both; animation-delay: calc(var(--i, 0) * 110ms * var(--dp-speed, 1)); }
+@keyframes dp-bloom { from { scale: 0; opacity: 0; } to { scale: 1; opacity: 1; } }
+
+/* ---- rung fire ---- */
+.dp-rung.fire { animation: dp-fire calc(900ms * var(--dp-speed, 1)) var(--dp-ease-pluck) both; }
+@keyframes dp-fire { 0% { box-shadow: 0 0 0 0 color-mix(in oklab, var(--dp-danger) 65%, transparent); } 28% { transform: scale(1.018); } 100% { transform: none; box-shadow: 0 0 0 12px transparent; } }
+
+/* ---- skeleton in tea tones ---- */
+.dp-skel { border-radius: 3px; background: linear-gradient(100deg, var(--dp-inset) 30%, color-mix(in oklab, var(--dp-brand) 17%, var(--dp-inset)) 50%, var(--dp-inset) 70%) 0 0 / 220% 100%; animation: dp-shim calc(1700ms * var(--dp-speed, 1)) linear infinite; }
+@keyframes dp-shim { to { background-position: -220% 0; } }
+
+/* ---- scan sweep (Collect): a light passes over the sources and each lights as it is read ---- */
+.dp-scan { position: relative; overflow: hidden; }
+.dp-scan.run::after { content: ""; position: absolute; top: 0; bottom: 0; left: 0; width: 46px; z-index: 2; pointer-events: none;
+  background: linear-gradient(90deg, transparent, color-mix(in oklab, var(--dp-brand) 38%, transparent), transparent); animation: dp-sweep calc(1700ms * var(--dp-speed, 1)) var(--dp-ease-steep) 1 both; }
+@keyframes dp-sweep { from { transform: translateX(-60px); } to { transform: translateX(var(--w, 560px)); } }
+.dp-scan .dp-row { opacity: .4; }
+.dp-scan.run .dp-row { animation: dp-rowlit calc(1000ms * var(--dp-speed, 1)) var(--dp-ease-steep) both; animation-delay: calc(var(--i, 0) * 260ms * var(--dp-speed, 1)); }
+@keyframes dp-rowlit { 0% { opacity: .4; background: transparent; } 35% { opacity: 1; background: color-mix(in oklab, var(--dp-brand) 20%, transparent); } 100% { opacity: 1; background: transparent; } }
+
+/* ---- heartbeat / dead-man ---- */
+.dp-hb svg { display: block; width: 100%; height: 56px; overflow: visible; }
+.dp-hb .base { stroke: var(--dp-line-strong); } .dp-hb .trace { stroke: var(--dp-machine); stroke-dasharray: 44 156; animation: dp-hbrun calc(1500ms * var(--dp-speed, 1)) linear infinite; }
+.dp-hb .flat { display: none; stroke: var(--dp-danger); }
+.dp-hb[data-state="dead"] .trace, .dp-hb[data-state="dead"] .base { display: none; } .dp-hb[data-state="dead"] .flat { display: block; }
+@keyframes dp-hbrun { from { stroke-dashoffset: 200; } to { stroke-dashoffset: 0; } }
+
+/* ---- toast ---- */
+.dp-toast { display: inline-flex; align-items: center; gap: 10px; padding: 10px 14px; border-radius: 4px; background: var(--dp-panel-2); border: 1px solid var(--dp-line-strong); border-left: 3px solid var(--dp-machine); box-shadow: var(--dp-shadow); font-size: 13px; }
+.dp-toast.in { animation: dp-toastin calc(520ms * var(--dp-speed, 1)) var(--dp-ease-settle) both; }
+@keyframes dp-toastin { from { transform: translateX(26px); opacity: 0; filter: saturate(0); } to { transform: none; opacity: 1; } }
+
+/* ---- stage-light: a card lifts when the agent is acting on it ---- */
+.dp-acting { animation: dp-acting calc(2400ms * var(--dp-speed, 1)) var(--dp-ease-steep) infinite; }
+@keyframes dp-acting { 0%, 100% { box-shadow: var(--dp-shadow), 0 0 0 0 color-mix(in oklab, var(--dp-brand) 0%, transparent); } 50% { box-shadow: var(--dp-shadow), 0 0 0 4px color-mix(in oklab, var(--dp-brand) 22%, transparent); } }

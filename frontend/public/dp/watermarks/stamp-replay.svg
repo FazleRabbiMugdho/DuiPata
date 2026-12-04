@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="302" height="80" viewBox="0 0 302 80">
+<!-- DuiPata tea-chest stencil · FIXTURE REPLAY -->
+<defs><mask id="m"><rect width="302" height="80" fill="#fff"/><rect x="40" y="0" width="2" height="80" fill="#000"/><rect x="74" y="0" width="2" height="80" fill="#000"/><rect x="108" y="0" width="2" height="80" fill="#000"/><rect x="142" y="0" width="2" height="80" fill="#000"/><rect x="176" y="0" width="2" height="80" fill="#000"/><rect x="210" y="0" width="2" height="80" fill="#000"/><rect x="244" y="0" width="2" height="80" fill="#000"/><rect x="278" y="0" width="2" height="80" fill="#000"/></mask></defs>
+<g fill="none" stroke="#6FBF8E" transform="rotate(-4 151.0 40)">
+ <rect x="6" y="10" width="290" height="60" rx="2" stroke-width="2.4"/>
+ <rect x="11" y="15" width="280" height="50" rx="1" stroke-width="1" stroke-dasharray="3 3"/>
+ <g mask="url(#m)" fill="#6FBF8E" stroke="none" font-family="'JetBrains Mono',ui-monospace,monospace"><text x="151.0" y="48" text-anchor="middle" font-size="24" font-weight="600" letter-spacing="3">FIXTURE REPLAY</text></g>
+ <text x="151.0" y="61" text-anchor="middle" fill="#6FBF8E" stroke="none" font-family="'JetBrains Mono',monospace" font-size="9" letter-spacing="1.5">SEED-DRIVEN · NOT LIVE</text>
+ <text x="20" y="25" fill="#6FBF8E" stroke="none" font-family="'JetBrains Mono',monospace" font-size="8" letter-spacing="1">DUIPATA ESTATE</text>
+ <text x="282" y="25" text-anchor="end" fill="#6FBF8E" stroke="none" font-family="'JetBrains Mono',monospace" font-size="8" letter-spacing="1">§14D</text>
+</g></svg>

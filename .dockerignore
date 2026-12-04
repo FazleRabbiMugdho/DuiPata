@@ -1,0 +1,11 @@
+**/node_modules
+**/.venv
+**/.next
+**/__pycache__
+.git
+data
+design-kit
+docs
+hackathon-materials/statement
+hackathon-materials/diagrams
+frontend/e2e

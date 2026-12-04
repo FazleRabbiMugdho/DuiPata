@@ -247,7 +247,7 @@ Values marked `[A]` are our reading where the statement is silent; DuiPata shows
 
 ### 1.11 Operator UI design system (from `design-kit/`)
 
-Source of truth: `design-kit/kit.json`. If `design-kit/picks.json` exists, its picks override the recommended picks below. Otherwise use the recommended picks: `F2, P1, W2, A1, C1, C2, C3, C5, C7, C10, C11, C16, S1, S2, S3, S4, S6, M1, M17, M18, M19, M20, M21, M22, M27, M30` plus all 32 icons. **Brand name in the app is DuiPata** (the kit already uses it; "CHA-BAGAN OPS AI" is only the organisers' challenge name and never a product label). The logo is `design-kit/assets/logo.svg` (two leaves and a bud whose tips are mesh nodes).
+Source of truth: `design-kit/kit.json`. If `design-kit/picks.json` exists, its picks override the recommended picks below. Otherwise use the recommended picks: `F6, P1, W2, A1, C1, C2, C3, C5, C7, C10, C11, C16, S1, S2, S3, S4, S6, M1, M17, M18, M19, M20, M21, M22, M27, M30` plus all 32 icons. **Brand name in the app is DuiPata** (the kit already uses it; "CHA-BAGAN OPS AI" is only the organisers' challenge name and never a product label). The logo is `design-kit/assets/logo.svg` (two leaves and a bud whose tips are mesh nodes).
 
 **Tokens:**
 - Copy `design-kit/09-tokens.css` to `frontend/src/styles/tokens.css` unchanged except the header comment (product → DuiPata).
@@ -262,11 +262,11 @@ Source of truth: `design-kit/kit.json`. If `design-kit/picks.json` exists, its p
 - Motion: `--ease-out|in-out|in`, `--dur-fast 150 | base 220 | slow 320 | slower 480 | slowest 600`, `--target-min 44px`, `--focus-ring`.
 - Theme: dark is default (`:root`, `[data-theme=dark]`); `[data-theme=light]` overrides.
 
-**Fonts (F2 Hyperlegible Night):**
-- UI: `Atkinson Hyperlegible Next`. Bangla: `Noto Sans Bengali`. Mono (IDs, SHAs, YAML, numbers with tabular figures): `Atkinson Hyperlegible Mono`.
+**Fonts (F6 Public Record, the team's pick):**
+- UI and verdicts: `Public Sans`. Bangla: `Noto Sans Bengali`. Mono (IDs, SHAs, YAML, tabular figures): `JetBrains Mono`. Loaded with `next/font/google` (self-hosted at build, works offline).
 - Self-host for offline judging: use `next/font/google` if the installed Next.js knows the family; otherwise run `frontend/scripts/fetch-fonts.mjs` (Wave 0B) to download the woff2 files into `frontend/public/fonts/` from the `href` in `kit.json`, and load them with `next/font/local`.
 
-**Palette P1 Night Estate:** tea-leaf green brand on garden-night ink. Amber `--accent` is reserved for the two actions that matter, **Approve** and **Kill switch**.
+**Palette P1 Night Estate:** tea-leaf green brand on garden-night ink. **Two voices:** green is the machine, amber is the human (Approve, Kill switch, human-confirmed tag, the "Pata" half of the wordmark). Only Approve and Kill switch are filled amber. Headlines may switch voice by phrase (`TwoVoice`), never by a single accented word. Decisions and kit fixes: `design-kit/DESIGN_DECISIONS.md`.
 
 **Mandatory UI rules (every screen):**
 1. **No confidence percentage, meter or bar for AI output, ever.** Show evidence, ruled-out alternatives and named missing evidence. Support is "k of n predicted signals observed".
@@ -565,7 +565,7 @@ CREATE TABLE IF NOT EXISTS idempotency_keys (
 );
 
 CREATE TABLE IF NOT EXISTS observations (
-  id            TEXT PRIMARY KEY,                  -- source ID from fixture/backend (never rewritten)
+  id            TEXT        NOT NULL,              -- source ID from fixture/backend (never rewritten)
   run_id        TEXT        NOT NULL,              -- scenario replay run
   source        TEXT        NOT NULL,              -- 'fixture' | 'prometheus' | 'loki' | 'tempo' | 'git' | 'gitops' | 'k8s_audit' | 'feature_flag'
   kind          TEXT        NOT NULL CHECK (kind IN ('request','metric','counter','log','span','change')),
@@ -575,6 +575,7 @@ CREATE TABLE IF NOT EXISTS observations (
   payload       JSONB       NOT NULL,
   content_hash  TEXT        NOT NULL,
   ingested_at   TIMESTAMPTZ NOT NULL DEFAULT now(),
+  PRIMARY KEY (run_id, id),                          -- the same fixture id recurs in every replay run
   UNIQUE (run_id, content_hash)
 );
 CREATE INDEX IF NOT EXISTS observations_run_kind ON observations (run_id, kind);

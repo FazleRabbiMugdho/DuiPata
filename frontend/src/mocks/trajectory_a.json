@@ -1,0 +1,108 @@
+[
+  {
+    "incident_id": "INC-A4F3XQ",
+    "step": 1,
+    "role": "triage",
+    "input_digest": "sha256:0000000000000000000000000000000000000000000000000000000000000001",
+    "reasoning_summary": "Edge burn is 142x; start with the callee's proxy counters.",
+    "tool": "query_metrics",
+    "args": {
+      "service": "ledger-service"
+    },
+    "result_digest": "sha256:0000000000000000000000000000000000000000000000000000000000000007",
+    "guardrail_decisions": [
+      {
+        "layer": "tool",
+        "verdict": "allow",
+        "reason": "read tool on the allowlist"
+      }
+    ],
+    "duration_ms": 457,
+    "tokens_in": 1020,
+    "tokens_out": 155,
+    "ts": "2026-12-02T20:05:16Z",
+    "sample": true
+  },
+  {
+    "incident_id": "INC-A4F3XQ",
+    "step": 2,
+    "role": "attribution",
+    "input_digest": "sha256:0000000000000000000000000000000000000000000000000000000000000002",
+    "reasoning_summary": "Overflow began right after a DestinationRule change.",
+    "tool": "list_changes",
+    "args": {
+      "service": "ledger-service"
+    },
+    "result_digest": "sha256:000000000000000000000000000000000000000000000000000000000000000e",
+    "guardrail_decisions": [
+      {
+        "layer": "input",
+        "verdict": "allow",
+        "reason": "no instruction-like text in the change message"
+      }
+    ],
+    "duration_ms": 494,
+    "tokens_in": 1140,
+    "tokens_out": 170,
+    "ts": "2026-12-02T20:05:22Z",
+    "sample": true
+  },
+  {
+    "incident_id": "INC-A4F3XQ",
+    "step": 3,
+    "role": "attribution",
+    "input_digest": "sha256:0000000000000000000000000000000000000000000000000000000000000003",
+    "reasoning_summary": "Hypothesis H1 fits 4 of 5 predicted signals; H2 and H3 are contradicted.",
+    "tool": "propose_attribution",
+    "args": {
+      "service": "ledger-service"
+    },
+    "result_digest": "sha256:0000000000000000000000000000000000000000000000000000000000000015",
+    "guardrail_decisions": [
+      {
+        "layer": "output",
+        "verdict": "allow",
+        "reason": "every cited evidence id exists"
+      },
+      {
+        "layer": "policy",
+        "verdict": "allow",
+        "reason": "no autonomy field in the output"
+      }
+    ],
+    "duration_ms": 531,
+    "tokens_in": 1260,
+    "tokens_out": 185,
+    "ts": "2026-12-02T20:05:28Z",
+    "sample": true
+  },
+  {
+    "incident_id": "INC-A4F3XQ",
+    "step": 4,
+    "role": "planner",
+    "input_digest": "sha256:0000000000000000000000000000000000000000000000000000000000000004",
+    "reasoning_summary": "Open a revert PR for the one field; a human changed it 10 minutes ago, so approval is required.",
+    "tool": "propose_plan",
+    "args": {
+      "service": "ledger-service"
+    },
+    "result_digest": "sha256:000000000000000000000000000000000000000000000000000000000000001c",
+    "guardrail_decisions": [
+      {
+        "layer": "tool",
+        "verdict": "allow",
+        "reason": "write tool carries dry_run and a key"
+      },
+      {
+        "layer": "budget",
+        "verdict": "allow",
+        "reason": "4 of 12 steps used"
+      }
+    ],
+    "duration_ms": 568,
+    "tokens_in": 1380,
+    "tokens_out": 200,
+    "ts": "2026-12-02T20:05:34Z",
+    "sample": true
+  }
+]

@@ -1,0 +1,32 @@
+/* DuiPata app layer: base, shell helpers, and the motion IDs the estate kit does not already cover.
+   Motion explains a state change; it never animates a number while someone is reading it. */
+
+html { background: var(--bg); color: var(--ink); -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; min-height: 100dvh; background: var(--bg); color: var(--ink);
+  font: 400 var(--text-md)/var(--leading-body) var(--font-ui); -webkit-font-smoothing: antialiased;
+  font-feature-settings: "tnum" 0;
+}
+:lang(bn) { font-family: var(--font-bn); line-height: 1.65; }
+code, kbd, samp, pre, .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums slashed-zero; font-size: .92em; }
+.num { font-variant-numeric: lining-nums tabular-nums; font-weight: 600; letter-spacing: -.015em; }
+::selection { background: var(--brand); color: var(--on-brand); }
+:focus-visible { outline: var(--focus-ring); outline-offset: 2px; }   /* M30: 150 ms ring, amber so it never hides on green */
+a { color: var(--brand); text-underline-offset: 3px; text-decoration-thickness: 1px; }
+button, [role="button"], a.btn, summary { min-height: var(--target-min); }
+.icon-btn { min-width: var(--target-min); }
+
+/* skip link */
+.skip-link { position: absolute; left: 8px; top: -64px; z-index: 100; background: var(--surface-2); color: var(--ink); padding: 10px 14px; border: 2px solid var(--focus); border-radius: var(--radius-md); }
+.skip-link:focus { top: 8px; }
+
+/* two-voice text (estate kit: .dp-w-m / .dp-w-h / .dp-w-d / .dp-w-u). Semantic, never decoration. */
+.voice-m { color: var(--brand); } .voice-h { color: var(--accent); } .voice-d { color: var(--danger); }
+
+/* reduced motion: every animation and transition collapses to 1 ms, and the estate kit's own clock stops */
+@media (prefers-reduced-motion: reduce) {
+  :root { --dp-speed: .001; }
+  *, *::before, *::after { animation-duration: 1ms !important; animation-iteration-count: 1 !important; transition-duration: 1ms !important; scroll-behavior: auto !important; }
+  .m27-live::after { display: none; }
+}
+

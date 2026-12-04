@@ -1,0 +1,15 @@
+{
+  "id": "ACT-C5N2WD",
+  "incident_id": "INC-A4F3XQ",
+  "plan_id": "PLAN-R7T2KB",
+  "action": "open_revert_pr",
+  "target": "DestinationRule/ledger-service",
+  "idempotency_key": "revert-ledger-pending-0001",
+  "status": "pending",
+  "before": {
+    "http1MaxPendingRequests": 10
+  },
+  "after": null,
+  "replay_count": 0,
+  "evidence_label": "simulated"
+}

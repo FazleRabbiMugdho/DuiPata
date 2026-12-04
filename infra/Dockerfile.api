@@ -1,0 +1,14 @@
+FROM python:3.12-slim
+RUN apt-get update && apt-get install -y --no-install-recommends curl git && rm -rf /var/lib/apt/lists/* \
+ && pip install --no-cache-dir uv
+WORKDIR /app/backend
+ENV UV_PROJECT_ENVIRONMENT=/opt/venv PATH="/opt/venv/bin:$PATH" PYTHONUNBUFFERED=1
+COPY backend/pyproject.toml backend/uv.lock ./
+RUN uv sync --frozen --no-dev --no-install-project
+COPY backend/ /app/backend/
+COPY config/ /app/config/
+COPY prompts/ /app/prompts/
+COPY hackathon-materials/ /app/hackathon-materials/
+ENV DUIPATA_CONFIG_DIR=/app/config FIXTURES_DIR=/app/hackathon-materials/fixtures
+EXPOSE 8000
+CMD ["uvicorn", "api.main:app", "--host", "0.0.0.0", "--port", "8000"]

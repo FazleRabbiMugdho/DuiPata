@@ -1,0 +1,152 @@
+# DuiPata topology (MASTER_BUILD_PROMPT §2.8).
+#   make up-core   postgres, migrate, api1, api2, worker, lb, web   (fixture adapters, low-RAM laptops)
+#   make up        core + otel-collector, prometheus, loki, tempo, grafana
+# Ollama runs on the host; containers reach it at host.docker.internal:11434.
+name: duipata
+
+x-api: &api
+  build: { context: .., dockerfile: infra/Dockerfile.api }
+  environment: &api-env
+    DATABASE_URL: postgresql://${POSTGRES_USER:-duipata}:${POSTGRES_PASSWORD:-duipata}@postgres:5432/${POSTGRES_DB:-duipata}
+    DUIPATA_CONFIG_DIR: /app/config
+    FIXTURES_DIR: /app/hackathon-materials/fixtures
+    DUIPATA_DEMO: ${DUIPATA_DEMO:-1}
+    OLLAMA_HOST: http://host.docker.internal:11434
+    GROQ_API_KEY: ${GROQ_API_KEY:-}
+    OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT_CONTAINER:-http://otel-collector:4317}
+    OTEL_SDK_DISABLED: ${OTEL_SDK_DISABLED:-true}
+  extra_hosts: ["host.docker.internal:host-gateway"]
+  volumes: ["../data:/app/data"]
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    profiles: [core, full]
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-duipata}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-duipata}
+      POSTGRES_DB: ${POSTGRES_DB:-duipata}
+    ports: ["5432:5432"]
+    volumes: ["pg-data:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-duipata} -d ${POSTGRES_DB:-duipata}"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  migrate:
+    <<: *api
+    profiles: [core, full]
+    command: ["python", "-m", "cli", "migrate"]
+    depends_on: { postgres: { condition: service_healthy } }
+    restart: "no"
+
+  api1:
+    <<: *api
+    profiles: [core, full]
+    environment: { <<: *api-env, DUIPATA_INSTANCE: api1 }
+    ports: ["8001:8000"]
+    depends_on: { migrate: { condition: service_completed_successfully } }
+    healthcheck: &api-health
+      test: ["CMD-SHELL", "curl -fs localhost:8000/healthz || exit 1"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+      start_period: 5s
+
+  api2:
+    <<: *api
+    profiles: [core, full]
+    environment: { <<: *api-env, DUIPATA_INSTANCE: api2 }
+    ports: ["8002:8000"]
+    depends_on: { migrate: { condition: service_completed_successfully } }
+    healthcheck: *api-health
+
+  worker:
+    <<: *api
+    profiles: [core, full]
+    command: ["python", "-m", "worker.main"]
+    environment: { <<: *api-env, DUIPATA_INSTANCE: worker }
+    depends_on: { migrate: { condition: service_completed_successfully } }
+
+  lb:
+    image: nginx:1.27.2-alpine
+    profiles: [core, full]
+    ports: ["8080:8080"]
+    volumes: ["./nginx/nginx.conf:/etc/nginx/nginx.conf:ro"]
+    depends_on:
+      api1: { condition: service_healthy }
+      api2: { condition: service_healthy }
+
+  web:
+    build: { context: .., dockerfile: infra/Dockerfile.web, args: { NEXT_PUBLIC_API_BASE: "${NEXT_PUBLIC_API_BASE:-http://localhost:8080}" } }
+    profiles: [core, full]
+    ports: ["3001:3001"]
+    depends_on: [lb]
+
+  otel-collector:
+    image: otel/opentelemetry-collector-contrib:0.111.0
+    profiles: [full]
+    command: ["--config=/etc/otelcol/config.yaml"]
+    volumes: ["./otel-collector.yaml:/etc/otelcol/config.yaml:ro"]
+    ports: ["4317:4317", "4318:4318", "8889:8889"]
+    depends_on: [tempo, loki]
+
+  prometheus:
+    image: prom/prometheus:v2.54.1
+    profiles: [full]
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.path=/prometheus
+      - --storage.tsdb.retention.time=15d
+      - --web.enable-remote-write-receiver
+    volumes: ["./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro", "./prometheus/rules:/etc/prometheus/rules:ro", "prom-data:/prometheus"]
+    ports: ["9090:9090"]
+
+  # Alternative to `prometheus` (same port): exemplar storage on, for the R9 trace-from-metric join.
+  prometheus-exemplars:
+    image: prom/prometheus:v2.54.1
+    profiles: [exemplars]
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.path=/prometheus
+      - --storage.tsdb.retention.time=15d
+      - --web.enable-remote-write-receiver
+      - --enable-feature=exemplar-storage
+    volumes: ["./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro", "./prometheus/rules:/etc/prometheus/rules:ro", "prom-data:/prometheus"]
+    ports: ["9090:9090"]
+
+  loki:
+    image: grafana/loki:3.2.0
+    profiles: [full]
+    command: ["-config.file=/etc/loki/local-config.yaml"]
+    ports: ["3100:3100"]
+
+  tempo:
+    image: grafana/tempo:2.6.0
+    profiles: [full]
+    command: ["-config.file=/etc/tempo.yaml"]
+    volumes: ["./tempo.yaml:/etc/tempo.yaml:ro"]
+    ports: ["3200:3200"]
+
+  grafana:
+    image: grafana/grafana:11.2.2
+    profiles: [full]
+    environment:
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Admin
+    volumes: ["./grafana/provisioning:/etc/grafana/provisioning:ro"]
+    ports: ["3000:3000"]
+    depends_on: [prometheus, loki, tempo]
+
+  # R7 fault: second Collector with no trace-ID-aware routing (split tail sampler).
+  otel-collector-b:
+    image: otel/opentelemetry-collector-contrib:0.111.0
+    profiles: [faults]
+    command: ["--config=/etc/otelcol/config.yaml"]
+    volumes: ["./otel-collector.yaml:/etc/otelcol/config.yaml:ro"]
+    ports: ["14317:4317", "14318:4318"]
+
+volumes:
+  pg-data: {}
+  prom-data: {}

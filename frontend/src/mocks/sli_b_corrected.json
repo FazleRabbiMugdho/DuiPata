@@ -1,0 +1,127 @@
+{
+  "service": "payments-api",
+  "reading": "corrected",
+  "history_assumption": "sustained",
+  "good": 25740,
+  "total": 25758,
+  "sli": 0.9993,
+  "error_rate": 0.0007,
+  "exclusions": [
+    {
+      "rule_id": "canary-route",
+      "removed": 4242,
+      "explanation": "rollout = canary"
+    }
+  ],
+  "sli_without": {
+    "canary-route": 0.9993
+  },
+  "single_window_burn": 0.7,
+  "windows": [
+    {
+      "window": "5m",
+      "error_rate": 0.000699,
+      "burn": 0.7,
+      "good": 25740,
+      "total": 25758
+    },
+    {
+      "window": "30m",
+      "error_rate": 0.000699,
+      "burn": 0.7,
+      "good": 154440,
+      "total": 154548
+    },
+    {
+      "window": "1h",
+      "error_rate": 0.000699,
+      "burn": 0.7,
+      "good": 308880,
+      "total": 309096
+    },
+    {
+      "window": "2h",
+      "error_rate": 0.000699,
+      "burn": 0.7,
+      "good": 617760,
+      "total": 618192
+    },
+    {
+      "window": "6h",
+      "error_rate": 0.000699,
+      "burn": 0.7,
+      "good": 1853280,
+      "total": 1854576
+    },
+    {
+      "window": "1d",
+      "error_rate": 0.000699,
+      "burn": 0.7,
+      "good": 7413120,
+      "total": 7418304
+    },
+    {
+      "window": "3d",
+      "error_rate": 0.000699,
+      "burn": 0.7,
+      "good": 22239360,
+      "total": 22254912
+    }
+  ],
+  "tiers": [
+    {
+      "tier": 1,
+      "long": "1h",
+      "short": "5m",
+      "factor": 14.4,
+      "long_burn": 0.7,
+      "short_burn": 0.7,
+      "fired": false,
+      "action": "page"
+    },
+    {
+      "tier": 2,
+      "long": "6h",
+      "short": "30m",
+      "factor": 6.0,
+      "long_burn": 0.7,
+      "short_burn": 0.7,
+      "fired": false,
+      "action": "page"
+    },
+    {
+      "tier": 3,
+      "long": "1d",
+      "short": "2h",
+      "factor": 3.0,
+      "long_burn": 0.7,
+      "short_burn": 0.7,
+      "fired": false,
+      "action": "ticket"
+    },
+    {
+      "tier": 4,
+      "long": "3d",
+      "short": "6h",
+      "factor": 1.0,
+      "long_burn": 0.7,
+      "short_burn": 0.7,
+      "fired": false,
+      "action": "ticket"
+    }
+  ],
+  "budget": {
+    "total": 259200.0,
+    "consumed": 18.0,
+    "remaining": 259182.0,
+    "consumed_pct": 0.0069
+  },
+  "served_by": "primary",
+  "path_agreement": true,
+  "assumption_note": null,
+  "canary_health": 0.1414,
+  "shed_rate": null,
+  "config_snapshot_id": "CFG-SNAP-example0000",
+  "evidence_label": "measured",
+  "sample": false
+}

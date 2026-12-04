@@ -1,0 +1,48 @@
+reasoning:
+  adapter: llm                 # llm | rules | fault   (adapters.yaml 'reasoning' wins if they differ)
+  llm:
+    provider: ollama           # ollama | groq
+    model: qwen3:8b
+    endpoint: http://host.docker.internal:11434
+    temperature: 0
+    num_ctx: 16384
+    timeout_seconds: 30
+  groq:
+    model: llama-3.3-70b-versatile
+    endpoint: https://api.groq.com/openai/v1
+    api_key_env: GROQ_API_KEY
+  fault:
+    file: hackathon-materials/fixtures/agentic/llm-faults.json
+  circuit_breaker: { failures: 2, window_seconds: 60, open_seconds: 120, fallback: rules }
+  prompts: { attribution: prompts/attribution.v1.md, planner: prompts/planner.v1.md, narrative: prompts/narrative.v1.md }
+autonomy:
+  default: L1
+  per_action:
+    retry_with_backoff: L3
+    refresh: L3
+    circuit_break_single_route: L3
+    fall_back: L2
+    shed_load: L2
+    open_revert_pr: L1
+    field_level_change: L1
+    roll_back: L2
+    quarantine: L2
+    escalate: L0
+  kill_switch: false
+tools:
+  read: [query_metrics, query_logs, get_trace, list_changes, get_revision]
+  propose: [propose_attribution, propose_plan, ask_operator]
+  write: [open_revert_pr, apply_simulated_action]
+budgets:
+  max_agent_steps: 12
+  max_tool_calls: 30
+  max_tokens: 60000
+  max_wall_clock_seconds: 300
+  max_identical_plans: 2
+  max_actions_per_hour: 3
+  max_queries_per_cycle: 40
+approvals:
+  timeout_minutes: 10
+  demo_timeout_seconds: 60     # used when DUIPATA_DEMO=1 so the escalation is visible on stage
+  on_timeout: escalate         # never auto-approve
+  approver_roles: { default: platform-engineer, close: sre-oncall }

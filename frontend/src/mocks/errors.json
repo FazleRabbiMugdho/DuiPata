@@ -1,0 +1,53 @@
+{
+  "approval_required": {
+    "error": "APPROVAL_REQUIRED",
+    "message": "approval is required before this action can run",
+    "detail": {
+      "approver_role": "platform-engineer",
+      "action_id": "ACT-C5N2WD",
+      "state_retained": "AWAITING_APPROVAL"
+    }
+  },
+  "recent_human_change": {
+    "error": "RECENT_HUMAN_CHANGE",
+    "message": "a person changed this 10 minutes ago",
+    "detail": {
+      "principal": "farhana.akter@kolapata.example",
+      "changed_at_bst": "01:55 BST",
+      "age_minutes": 10,
+      "state_left_in": "AWAITING_APPROVAL",
+      "offer": "review"
+    }
+  },
+  "controller_conflict": {
+    "error": "CONTROLLER_CONFLICT",
+    "message": "a self-healing controller owns this path",
+    "detail": {
+      "controller": "argocd/infra-mesh",
+      "path": "destinationrules/ledger-service.yaml",
+      "evidence_ids": [
+        "CFG-014"
+      ]
+    }
+  },
+  "kill_switch_active": {
+    "error": "KILL_SWITCH_ACTIVE",
+    "message": "the kill switch is on; every incident is at L0",
+    "detail": {}
+  },
+  "invalid_transition": {
+    "error": "INVALID_TRANSITION",
+    "message": "cannot approve while RESOLVED",
+    "detail": {
+      "current_status": "RESOLVED",
+      "attempted": "approve"
+    }
+  },
+  "verification_required": {
+    "error": "VERIFICATION_REQUIRED",
+    "message": "closure needs a recorded verification",
+    "detail": {
+      "incident_id": "INC-A4F3XQ"
+    }
+  }
+}

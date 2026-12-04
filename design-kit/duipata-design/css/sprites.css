@@ -1,0 +1,54 @@
+/* =====================================================================
+   DuiPata — frame sprites
+   One strip per animation (sprites/*.svg, 48px frames) used as a CSS mask,
+   so the colour comes from `background` and any theme works. A gradient
+   background gives a two-tone sprite (e.g. amber bud over green leaves).
+
+   <div class="dp-sp dp-sp--steam" role="status" aria-label="Waiting for approval"></div>
+   Size:   style="--sz: 32px"        Speed: style="--ms: 80ms" (per frame)
+   Colour: style="--c: var(--dp-accent)"
+   Play:   data-play="loop" (default) | "once" | "bounce"
+   ===================================================================== */
+.dp-sp {
+  --n: 8; --sz: 48px; --ms: 110ms; --c: var(--dp-brand);
+  display: inline-block; flex: none; width: var(--sz); height: var(--sz);
+  background: var(--c);
+  -webkit-mask: var(--src) 0 0 / calc(var(--n) * var(--sz)) var(--sz) no-repeat;
+          mask: var(--src) 0 0 / calc(var(--n) * var(--sz)) var(--sz) no-repeat;
+  animation: dp-sp-loop calc(var(--n) * var(--ms) * var(--dp-speed, 1)) steps(var(--n)) infinite;
+}
+@keyframes dp-sp-loop { to { -webkit-mask-position: calc(var(--n) * var(--sz) * -1) 0; mask-position: calc(var(--n) * var(--sz) * -1) 0; } }
+@keyframes dp-sp-once { to { -webkit-mask-position: calc((var(--n) - 1) * var(--sz) * -1) 0; mask-position: calc((var(--n) - 1) * var(--sz) * -1) 0; } }
+.dp-sp[data-play="once"]   { animation: dp-sp-once calc(var(--n) * var(--ms) * var(--dp-speed, 1)) steps(calc(var(--n) - 1)) 1 forwards; }
+.dp-sp[data-play="bounce"] { animation: dp-sp-once calc(var(--n) * var(--ms) * var(--dp-speed, 1)) steps(calc(var(--n) - 1)) infinite alternate; }
+.dp-sp[data-paused] { animation-play-state: paused; }
+
+.dp-sp--unfurl  { --n: 8;  --src: url("../sprites/leaf-unfurl.svg");  background: linear-gradient(var(--dp-accent) 0 38%, var(--dp-brand) 38%); }
+.dp-sp--steam   { --n: 8;  --src: url("../sprites/steam-cup.svg");    --ms: 140ms; }
+.dp-sp--ember   { --n: 6;  --src: url("../sprites/ember-flame.svg");  --ms: 120ms; --c: var(--dp-danger); }
+.dp-sp--gate    { --n: 8;  --src: url("../sprites/gate-close.svg");   --ms: 90ms;  --c: var(--dp-danger); }
+.dp-sp--tally   { --n: 5;  --src: url("../sprites/tally-draw.svg");   --ms: 260ms; }
+.dp-sp--verify  { --n: 8;  --src: url("../sprites/verify-grow.svg");  --ms: 90ms; }
+.dp-sp--wither  { --n: 8;  --src: url("../sprites/wither-leaf.svg");  --ms: 110ms; --c: var(--dp-text-3); }
+.dp-sp--pulse   { --n: 8;  --src: url("../sprites/pulse.svg");        --ms: 110ms; }
+.dp-sp--pluck   { --n: 8;  --src: url("../sprites/pluck.svg");        --ms: 100ms; background: linear-gradient(var(--dp-accent) 0 42%, var(--dp-brand) 42%); }
+.dp-sp--flap    { --n: 8;  --src: url("../sprites/flap.svg");         --ms: 90ms;  --c: var(--dp-danger); }
+.dp-sp--spinner { --n: 12; --src: url("../sprites/leaf-spinner.svg"); --ms: 70ms; }
+.dp-sp--ripple  { --n: 8;  --src: url("../sprites/ripple.svg");       --ms: 120ms; }
+
+@media (prefers-reduced-motion: reduce) {
+  .dp-sp { animation: none; -webkit-mask-position: calc((var(--n) - 1) * var(--sz) * -1) 0; mask-position: calc((var(--n) - 1) * var(--sz) * -1) 0; }
+  .dp-sp--spinner { animation: none; -webkit-mask-position: 0 0; mask-position: 0 0; }
+}
+[data-motion="reduced"] .dp-sp { animation: none; -webkit-mask-position: calc((var(--n) - 1) * var(--sz) * -1) 0; mask-position: calc((var(--n) - 1) * var(--sz) * -1) 0; }
+
+/* ---- ESTATE SET: sprites drawn for DuiPata's own vocabulary ---- */
+.dp-sp--sardar  { --n: 8; --src: url("../sprites/sardar-wake.svg");   --ms: 130ms; background: linear-gradient(var(--dp-accent) 0 42%, var(--dp-brand) 42%); }
+.dp-sp--basket  { --n: 8; --src: url("../sprites/basket-fill.svg");   --ms: 150ms; }
+.dp-sp--scales  { --n: 8; --src: url("../sprites/scale-weigh.svg");   --ms: 140ms; }
+.dp-sp--handoff { --n: 8; --src: url("../sprites/hands-pass.svg");    --ms: 130ms; background: linear-gradient(90deg, var(--dp-brand) 0 50%, var(--dp-human) 50%); }
+.dp-sp--shears  { --n: 8; --src: url("../sprites/shears-snip.svg");   --ms: 110ms; --c: var(--dp-human); }
+.dp-sp--daybook { --n: 8; --src: url("../sprites/daybook-write.svg"); --ms: 170ms; }
+.dp-sp--hold    { --n: 8; --src: url("../sprites/hold-dial.svg");     --ms: 200ms; background: linear-gradient(var(--dp-accent) 0 22%, var(--dp-human) 22%); }
+.dp-sp--bell    { --n: 8; --src: url("../sprites/bell-ring.svg");     --ms: 90ms;  --c: var(--dp-danger); }
+.dp-sp--lever   { --n: 8; --src: url("../sprites/kill-lever.svg");    --ms: 130ms; --c: var(--dp-human); }

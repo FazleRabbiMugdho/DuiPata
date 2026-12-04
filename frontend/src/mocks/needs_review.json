@@ -1,0 +1,6 @@
+{
+  "question": "Two changes landed within 10 minutes; which one was a deliberate mitigation?",
+  "missing": [
+    "audit log for the second change"
+  ]
+}

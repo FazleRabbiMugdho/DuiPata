@@ -1,0 +1,208 @@
+/* DuiPata design tokens. Picks: P1 Night Estate palette, F6 Public Record fonts.
+   Token NAMES are stable across every option in kit.json: switch palette or fonts by copying that option's values
+   into the same names. No renaming in the app.
+   TWO VOICES: green (--brand) is the machine, amber (--accent) is the human. They are never swapped.
+   Amber marks a human act or a human-owned element: the Approve and Kill-switch buttons (the only filled amber
+   controls), the human-confirmed source tag, the 'Pata' half of the wordmark and human-voice text.
+   Contrast: every text token passes WCAG AA (>= 4.5:1) on --surface and on its own -bg tint, both themes. */
+
+/* theme blocks match any element, so a wrapper can scope a theme (the /design side-by-side view) */
+:root, [data-theme="dark"] {
+  color-scheme: dark;
+  /* brand */
+  --bg: #0B1210;
+  --surface: #111A17;
+  --surface-2: #18241F;
+  --line: #2A3A33;
+  --ink: #E7EFEA;
+  --muted: #9FB2A8;
+  --brand: #6FBF8E;
+  --on-brand: #08130D;
+  --accent: #E3A44A;
+  --on-accent: #1A1206;
+  --focus: #E3A44A;
+  /* neutrals the cards use */
+  --inset: #0E1613;
+  --line-strong: #33463E;
+  --muted-2: #7D9188;
+  --danger: #E5806E;
+  /* severity: text colour, then 14% tint for chip backgrounds */
+  --sev-1: #EA6753; --sev-1-bg: #2F251F;
+  --sev-2: #EE932B; --sev-2-bg: #302B1A;
+  --sev-3: #3CA7DD; --sev-3-bg: #172E33;
+  --sev-un: #A686B1; --sev-un-bg: #26292D;
+  /* lifecycle state: text colour, then 14% tint for chip backgrounds */
+  --st-detected: #5A93E2; --st-detected-bg: #1B2B33;
+  --st-attributing: #3AB6DF; --st-attributing-bg: #173033;
+  --st-attributed: #47D1B6; --st-attributed-bg: #19342D;
+  --st-needs-review: #F1C227; --st-needs-review-bg: #303219;
+  --st-planning: #3AB6DF; --st-planning-bg: #173033;
+  --st-awaiting-approval: #F1C227; --st-awaiting-approval-bg: #303219;
+  --st-executing: #3AB6DF; --st-executing-bg: #173033;
+  --st-verifying: #3AB6DF; --st-verifying-bg: #173033;
+  --st-resolved: #4DCB8C; --st-resolved-bg: #193327;
+  --st-escalated: #C86FC8; --st-escalated-bg: #2B2630;
+  /* evidence label (14D): text colour, then 14% tint for chip backgrounds */
+  --ev-implemented: #4DCB8C; --ev-implemented-bg: #193327;
+  --ev-simulated: #A181DA; --ev-simulated-bg: #252832;
+  --ev-measured: #3C9ADD; --ev-measured-bg: #172C33;
+  --ev-proposed: #C09D59; --ev-proposed-bg: #2A2C20;
+  /* decision source: text colour, then 14% tint for chip backgrounds */
+  --src-ai: #A381DF; --src-ai-bg: #252833;
+  --src-rule: #3C9ADD; --src-rule-bg: #172C33;
+  --src-human: #E3A44A; --src-human-bg: #2E2D1E;
+  --src-refused: #EA6753; --src-refused-bg: #2F251F;
+}
+
+[data-theme="light"] {
+  color-scheme: light;
+  /* brand */
+  --bg: #F4F6F2;
+  --surface: #FFFFFF;
+  --surface-2: #EBF0EA;
+  --line: #C9D5CC;
+  --ink: #14201A;
+  --muted: #4D6157;
+  --brand: #1F6B43;
+  --on-brand: #FFFFFF;
+  --accent: #8A5A0E;
+  --on-accent: #FFFFFF;
+  --focus: #8A5A0E;
+  /* neutrals the cards use */
+  --inset: #EEF2EC;
+  --line-strong: #C3CFC4;
+  --muted-2: #5F7167;
+  --danger: #A3392A;
+  /* severity: text colour, then 14% tint for chip backgrounds */
+  --sev-1: #BF2E18; --sev-1-bg: #F6E2DF;
+  --sev-2: #97560C; --sev-2-bg: #F0E7DD;
+  --sev-3: #1B6E98; --sev-3-bg: #DFEBF1;
+  --sev-un: #7F5A8C; --sev-un-bg: #EDE8EF;
+  /* lifecycle state: text colour, then 14% tint for chip backgrounds */
+  --st-detected: #2265C3; --st-detected-bg: #E0E9F7;
+  --st-attributing: #176F8C; --st-attributing-bg: #DFEBEF;
+  --st-attributed: #1D7261; --st-attributed-bg: #DFEBE9;
+  --st-needs-review: #7D6108; --st-needs-review-bg: #EDE9DC;
+  --st-planning: #176F8C; --st-planning-bg: #DFEBEF;
+  --st-awaiting-approval: #7D6108; --st-awaiting-approval-bg: #EDE9DC;
+  --st-executing: #176F8C; --st-executing-bg: #DFEBEF;
+  --st-verifying: #176F8C; --st-verifying-bg: #DFEBEF;
+  --st-resolved: #21734A; --st-resolved-bg: #E0EBE6;
+  --st-escalated: #9F3C9F; --st-escalated-bg: #F2E4F2;
+  /* evidence label (14D): text colour, then 14% tint for chip backgrounds */
+  --ev-implemented: #21734A; --ev-implemented-bg: #E0EBE6;
+  --ev-simulated: #6837BE; --ev-simulated-bg: #EAE3F6;
+  --ev-measured: #1D6CA5; --ev-measured-bg: #DFEAF2;
+  --ev-proposed: #7E6430; --ev-proposed-bg: #EDE9E2;
+  /* decision source: text colour, then 14% tint for chip backgrounds */
+  --src-ai: #6731C4; --src-ai-bg: #EAE2F7;
+  --src-rule: #1D6CA5; --src-rule-bg: #DFEAF2;
+  --src-human: #8A5A0E; --src-human-bg: #F0E7DD;
+  --src-refused: #BF2E18; --src-refused-bg: #F6E2DF;
+}
+
+:root {
+  /* type F6 Public Record: Public Sans (UI and verdicts) / Noto Sans Bengali / JetBrains Mono (data).
+     --nf-* are set by next/font in the app layout, so the fonts are self-hosted and work offline. */
+  --font-ui: var(--nf-ui, 'Public Sans'), system-ui, sans-serif;
+  --font-bn: var(--nf-bn, 'Noto Sans Bengali'), var(--nf-ui, 'Public Sans'), sans-serif;
+  --font-mono: var(--nf-mono, 'JetBrains Mono'), ui-monospace, 'SFMono-Regular', Menlo, monospace;
+  --text-xs: 0.75rem; --text-sm: 0.875rem; --text-md: 1rem; --text-lg: 1.125rem; --text-xl: 1.375rem; --text-2xl: 1.75rem; --text-3xl: 2.25rem;
+  --leading-tight: 1.2; --leading-body: 1.5;
+  --weight-regular: 400; --weight-medium: 500; --weight-semibold: 600; --weight-bold: 700;
+
+  /* space (4px base) */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 64px;
+
+  /* radius */
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-pill: 999px;
+
+  /* shadow: offset + soft blur, never a zero-offset glow */
+  --shadow-1: 0 1px 2px rgb(0 0 0 / .28), 0 2px 6px rgb(0 0 0 / .18);
+  --shadow-2: 0 4px 10px rgb(0 0 0 / .30), 0 12px 28px rgb(0 0 0 / .22);
+
+  /* motion: one easing set; single transitions 150-600 ms */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-in: cubic-bezier(0.7, 0, 0.84, 0);
+  --dur-fast: 150ms;
+  --dur-base: 220ms;
+  --dur-slow: 320ms;
+  --dur-slower: 480ms;
+  --dur-slowest: 600ms;
+
+  /* touch and focus */
+  --target-min: 44px;
+  --focus-ring: 3px solid var(--focus);
+}
+
+[data-theme="light"] {
+  --shadow-1: 0 1px 2px rgb(20 32 26 / .10), 0 2px 6px rgb(20 32 26 / .06);
+  --shadow-2: 0 4px 10px rgb(20 32 26 / .10), 0 12px 28px rgb(20 32 26 / .08);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --dur-fast: 1ms; --dur-base: 1ms; --dur-slow: 1ms; --dur-slower: 1ms; --dur-slowest: 1ms; }
+}
+
+/* ---------------------------------------------------------------------------------------------
+   Alias layer: the estate kit CSS (src/styles/dp/*.css) is written against --dp-* names.
+   They all point at the P1 tokens above, so there is ONE palette and theming flows through.
+   --------------------------------------------------------------------------------------------- */
+:root, [data-theme] {
+  --dp-page: var(--bg);
+  --dp-panel: var(--surface);
+  --dp-panel-2: var(--surface-2);
+  --dp-inset: var(--inset);
+  --dp-line: var(--line);
+  --dp-line-strong: var(--line-strong);
+  --dp-text: var(--ink);
+  --dp-text-2: var(--muted);
+  --dp-text-3: var(--muted-2);
+  --dp-brand: var(--brand);
+  --dp-brand-ink: var(--on-brand);
+  --dp-accent: var(--accent);
+  --dp-accent-ink: var(--on-accent);
+  --dp-danger: var(--danger);
+  --dp-machine: var(--brand);
+  --dp-human: var(--accent);
+  --dp-bud: var(--accent);
+  --dp-observed: var(--brand);
+  --dp-contradicted: var(--danger);
+  --dp-unavailable: var(--muted-2);
+  --dp-brand-wash: color-mix(in oklab, var(--brand) 13%, transparent);
+  --dp-accent-wash: color-mix(in oklab, var(--accent) 14%, transparent);
+  --dp-danger-wash: color-mix(in oklab, var(--danger) 13%, transparent);
+  --dp-hatch-ink: color-mix(in oklab, var(--ink) 9%, transparent);
+  --dp-watermark: color-mix(in oklab, var(--brand) 7%, transparent);
+  --dp-shadow: var(--shadow-1);
+  --dp-font-ui: var(--font-ui);
+  --dp-font-verdict: var(--font-ui);
+  --dp-font-bn: var(--font-bn);
+  --dp-font-data: var(--font-mono);
+  --dp-fs-micro: 11px; --dp-fs-meta: 12.5px; --dp-fs-body: 14px; --dp-fs-lead: 16px;
+  --dp-fs-h3: 19px; --dp-fs-h2: 26px; --dp-fs-num: 44px; --dp-fs-hero: 64px;
+  --dp-lh-tight: 1.15; --dp-lh-ui: 1.45; --dp-lh-read: 1.6; --dp-track-caps: .08em;
+  --dp-s1: 4px; --dp-s2: 8px; --dp-s3: 12px; --dp-s4: 16px; --dp-s5: 20px; --dp-s6: 24px; --dp-s8: 32px; --dp-s10: 40px; --dp-s12: 48px;
+  --dp-r-chip: 3px; --dp-r-card: 6px; --dp-notch: 14px;
+  --dp-speed: 1;
+  --dp-dur-tick: calc(90ms * var(--dp-speed));
+  --dp-dur-step: calc(200ms * var(--dp-speed));
+  --dp-dur-unfurl: calc(520ms * var(--dp-speed));
+  --dp-dur-steep: calc(900ms * var(--dp-speed));
+  --dp-dur-hold: 1200ms;
+  --dp-ease-pluck: cubic-bezier(.2, .9, .25, 1.2);
+  --dp-ease-steep: cubic-bezier(.45, 0, .15, 1);
+  --dp-ease-settle: cubic-bezier(.2, .8, .2, 1);
+  --dp-ease-wither: cubic-bezier(.6, 0, .9, .45);
+}

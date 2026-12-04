@@ -1,0 +1,82 @@
+{
+  "ports": [
+    {
+      "port": "metrics",
+      "current": "fixture",
+      "options": [
+        "fixture",
+        "prometheus"
+      ]
+    },
+    {
+      "port": "logs",
+      "current": "fixture",
+      "options": [
+        "fixture",
+        "loki"
+      ]
+    },
+    {
+      "port": "traces",
+      "current": "fixture",
+      "options": [
+        "fixture",
+        "tempo"
+      ]
+    },
+    {
+      "port": "changes",
+      "current": "fixture",
+      "options": [
+        "fixture",
+        "git_local"
+      ]
+    },
+    {
+      "port": "remediation",
+      "current": "simulated",
+      "options": [
+        "simulated",
+        "git_pr"
+      ]
+    },
+    {
+      "port": "reasoning",
+      "current": "llm",
+      "options": [
+        "llm",
+        "rules",
+        "fault"
+      ]
+    },
+    {
+      "port": "notification",
+      "current": "log",
+      "options": [
+        "log",
+        "webhook_local"
+      ]
+    },
+    {
+      "port": "audit_store",
+      "current": "postgres",
+      "options": [
+        "postgres",
+        "sqlite_test"
+      ]
+    },
+    {
+      "port": "clock",
+      "current": "fixture",
+      "options": [
+        "fixture",
+        "system"
+      ]
+    }
+  ],
+  "endpoints": {
+    "prometheus": "http://prometheus:9090",
+    "loki": "http://loki:3100",
+    "tempo": "http://tempo:3200"
+  }
+}

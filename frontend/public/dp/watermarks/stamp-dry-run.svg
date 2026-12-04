@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="183" height="80" viewBox="0 0 183 80">
+<!-- DuiPata tea-chest stencil · DRY RUN -->
+<defs><mask id="m"><rect width="183" height="80" fill="#fff"/><rect x="40" y="0" width="2" height="80" fill="#000"/><rect x="74" y="0" width="2" height="80" fill="#000"/><rect x="108" y="0" width="2" height="80" fill="#000"/><rect x="142" y="0" width="2" height="80" fill="#000"/></mask></defs>
+<g fill="none" stroke="#A9BAB1" transform="rotate(-4 91.5 40)">
+ <rect x="6" y="10" width="171" height="60" rx="2" stroke-width="2.4"/>
+ <rect x="11" y="15" width="161" height="50" rx="1" stroke-width="1" stroke-dasharray="3 3"/>
+ <g mask="url(#m)" fill="#A9BAB1" stroke="none" font-family="'JetBrains Mono',ui-monospace,monospace"><text x="91.5" y="48" text-anchor="middle" font-size="24" font-weight="600" letter-spacing="3">DRY RUN</text></g>
+ <text x="91.5" y="61" text-anchor="middle" fill="#A9BAB1" stroke="none" font-family="'JetBrains Mono',monospace" font-size="9" letter-spacing="1.5">NO SIDE EFFECT</text>
+ <text x="20" y="25" fill="#A9BAB1" stroke="none" font-family="'JetBrains Mono',monospace" font-size="8" letter-spacing="1">DUIPATA ESTATE</text>
+ <text x="163" y="25" text-anchor="end" fill="#A9BAB1" stroke="none" font-family="'JetBrains Mono',monospace" font-size="8" letter-spacing="1">§14D</text>
+</g></svg>

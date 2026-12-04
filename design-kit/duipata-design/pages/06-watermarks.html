@@ -1,0 +1,100 @@
+<section class="sc-sec">
+  <div class="sc-h"><div class="n">06</div><h2><span class="dp-w-m">Water</span><span class="dp-w-h">marks</span></h2>
+    <p>A watermark is information, not decoration: it tells a reader <em>where the page sits</em> (ground), <em>what condition it is in</em> (state), <em>who decided</em> (record) or <em>how far to trust a claim</em> (label). Sixteen designs, drawn from the tea estate they are named after: hill terraces, leaf veins, a day-book's double margin, the ring a cup leaves on a ledger, a chop pressed in ink. All are masks, so one file takes any colour in either theme.</p></div>
+
+  <table class="sc-tbl" style="margin-bottom:8px">
+    <thead><tr><th>Tier</th><th>It answers</th><th>Ink budget</th><th>Members</th></tr></thead>
+    <tbody>
+      <tr><td><span class="sc-tier" data-t="ground">Ground</span></td><td>Where am I?</td><td>≤ 7%</td><td>terrace · venation · ledger paper</td></tr>
+      <tr><td><span class="sc-tier">Surface</span></td><td>What kind of data is on this card?</td><td>≤ 9%</td><td>contour · grain · edge ruler · guilloche band</td></tr>
+      <tr><td><span class="sc-tier" data-t="state">State</span></td><td>What condition is it in right now?</td><td>≤ 14%</td><td>proposed tile · flatline · read-only hatch · replay ribbon</td></tr>
+      <tr><td><span class="sc-tier" data-t="record">Record</span></td><td>Who decided, and when?</td><td>≤ 20%, seal 100%</td><td>seal · tea ring · guilloche rosette · sigil</td></tr>
+      <tr><td><span class="sc-tier" data-t="label">Label</span></td><td>How far should I trust this claim?</td><td>100%</td><td>§14D stencil stamps</td></tr>
+    </tbody>
+  </table>
+  <p class="sc-note">Rules: one watermark per tier, at most three tiers on one surface. Never put one behind body copy above its ink budget. A watermark never carries the only copy of a fact: the same words exist in text for screen readers. Every watermark is <code>pointer-events: none</code>.</p>
+
+  <div class="sc-sub">Ground · where am I?</div>
+  <div class="sc-cols3">
+    <div class="sc-spec"><div class="sc-spec__scene dp-wm-terrace"><h5>Hill terraces</h5><p>Rows of tea bushes on a Sylhet slope, drawn as contour lines.</p></div>
+      <div class="sc-spec__meta"><b>Terrace <span class="sc-tier" data-t="ground">ground</span></b><span>The page itself. The default ground for every screen, so the product has a place before it has data.</span><code>.dp-wm-terrace</code></div></div>
+    <div class="sc-spec"><div class="sc-spec__scene dp-wm-venation"><h5>Leaf venation</h5><p>Midrib and side veins, alternating leaves so the tile never reads as a grid.</p></div>
+      <div class="sc-spec__meta"><b>Venation <span class="sc-tier" data-t="ground">ground</span></b><span>Settings, config and empty states: calmer than the terrace, nothing "geographic" to read into.</span><code>.dp-wm-venation</code></div></div>
+    <div class="sc-spec"><div class="sc-spec__scene dp-wm-ledger" style="padding-left:76px"><h5>Ledger paper</h5><p>A double margin rule and feint lines, like the day-book the plantation clerk kept.</p></div>
+      <div class="sc-spec__meta"><b>Ledger <span class="sc-tier" data-t="ground">ground</span></b><span>History and audit views. It says "this is the record" before a single event is read.</span><code>.dp-wm-ledger</code></div></div>
+  </div>
+
+  <div class="sc-sub">Surface · what kind of data is this?</div>
+  <div class="sc-cols3">
+    <div class="sc-spec"><div class="sc-spec__scene dp-wm-contour"><h5>Contour of load</h5><p>Computed height-field of the incident's blast radius: 1 route, 1 dependency.</p></div>
+      <div class="sc-spec__meta"><b>Contour <span class="sc-tier">surface</span></b><span>Behind blast-radius and metastable-load cards. Tint it red with <code>data-tone="danger"</code> when the radius is user-visible.</span><code>.dp-wm-contour</code></div></div>
+    <div class="sc-spec"><div class="sc-spec__scene dp-wm-grain" style="background:var(--dp-panel)"><h5>Paper grain</h5><p>Fibre noise over a card so it reads as paper, not glass. Strongest in light mode.</p></div>
+      <div class="sc-spec__meta"><b>Grain <span class="sc-tier">surface</span></b><span>Narrative and certificate cards: the places a human reads slowly.</span><code>.dp-wm-grain</code></div></div>
+    <div class="sc-spec"><div class="sc-spec__scene dp-wm-ruler" style="padding-left:30px"><h5>Edge ruler</h5><p>A minute-tick ruler down the left edge. Long tick every five minutes.</p></div>
+      <div class="sc-spec__meta"><b>Ruler <span class="sc-tier">surface</span></b><span>Any card that shows time (timelines, trajectories). Reminds the eye that these rows are ordered in BST.</span><code>.dp-wm-ruler</code></div></div>
+    <div class="sc-spec"><div class="sc-spec__scene dp-wm-band"><h5>Guilloche band</h5><p>Interwoven sine ribbons, the engraving banknotes use to resist forgery.</p></div>
+      <div class="sc-spec__meta"><b>Band <span class="sc-tier">surface</span></b><span>Top edge of anything that carries a decision: approvals, closures, the court's verdict.</span><code>.dp-wm-band</code></div></div>
+  </div>
+
+  <div class="sc-sub">State · what condition is it in?</div>
+  <div class="sc-cols3">
+    <div class="sc-spec"><div class="sc-spec__scene" id="wmProposed"><h5>Proposed, not executed</h5><p>Repeating amber text across anything waiting on a human. Gone the moment it is approved.</p></div>
+      <div class="sc-spec__meta"><b>Proposed tile <span class="sc-tier" data-t="state">state</span></b><span>Plans in AWAITING_APPROVAL. Text is set by <code>dpTextWatermark(el, text)</code>.</span><code>.dp-wm-tile</code></div></div>
+    <div class="sc-spec"><div class="sc-spec__scene dp-wm-flatline"><h5>No pulse</h5><p>A dashed flatline with a small cross: the monitored service stopped answering.</p></div>
+      <div class="sc-spec__meta"><b>Flatline <span class="sc-tier" data-t="state">state</span></b><span>Scenario H. The platform keeps serving history while it watches a service die.</span><code>.dp-wm-flatline</code></div></div>
+    <div class="sc-spec"><div class="sc-spec__scene dp-wm-degraded"><h5>Read-only</h5><p>Diagonal hatch plus a caption. Actions are fail-closed until the audit store answers.</p></div>
+      <div class="sc-spec__meta"><b>Hatch <span class="sc-tier" data-t="state">state</span></b><span>Degraded mode (§14C). The caption is real text, so it is read aloud too.</span><code>.dp-wm-degraded</code></div></div>
+    <div class="sc-spec"><div class="sc-spec__scene dp-wm-replay" id="wmReplay"><h5>Fixture replay</h5><p>Diagonal seed text. Press reseed and the paper itself changes.</p><button class="dp-btn" id="wmReseed" type="button" style="justify-self:start;margin-top:6px"><svg class="dp-icon"><use href="#dp-reseed"/></svg>Reseed</button></div>
+      <div class="sc-spec__meta"><b>Replay ribbon <span class="sc-tier" data-t="state">state</span></b><span>Anything fed from a fixture instead of live traffic: honest by default.</span><code>.dp-wm-replay</code></div></div>
+  </div>
+
+  <div class="sc-sub">Record · who decided?</div>
+  <div class="sc-cols2" style="grid-template-columns: 1fr 1fr 1fr">
+    <div class="sc-spec"><div class="sc-spec__scene dp-wm-guilloche"><h5>Guilloche rosette</h5><p>Seven hypotrochoids, drawn by maths. Corner mark for a verified closure.</p></div>
+      <div class="sc-spec__meta"><b>Rosette <span class="sc-tier" data-t="record">record</span></b><span>Closure certificate only. It signals "closed by a person after the indicator recovered".</span><code>.dp-wm-guilloche</code></div></div>
+    <div class="sc-spec"><div class="sc-spec__scene dp-wm-ring"><h5>Cup-ring stain</h5><p>The irregular ring a hot cup leaves on a ledger page. Warm, human, imperfect.</p></div>
+      <div class="sc-spec__meta"><b>Tea ring <span class="sc-tier" data-t="record">record</span></b><span>RESOLVED surfaces. It means "this was handled", and is the only watermark that is deliberately sloppy.</span><code>.dp-wm-ring</code></div></div>
+    <div class="sc-spec"><div class="sc-spec__scene" style="position:relative"><div class="dp-wm-sigil" id="sigBig"></div><h5>Sigil</h5><p>A face for every commit or incident, drawn from its hash. Same id, same picture, always.</p>
+        <div style="display:flex;gap:8px;align-items:center;margin-top:6px"><input class="sc-search" id="sigIn" value="a41f9c2" style="width:130px;padding:6px 9px" aria-label="hash"><label style="font-size:12px;color:var(--dp-text-2);display:flex;gap:5px;align-items:center"><input type="checkbox" id="sigHuman"> human hand</label><span class="dp-sigil" id="sigSmall"></span></div></div>
+      <div class="sc-spec__meta"><b>Sigil <span class="sc-tier" data-t="record">record</span></b><span>Beside every SHA, so two near-identical names (fx-rates-service / fx-rates-cache) are never mistaken for each other. An amber bud marks a human author.</span><code>dpSigil(seed, {human})</code></div></div>
+  </div>
+
+  <div class="sc-sub">Record · the seal</div>
+  <article class="dp-card dp-wm-band dp-wm-ring dp-wm-guilloche" id="certCard" style="padding-top:34px;min-height:290px">
+    <div style="display:grid;grid-template-columns:1fr auto;gap:26px;align-items:center">
+      <div>
+        <div class="dp-caps" style="color:var(--dp-text-3)">Closure certificate · INC-004</div>
+        <h3 class="dp-card__title" style="font-size:26px;margin:6px 0 10px">Recovery verified, closed by a person.</h3>
+        <dl style="margin:0;max-width:430px">
+          <div class="dp-leader"><dt>Cause</dt><i></i><dd>DR/ledger-service pool</dd></div>
+          <div class="dp-leader"><dt>Authored</dt><i></i><dd style="display:flex;gap:8px;align-items:center"><span class="dp-sigil" data-by="human" data-sigil="a41f9c2"></span>a41f9c2 · farhana.akter</dd></div>
+          <div class="dp-leader"><dt>Reverted</dt><i></i><dd>PR #31 · approved platform-engineer</dd></div>
+          <div class="dp-leader"><dt>Budget consumed</dt><i></i><dd>4,260 of 259,200 · 1.64%</dd></div>
+          <div class="dp-leader"><dt>Closed by</dt><i></i><dd>sre-oncall · 02:31 BST</dd></div>
+        </dl>
+        <div style="margin-top:18px;display:flex;gap:10px"><button class="dp-btn" id="pressBtn" type="button"><svg class="dp-icon"><use href="#dp-resolved"/></svg>Close and press seal</button></div>
+      </div>
+      <div class="dp-seal" id="sealHost" data-seal='{"top":"DUIPATA · RESOLVED","bottom":"INC-004 · 02:31 BST","big":"1.64%","small":"BUDGET CONSUMED"}' style="width:190px;height:190px"></div>
+    </div>
+  </article>
+
+  <div class="sc-sub">Label · §14D stencil stamps</div>
+  <p class="sc-note" style="margin:-4px 0 18px">Printed the way Sylhet tea chests were stencilled: broken letters where the stencil bridges, the estate name, a grade line. One per claim. Static SVG in <code>watermarks/stamp-*.svg</code>; the CSS version <code>.dp-stamp</code> takes any text.</p>
+  <div style="display:flex;flex-wrap:wrap;gap:18px 26px;align-items:center">
+    <img src="../watermarks/stamp-implemented.svg" alt="IMPLEMENTED"><img src="../watermarks/stamp-simulated.svg" alt="SIMULATED"><img src="../watermarks/stamp-measured.svg" alt="MEASURED"><img src="../watermarks/stamp-proposed.svg" alt="PROPOSED">
+    <img src="../watermarks/stamp-unattributed.svg" alt="UNATTRIBUTED"><img src="../watermarks/stamp-read-only.svg" alt="READ-ONLY"><img src="../watermarks/stamp-revert-pr.svg" alt="REVERT PR"><img src="../watermarks/stamp-human-hold.svg" alt="HUMAN HOLD">
+    <img src="../watermarks/stamp-injection.svg" alt="INJECTION FLAGGED"><img src="../watermarks/stamp-halted.svg" alt="AGENT HALTED"><img src="../watermarks/stamp-dry-run.svg" alt="DRY RUN"><img src="../watermarks/stamp-replay.svg" alt="FIXTURE REPLAY">
+  </div>
+</section>
+<script>
+(() => {
+  const $ = (i) => document.getElementById(i);
+  dpTextWatermark($("wmProposed"), "PROPOSED · NOT EXECUTED", { ink: "var(--dp-human)" });
+  dpReplayWatermark($("wmReplay"), "20261203");
+  $("wmReseed").onclick = () => { const s = String(Math.floor(Math.random() * 9e7) + 1e7); dpReplayWatermark($("wmReplay"), s); const t = $("toast"); if (t) { t.textContent = "seed " + s; t.setAttribute("data-on", ""); setTimeout(() => t.removeAttribute("data-on"), 1300); } };
+  const sig = () => { const v = $("sigIn").value || "x", h = $("sigHuman").checked; $("sigBig").innerHTML = dpSigil(v, { human: h }); $("sigBig").style.color = h ? "var(--dp-human)" : ""; $("sigSmall").innerHTML = dpSigil(v, { human: h }); $("sigSmall").dataset.by = h ? "human" : ""; };
+  $("sigIn").oninput = sig; $("sigHuman").onchange = sig; sig();
+  const host = $("sealHost"), card = $("certCard");
+  $("pressBtn").onclick = () => { host.innerHTML = dpSeal(JSON.parse(host.dataset.seal || '{"top":"DUIPATA · RESOLVED","bottom":"INC-004 · 02:31 BST","big":"1.64%","small":"BUDGET CONSUMED"}')); dpReplayClass(host, "press"); dpLeafFall(card, 16); };
+})();
+</script>

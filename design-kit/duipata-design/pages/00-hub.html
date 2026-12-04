@@ -1,0 +1,11 @@
+<section class="sc-sec">
+  <div class="sc-hero"><div><div class="dp-caps" style="color:var(--dp-text-3);margin-bottom:14px">Design kit v3 · DuiPata · F6 + P1</div><h1><span class="dp-w-m">The sardar works.</span><br><span class="dp-w-h">The owner decides.</span></h1>
+  <p>Eight preview pages, each in dark and light, each with <span class="dp-w-m">its own ground watermark</span>. <span class="dp-w-m">Green</span> is the machine, <span class="dp-w-h">amber</span> is the human, <span class="dp-w-d">red</span> is a refusal, and hatch is "unknown".</p></div>
+  <div class="sc-roles"><div class="sc-role"><div class="sc-swatch" style="background:var(--dp-machine)"></div><b>Leaf · machine</b><span>Agent output, links, observed evidence.</span></div><div class="sc-role"><div class="sc-swatch" style="background:var(--dp-human)"></div><b>Bud · human</b><span>Approvals, kill switch, human changes.</span></div></div></div>
+  <div class="sc-hub" id="hubs"></div>
+</section>
+<script>
+(() => { const L = [["01-fonts","Fonts","Three voices, scale, verdict lockup, Bangla, numerals."],["02-motion","Motion","20 motions, speed slider, easing curves."],["03-icons","Icons","109 line icons plus 8 duotone stage glyphs, searchable."],["04-cards","Cards","Incident, SLI, burn ladder, court, safety chain, approval."],["05-cards-more","Cards, part 2","Teacup, service map, timeline, autonomy, swarm, lamps."],["06-watermarks","Watermarks","16 designs in 5 tiers, sigil, seal, stencil stamps."],["07-sprites","Sprites","9 estate sprites made for DuiPata, plus 12 core, with scrub, fps, size, colour."],["08-estate-cards","Estate cards","Weighment slip, tea-chest label, gate pass, muster roll, garden blocks."]];
+  const suf = document.documentElement.dataset.theme === "light" ? "-light" : "";
+  document.getElementById("hubs").innerHTML = L.map(([f,t,d],i) => `<a class="sc-hubcard dp-wm-${["terrace","ledger","ledger","venation","contour","ring","guilloche","grain"][i]}" href="${f}${suf}.html"><em>0${i+1}</em><b>${t}</b><span>${d}</span></a>`).join(""); })();
+</script>

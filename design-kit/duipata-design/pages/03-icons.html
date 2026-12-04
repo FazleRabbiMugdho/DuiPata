@@ -1,0 +1,30 @@
+<section class="sc-sec" id="icons">
+  <div class="sc-h"><div class="n">03</div><h2><span class="dp-w-m">Icons</span> <span class="dp-w-h">from the garden</span></h2>
+    <p>109 hand-drawn symbols in three sets (core 50, engineering 59) plus 8 duotone stage glyphs, all on a 24px grid with a 1.6 stroke, named after the brief's own nouns. The eight stages borrow from the garden: a plucker's basket for Collect, pruning shears for Remediate, a sprout for Learn, a teacup for the error budget. Court verdicts differ in <em>shape</em> (filled, crossed, dashed) so they survive greyscale and colour blindness. Click to copy the <code>&lt;use&gt;</code> tag.</p></div>
+  <div id="iconGrid"></div>
+  <div class="sc-sizes">
+    <div><svg style="width:14px;height:14px"><use href="#dp-attribute"/></svg>14 · chip</div>
+    <div><svg style="width:16px;height:16px"><use href="#dp-attribute"/></svg>16 · button</div>
+    <div><svg style="width:20px;height:20px"><use href="#dp-attribute"/></svg>20 · inline</div>
+    <div><svg style="width:24px;height:24px"><use href="#dp-attribute"/></svg>24 · nav</div>
+    <div><svg style="width:40px;height:40px;color:var(--dp-brand)"><use href="#dp-mark"/></svg>mark, bud = --dp-bud</div>
+  </div>
+
+  <div class="sc-sub">Search all three sets</div>
+  <input class="sc-search" id="icoQ" placeholder="search: circuit, ledger, sidecar…" aria-label="search icons">
+  <div id="icoMore" class="sc-icons" style="margin-top:14px"></div>
+  <div class="sc-sub">Duotone stage glyphs · 48px</div>
+  <div style="display:flex;gap:14px;flex-wrap:wrap" id="glyphs"></div>
+  <p class="sc-note">Glyphs use the dp-icon-2 CSS variable for the amber half: the machine does the work (green), the human's piece of it is amber.</p>
+</section>
+<script>
+(() => {
+  const ids = [...document.querySelectorAll('svg symbol[id]')].map(s => s.id);
+  const more = ids.filter(i => !i.startsWith('dg-') && ![...document.querySelectorAll('#iconGrid use')].some(u => u.getAttribute('href') === '#' + i));
+  const box = document.getElementById('icoMore'), q = document.getElementById('icoQ');
+  const draw = () => { const v = q.value.toLowerCase(); box.innerHTML = more.filter(i => i.includes(v)).map(i => `<button class="sc-icon" type="button" data-id="${i}"><svg><use href="#${i}"/></svg><span>${i.replace(/^dp-/, '')}</span></button>`).join(''); };
+  q.oninput = draw; draw();
+  document.getElementById('glyphs').innerHTML = ids.filter(i => i.startsWith('dg-')).map(i => `<div style="display:grid;justify-items:center;gap:6px;padding:14px 12px;border:1px solid var(--dp-line);border-radius:4px;background:var(--dp-panel);width:96px;--dp-icon-2:var(--dp-human);color:var(--dp-brand)"><svg style="width:48px;height:48px"><use href="#${i}"/></svg><span style="font:400 10.5px var(--dp-font-data);color:var(--dp-text-3)">${i.slice(3)}</span></div>`).join('');
+  box.addEventListener('click', e => { const b = e.target.closest('.sc-icon'); if (b) navigator.clipboard?.writeText('<svg class="dp-icon"><use href="/static/icons/icons-more.svg#' + b.dataset.id + '"/></svg>'); });
+})();
+</script>

@@ -1,0 +1,15 @@
+metrics: fixture        # fixture | prometheus
+logs: fixture           # fixture | loki
+traces: fixture         # fixture | tempo
+changes: fixture        # fixture | git_local
+remediation: simulated  # simulated | git_pr
+reasoning: llm          # llm | rules | fault
+notification: log       # log | webhook_local
+audit_store: postgres   # postgres | sqlite_test
+clock: fixture          # fixture | system
+endpoints:
+  prometheus: http://prometheus:9090
+  loki: http://loki:3100
+  tempo: http://tempo:3200
+  collector_otlp: http://otel-collector:4317
+  git_sim_root: data/git-sim

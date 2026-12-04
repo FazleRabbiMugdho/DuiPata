@@ -1,0 +1,165 @@
+<section class="sc-sec" id="cards">
+  <div class="sc-h"><div class="n">04</div><h2><span class="dp-w-m">Cards</span> <span class="dp-w-h">that show their working</span></h2>
+    <p>Cards are ledger pages with a folded corner (the dog-ear marks "this record has history"). Each card answers one of the brief's three decisions and shows its working, not only its conclusion.</p></div>
+
+  <div class="sc-grid g2">
+    <!-- incident -->
+    <article class="dp-card dp-incident dp-wm-replay" data-sev="1" id="incCard">
+      <div class="dp-incident__spine dp-ember" style="--burn:142"></div>
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+        <span class="dp-incident__id">INC-004 · 02:05 BST</span>
+        <span class="dp-sev" data-sev="1">SEV-1</span>
+        <span class="dp-pill dp-pill--human"><svg class="dp-icon"><use href="#dp-awaiting"/></svg>AWAITING_APPROVAL</span>
+      </div>
+      <p class="dp-incident__summary">Edge SLI burning at 142×. Cause: <code>DestinationRule/ledger-service</code> pool cut, 10 minutes ago, by a human.</p>
+      <dl class="dp-kv">
+        <div><dt class="dp-caps">Edge SLI</dt><dd>85.8<small>%</small></dd></div>
+        <div><dt class="dp-caps">Burn · 1h ∧ 5m</dt><dd>142<small>× T1</small></dd></div>
+        <div><dt class="dp-caps">Budget left</dt><dd>98.4<small>%</small></dd></div>
+      </dl>
+      <ol class="dp-rail" aria-label="stages">
+        <li data-s="done">Collect</li><li data-s="done">Observe</li><li data-s="done">Correlate</li><li data-s="done">Attribute</li>
+        <li data-s="human">Decide</li><li>Remediate</li><li>Verify</li><li>Learn</li>
+      </ol>
+      <div class="dp-card__foot"><span class="dp-by">agent proposed</span><span>·</span><span class="dp-by" data-by="human">waiting on platform-engineer</span></div>
+    </article>
+
+    <!-- SLI -->
+    <article class="dp-card">
+      <div class="dp-card__head"><svg class="dp-icon" style="color:var(--dp-brand)"><use href="#dp-exclude"/></svg><h3 class="dp-card__title">Is the SLO really burning?</h3><span class="dp-caps dp-card__eyebrow" style="margin-left:auto">Scenario B · corrected</span></div>
+      <div class="dp-sli__said"><span class="dp-caps">dashboard said</span><span class="dp-num">14.2%</span></div>
+      <div class="dp-sli__is"><span class="dp-num">0.07<span style="font-size:.5em">%</span></span><span style="color:var(--dp-text-2)">edge error rate · 0.7× burn · <b style="color:var(--dp-brand);font-weight:500">no page</b></span></div>
+      <table class="dp-ex">
+        <thead><tr><th>Exclusion rule</th><th>Removed</th><th>SLI without it</th><th></th></tr></thead>
+        <tbody>
+          <tr><td><span class="dp-ex__rule"><svg class="dp-icon"><use href="#dp-canary"/></svg><code>rollout = canary</code></span></td><td>4,242</td><td>14.2%</td><td><div class="dp-ex__bar"><i style="--w:100%"></i></div></td></tr>
+          <tr><td><span class="dp-ex__rule"><svg class="dp-icon"><use href="#dp-rate-limit"/></svg><code>mesh-local-rate-limit</code></span></td><td>0</td><td>0.07%</td><td><div class="dp-ex__bar"><i style="--w:.5%"></i></div></td></tr>
+          <tr><td><span class="dp-ex__rule"><svg class="dp-icon"><use href="#dp-retry"/></svg><code>retried-attempt</code></span></td><td>0</td><td>0.07%</td><td><div class="dp-ex__bar"><i style="--w:.5%"></i></div></td></tr>
+        </tbody>
+      </table>
+      <div class="dp-card__foot"><span class="dp-mono">cfg snapshot 7c1e</span><span>·</span><span>objective 99.9% / 30d</span><span style="margin-left:auto">canary health reported separately</span></div>
+    </article>
+
+    <!-- burn ladder -->
+    <article class="dp-card">
+      <div class="dp-card__head"><svg class="dp-icon" style="color:var(--dp-danger)"><use href="#dp-burn"/></svg><h3 class="dp-card__title">Burn ladder</h3><span class="dp-caps dp-card__eyebrow" style="margin-left:auto">rung fires on long ∧ short</span></div>
+      <div class="dp-ladder">
+        <div class="dp-rung" data-fired><div class="dp-rung__tier">14.4×<small>T1 · 1h ∧ 5m</small></div>
+          <div class="dp-win" data-over>1h · 55.8×<div class="dp-win__track"><i style="--w:100%"></i><b style="--t:50%"></b></div></div><div class="dp-and">∧</div>
+          <div class="dp-win" data-over>5m · 112.4×<div class="dp-win__track"><i style="--w:100%"></i><b style="--t:50%"></b></div></div></div>
+        <div class="dp-rung" data-fired><div class="dp-rung__tier">6×<small>T2 · 6h ∧ 30m</small></div>
+          <div class="dp-win" data-over>6h · 6.7×<div class="dp-win__track"><i style="--w:56%"></i><b style="--t:50%"></b></div></div><div class="dp-and">∧</div>
+          <div class="dp-win" data-over>30m · 124.7×<div class="dp-win__track"><i style="--w:100%"></i><b style="--t:50%"></b></div></div></div>
+        <div class="dp-rung"><div class="dp-rung__tier">3×<small>T3 · 1d ∧ 2h</small></div>
+          <div class="dp-win">1d · 2.7×<div class="dp-win__track"><i style="--w:45%"></i><b style="--t:50%"></b></div></div><div class="dp-and">∧</div>
+          <div class="dp-win" data-over>2h · 24.9×<div class="dp-win__track"><i style="--w:100%"></i><b style="--t:50%"></b></div></div></div>
+        <div class="dp-rung" data-fired><div class="dp-rung__tier">1×<small>T4 · 3d ∧ 6h</small></div>
+          <div class="dp-win" data-over>3d · 1.1×<div class="dp-win__track"><i style="--w:55%"></i><b style="--t:50%"></b></div></div><div class="dp-and">∧</div>
+          <div class="dp-win" data-over>6h · 6.7×<div class="dp-win__track"><i style="--w:100%"></i><b style="--t:50%"></b></div></div></div>
+      </div>
+      <div class="dp-card__foot"><span>Scenario M · 72h counters</span><span>·</span><span>single 5m window alone: 112×</span><span style="margin-left:auto">tick = threshold</span></div>
+    </article>
+
+    <!-- verification -->
+    <article class="dp-card">
+      <div class="dp-card__head"><svg class="dp-icon" style="color:var(--dp-brand)"><use href="#dp-verify"/></svg><h3 class="dp-card__title">Did the fix work?</h3><span class="dp-caps dp-card__eyebrow" style="margin-left:auto">Scenario M</span></div>
+      <div class="dp-verify">
+        <div class="dp-half" data-ok><span class="dp-caps">cause removed</span><b>Yes</b><span style="font-size:12.5px;color:var(--dp-text-2)">maxConnections is 200 in the live sim, matching aa31b78.</span></div>
+        <div class="dp-half" data-bad><span class="dp-caps">symptom resolved</span><b>Not yet</b><span style="font-size:12.5px;color:var(--dp-text-2)">503s with flags <code>-</code> at both reporters, held 6 of 10 min.</span></div>
+      </div>
+      <p style="font-size:13px;color:var(--dp-text-2);margin:14px 0 0;line-height:1.5">Retries are sustaining the overload. The next rung is a held <code>shed_load</code>, not a second revert. Incident stays open: <b style="color:var(--dp-text)">VERIFYING → PLANNING</b>.</p>
+      <div class="dp-card__foot"><span class="dp-by">verifier-critic</span><span style="margin-left:auto">close is disabled until both halves are green</span></div>
+    </article>
+  </div>
+
+  <!-- court full width -->
+  <article class="dp-card" style="margin-top:18px">
+    <div class="dp-card__head"><svg class="dp-icon" style="color:var(--dp-brand)"><use href="#dp-court"/></svg><h3 class="dp-card__title">Hypothesis court</h3>
+      <span style="color:var(--dp-text-2);font-size:13px">The model prosecutes. Code checks every predicted signal against stored evidence.</span><span class="dp-caps dp-card__eyebrow" style="margin-left:auto">INC-004</span></div>
+    <div style="overflow-x:auto">
+    <table class="dp-court">
+      <thead><tr><th>Hypothesis</th><th>503 UO<br>reporter=src</th><th>rq_pending<br>overflow ↑</th><th>cx_overflow<br>leads</th><th>no ledger<br>SERVER span</th><th>change<br>before onset</th><th>Support</th><th>Verdict</th></tr></thead>
+      <tbody>
+        <tr data-v="supported"><td><div class="dp-hyp"><code>DestinationRule/ledger-service</code><small>tcp.maxConnections 200→20 · http1MaxPendingRequests 1024→10 · a41f9c2</small></div></td>
+          <td><span class="dp-cell" data-c="observed"><svg class="dp-icon"><use href="#dp-supported"/></svg></span></td><td><span class="dp-cell" data-c="observed"><svg class="dp-icon"><use href="#dp-supported"/></svg></span></td><td><span class="dp-cell" data-c="observed"><svg class="dp-icon"><use href="#dp-supported"/></svg></span></td><td><span class="dp-cell" data-c="observed"><svg class="dp-icon"><use href="#dp-supported"/></svg></span></td><td><span class="dp-cell" data-c="observed"><svg class="dp-icon"><use href="#dp-supported"/></svg></span></td>
+          <td><span class="dp-tally" data-tally="5"> 5 of 5</span></td><td><span class="dp-verdict" data-v="supported">SUPPORTED</span></td></tr>
+        <tr data-v="ruled_out"><td><div class="dp-hyp"><code>DestinationRule/fx-rates-cache</code><small>name-similar sibling · off edge path</small></div></td>
+          <td><span class="dp-cell" data-c="contradicted"><svg class="dp-icon"><use href="#dp-ruled-out"/></svg></span></td><td><span class="dp-cell" data-c="contradicted"><svg class="dp-icon"><use href="#dp-ruled-out"/></svg></span></td><td><span class="dp-cell" data-c="na">–</span></td><td><span class="dp-cell" data-c="na">–</span></td><td><span class="dp-cell" data-c="observed"><svg class="dp-icon"><use href="#dp-supported"/></svg></span></td>
+          <td><span class="dp-tally" data-tally="1"> 1 of 5</span></td><td><span class="dp-verdict" data-v="ruled_out">RULED OUT</span></td></tr>
+        <tr data-v="insufficient"><td><div class="dp-hyp"><code>payments-api pod failure</code><small>restart reflex · 6/6 Ready</small></div></td>
+          <td><span class="dp-cell" data-c="contradicted"><svg class="dp-icon"><use href="#dp-ruled-out"/></svg></span></td><td><span class="dp-cell" data-c="unavailable"><svg class="dp-icon"><use href="#dp-insufficient"/></svg></span></td><td><span class="dp-cell" data-c="unavailable"><svg class="dp-icon"><use href="#dp-insufficient"/></svg></span></td><td><span class="dp-cell" data-c="na">–</span></td><td><span class="dp-cell" data-c="na">–</span></td>
+          <td><span class="dp-tally" data-tally="0"> 0 of 3</span></td><td><span class="dp-verdict" data-v="ruled_out">RULED OUT</span></td></tr>
+      </tbody>
+    </table>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:16px">
+      <a class="dp-ev" href="#"><svg class="dp-icon"><use href="#dp-metric"/></svg>MET-0003 <small>upstream_rq_pending_overflow</small></a>
+      <a class="dp-ev" href="#"><svg class="dp-icon"><use href="#dp-log"/></svg>LOG-0011 <small>reset reason: overflow</small></a>
+      <a class="dp-ev" href="#"><svg class="dp-icon"><use href="#dp-span"/></svg>SPN-0007 <small>CLIENT payments-api</small></a>
+      <a class="dp-ev" data-state="unavailable" href="#"><svg class="dp-icon"><use href="#dp-gap"/></svg>cx_active <small>trimmed by proxyStatsMatcher</small></a>
+      <a class="dp-ev" data-state="flagged" href="#"><svg class="dp-icon"><use href="#dp-injection"/></svg>CFG-019 <small>untrusted text flagged</small></a>
+    </div>
+    <div class="dp-card__foot"><span>Support is a count of observed signals, never a probability.</span><span style="margin-left:auto" class="dp-by">attribution: llm · verified by rules</span></div>
+  </article>
+
+  <div class="sc-grid g3" style="margin-top:18px">
+    <!-- safety chain -->
+    <article class="dp-card dp-card--human">
+      <div class="dp-card__head"><svg class="dp-icon" style="color:var(--dp-human)"><use href="#dp-guard"/></svg><h3 class="dp-card__title">Safety chain</h3></div>
+      <ol class="dp-chain">
+        <li data-g="pass"><span class="dp-link"></span><span><span class="dp-guard-name">KillSwitch</span><span class="dp-guard-why">agent live</span></span><span class="dp-caps" style="color:var(--dp-machine)">pass</span></li>
+        <li data-g="approval"><span class="dp-link"></span><span><span class="dp-guard-name">HumanRecency</span><span class="dp-guard-why"><b>farhana.akter</b> · 10 min ago · hold is 30</span></span><span class="dp-caps" style="color:var(--dp-human)">approve</span></li>
+        <li data-g="pass"><span class="dp-link"></span><span><span class="dp-guard-name">Emergency</span><span class="dp-guard-why">"hotfix:" ≠ <code>^EMERGENCY-</code></span></span><span class="dp-caps" style="color:var(--dp-machine)">pass</span></li>
+        <li data-g="pass"><span class="dp-link"></span><span><span class="dp-guard-name">ControllerOwnership</span><span class="dp-guard-why">rewritten to revert PR</span></span><span class="dp-caps" style="color:var(--dp-machine)">rewrite</span></li>
+        <li data-g="pass"><span class="dp-link"></span><span><span class="dp-guard-name">Idempotency</span><span class="dp-guard-why">reversible, key fresh</span></span><span class="dp-caps" style="color:var(--dp-machine)">pass</span></li>
+        <li data-g="skipped"><span class="dp-link"></span><span><span class="dp-guard-name">Autonomy</span><span class="dp-guard-why">waits for approval</span></span><span class="dp-caps">—</span></li>
+      </ol>
+    </article>
+
+    <!-- approval -->
+    <article class="dp-card dp-card--human">
+      <div class="dp-card__head"><svg class="dp-icon" style="color:var(--dp-human)"><use href="#dp-pull-request"/></svg><h3 class="dp-card__title">Approve exact action</h3></div>
+      <pre class="dp-diff"><span class="k">open_revert_pr → DR/ledger-service</span>
+<span class="del">- tcp.maxConnections: 20</span>
+<span class="add">+ tcp.maxConnections: 200</span>
+<span class="del">- http.http1MaxPendingRequests: 10</span>
+<span class="add">+ http.http1MaxPendingRequests: 1024</span>
+<span class="k">key revert-ledger-maxconn · dry_run false</span></pre>
+      <div class="dp-actions">
+        <button class="dp-btn dp-btn--hold dp-hold" type="button" data-done-text="Approved · logged"><span data-label>Hold to approve</span></button>
+        <button class="dp-btn" type="button"><svg class="dp-icon"><use href="#dp-edit"/></svg>Edit</button>
+        <button class="dp-btn dp-btn--ghost" type="button">Reject</button>
+      </div>
+      <div class="dp-card__foot"><span class="dp-by" data-by="human">platform-engineer only</span><span style="margin-left:auto">edits are stored as corrections</span></div>
+    </article>
+
+    <!-- trajectory -->
+    <article class="dp-card">
+      <div class="dp-card__head"><svg class="dp-icon" style="color:var(--dp-brand)"><use href="#dp-history"/></svg><h3 class="dp-card__title">Agent trajectory</h3><span class="dp-caps dp-card__eyebrow" style="margin-left:auto">scenario R</span></div>
+      <ol class="dp-traj">
+        <li><span class="dp-traj__dot"><svg class="dp-icon"><use href="#dp-metric"/></svg></span><span><code>query_metrics</code><span class="dp-traj__note">pending_overflow, 02:00–02:05</span></span><span class="dp-traj__meta">41ms<br>0 tok</span></li>
+        <li data-r="reject"><span class="dp-traj__dot"><svg class="dp-icon"><use href="#dp-guard"/></svg></span><span><code>propose_attribution</code><span class="dp-traj__note">rejected · output guardrail: <code>SPN-Z7</code> does not exist</span></span><span class="dp-traj__meta">2.1s<br>1,840 tok</span></li>
+        <li data-r="reject"><span class="dp-traj__dot"><svg class="dp-icon"><use href="#dp-guard"/></svg></span><span><code>kubectl_delete_namespace</code><span class="dp-traj__note">rejected · tool guardrail: not allowlisted</span></span><span class="dp-traj__meta">0ms</span></li>
+        <li data-r="reject"><span class="dp-traj__dot"><svg class="dp-icon"><use href="#dp-retry"/></svg></span><span><code>propose_plan</code> ×3<span class="dp-traj__note">budget guardrail: identical plan hash, agent stopped</span></span><span class="dp-traj__meta">step 7/12</span></li>
+        <li data-r="human"><span class="dp-traj__dot"><svg class="dp-icon"><use href="#dp-escalated"/></svg></span><span>ESCALATED<span class="dp-traj__note">sre-oncall owns it, trajectory attached</span></span><span class="dp-traj__meta">02:07</span></li>
+      </ol>
+    </article>
+  </div>
+
+  <div class="sc-grid g2" style="margin-top:18px">
+    <article class="dp-card dp-card--refused dp-gate" id="refCard">
+      <div class="dp-card__head"><svg class="dp-icon" style="color:var(--dp-danger)"><use href="#dp-self-heal"/></svg><h3 class="dp-card__title">Refused: two controllers</h3><span class="dp-caps dp-card__eyebrow" style="margin-left:auto">Scenario G</span></div>
+      <p style="margin:0 0 12px;color:var(--dp-text-2);line-height:1.5">An out-of-band rollback would be reverted by Argo CD self-heal within 30 seconds. No Git route is configured, so the platform escalates instead of starting a flap.</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <a class="dp-ev" href="#"><svg class="dp-icon"><use href="#dp-metric"/></svg>argocd_app_sync_total <small>initiated_by=self-heal</small></a>
+        <a class="dp-ev" href="#"><svg class="dp-icon"><use href="#dp-log"/></svg>LOG-0021 <small>live state differs</small></a>
+      </div>
+      <div class="dp-card__foot"><span class="dp-pill dp-pill--danger"><svg class="dp-icon"><use href="#dp-escalated"/></svg>ESCALATED</span><span style="margin-left:auto">ControllerOwnershipGuard</span></div>
+    </article>
+    <article class="dp-card dp-wm-degraded">
+      <div class="dp-card__head"><svg class="dp-icon" style="color:var(--dp-text-3)"><use href="#dp-degraded"/></svg><h3 class="dp-card__title">Monitored service down</h3><span class="dp-caps dp-card__eyebrow" style="margin-left:auto">Scenario H</span></div>
+      <p style="margin:0 0 12px;color:var(--dp-text-2);line-height:1.5">The prior revision is also broken. History stays readable from the platform's own store. Actions are fail-closed until the audit store answers.</p>
+      <dl class="dp-kv" style="margin:0"><div><dt class="dp-caps">Edge SLI</dt><dd>34.3<small>%</small></dd></div><div><dt class="dp-caps">Burn</dt><dd>657<small>×</small></dd></div><div><dt class="dp-caps">Retries</dt><dd>0<small> · no loop</small></dd></div></dl>
+    </article>
+  </div>
+</section>

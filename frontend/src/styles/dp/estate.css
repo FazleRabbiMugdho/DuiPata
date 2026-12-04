@@ -1,0 +1,125 @@
+/* =====================================================================
+   DuiPata — estate layer: two-voice type, per-route ground, estate cards
+   ===================================================================== */
+
+/* ---------- two-voice text ----------
+   Green is the machine's voice, amber the human's, red a refusal, hatch the unknown.
+   The wordmark splits the same way as the logo: two leaves (Dui) and a bud (Pata). */
+.dp-w-m { color: var(--dp-machine); } .dp-w-h { color: var(--dp-human); } .dp-w-d { color: var(--dp-danger); }
+.dp-w-u { color: var(--dp-text-2); font-style: italic; background: repeating-linear-gradient(135deg, transparent 0 5px, var(--dp-hatch-ink) 5px 6px); padding: 0 .2em; }
+.dp-wordmark { font: 600 1em/1 var(--dp-font-verdict); letter-spacing: -.012em; white-space: nowrap; }
+.dp-wordmark i { font-style: normal; } .dp-wordmark .d, .dp-wordmark i:first-child { color: var(--dp-machine); } .dp-wordmark .p, .dp-wordmark i:last-child { color: var(--dp-human); }
+.dp-wordmark:lang(bn) { font-family: var(--dp-font-bn); font-weight: 600; letter-spacing: 0; }
+.dp-w-m, .dp-w-h { transition: color var(--dp-dur-step); }
+[data-agent="halted"] .dp-w-m { color: var(--dp-text-3); }
+
+/* ---------- ground: ONE per route, chosen by <body data-ground="…">, never shared by accident ----------
+   route                 ground       why
+   incident / overview   terrace      the estate itself: where the work happens
+   history / audit       ledger       "this is the record"
+   settings / config     venation     calm, nothing geographic to read into
+   evidence / metrics    keyline      measured things, drawn on a grid
+   timing / replay       timing       time is the subject
+   type & copy           type         baseline guides
+   component library     chit         perforated chit, like the estate's paperwork
+   sprite lab            frames       one 48px frame per cell
+   print / export        register     registration marks */
+body[data-ground] { position: relative; isolation: isolate; }
+body[data-ground]::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: var(--dp-watermark);
+  -webkit-mask: var(--g-src) 0 0 / var(--g-w) var(--g-h) repeat; mask: var(--g-src) 0 0 / var(--g-w) var(--g-h) repeat; }
+body[data-ground="terrace"]  { --g-src: url("/dp/watermarks/terrace.svg");         --g-w: 480px; --g-h: 240px; }
+body[data-ground="venation"] { --g-src: url("/dp/watermarks/venation.svg");        --g-w: 120px; --g-h: 160px; }
+body[data-ground="type"]     { --g-src: url("/dp/watermarks/ground-type.svg");     --g-w: 260px; --g-h: 150px; }
+body[data-ground="timing"]   { --g-src: url("/dp/watermarks/ground-timing.svg");   --g-w: 400px; --g-h: 100px; }
+body[data-ground="keyline"]  { --g-src: url("/dp/watermarks/ground-keyline.svg");  --g-w: 96px;  --g-h: 96px; }
+body[data-ground="register"] { --g-src: url("/dp/watermarks/ground-register.svg"); --g-w: 220px; --g-h: 220px; }
+body[data-ground="frames"]   { --g-src: url("/dp/watermarks/ground-frames.svg");   --g-w: 288px; --g-h: 72px; }
+body[data-ground="chit"]     { --g-src: url("/dp/watermarks/ground-chit.svg");     --g-w: 160px; --g-h: 160px; }
+body[data-ground="ledger"]   { background-image:
+    linear-gradient(90deg, transparent 57px, color-mix(in oklab, var(--dp-danger) 22%, transparent) 57px 58px, transparent 58px 61px, color-mix(in oklab, var(--dp-danger) 22%, transparent) 61px 62px, transparent 62px),
+    repeating-linear-gradient(180deg, transparent 0 31px, color-mix(in oklab, var(--dp-text) 5%, transparent) 31px 32px); }
+body[data-ground="ledger"]::before { display: none; }
+.dp-folio { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; margin-top: 64px; padding-top: 14px; border-top: 1px solid var(--dp-line); font: 400 11px var(--dp-font-data); color: var(--dp-text-3); letter-spacing: .04em; }
+.dp-folio b { color: var(--dp-text-2); font-weight: 500; } .dp-folio .dp-wordmark { font-size: 15px; margin-right: auto; }
+
+/* ---------- 1. weighment slip: the SLI card ----------
+   A tea weighbridge slip: gross minus tare is net. Dashboard gross (canary included) minus canary tare = what users saw. */
+.dp-slip { position: relative; background: var(--dp-panel-2); border: 1px solid var(--dp-line-strong); padding: 22px 26px 20px; font-family: var(--dp-font-data); isolation: isolate; }
+.dp-slip::before, .dp-slip::after { content: ""; position: absolute; top: 0; bottom: 0; width: 8px; background: radial-gradient(circle at var(--x, 0) 8px, var(--dp-page) 4px, transparent 4.5px) 0 0 / 8px 16px repeat-y; pointer-events: none; }
+.dp-slip::before { left: -4px; --x: 100%; } .dp-slip::after { right: -4px; --x: 0%; }
+.dp-slip__hd { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 1px dashed var(--dp-line-strong); padding-bottom: 10px; margin-bottom: 8px; font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--dp-text-3); }
+.dp-slip__hd b { color: var(--dp-text); font-weight: 600; }
+.dp-slip__row { display: grid; grid-template-columns: auto 1fr auto; gap: 10px; align-items: baseline; padding: 9px 0; }
+.dp-slip__row .dt { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--dp-text-2); } .dp-slip__row .dt small { display: block; font-size: 11px; letter-spacing: 0; text-transform: none; color: var(--dp-text-3); margin-top: 2px; }
+.dp-slip__row i { align-self: end; height: 1px; border-bottom: 2px dotted var(--dp-line-strong); margin-bottom: 4px; }
+.dp-slip__row .dd { margin: 0; font: 500 30px/1 var(--dp-font-verdict); font-variant-numeric: tabular-nums lining-nums; }
+.dp-slip__row[data-r="tare"] dd { color: var(--dp-human); } .dp-slip__row[data-r="gross"] dd { color: var(--dp-text-3); text-decoration: line-through; text-decoration-thickness: 1.5px; }
+.dp-slip__row[data-r="net"] { border-top: 2px solid var(--dp-text); border-bottom: 5px double var(--dp-text); margin-top: 6px; padding: 12px 0; position: relative; }
+.dp-slip__row[data-r="net"] dd { font-size: 46px; color: var(--dp-machine); }
+.dp-slip__stamp { position: absolute; right: 108px; top: -8px; transform: rotate(-9deg); font: 700 11px var(--dp-font-data); letter-spacing: .2em; color: var(--dp-machine); border: 2px solid currentColor; padding: 3px 8px; opacity: .9; }
+.dp-slip__ft { display: flex; justify-content: space-between; gap: 12px; margin-top: 12px; font-size: 11px; color: var(--dp-text-3); }
+.dp-slip__bar { height: 9px; margin-top: 10px; border: 1px solid var(--dp-line-strong); display: grid; grid-template-columns: var(--a, 99.5%) 1fr; } .dp-slip__bar i { background: var(--dp-machine); opacity: .75; } .dp-slip__bar b { background: repeating-linear-gradient(135deg, var(--dp-human) 0 2px, transparent 2px 4px); }
+
+/* ---------- 2. chest label: the approval card ----------
+   A tea-chest shipping label. The perforated stub on the right carries the hold-to-approve control and tears away when it completes. */
+.dp-chest { position: relative; display: grid; grid-template-columns: 1fr 128px; background: var(--dp-panel); border: 2px solid var(--dp-human); outline: 1px solid var(--dp-human); outline-offset: 4px; isolation: isolate; font-family: var(--dp-font-data); }
+.dp-chest__main { padding: 18px 20px 16px; display: grid; gap: 10px; align-content: start; }
+.dp-chest__top { display: flex; justify-content: space-between; align-items: baseline; font-size: 10.5px; letter-spacing: .18em; text-transform: uppercase; color: var(--dp-human); }
+.dp-chest__grade { font: 700 24px/1 var(--dp-font-data); letter-spacing: .1em; color: var(--dp-human); border-top: 3px solid var(--dp-human); border-bottom: 1px solid var(--dp-human); padding: 8px 0 7px; text-transform: uppercase; }
+.dp-chest__grade small { display: block; margin-top: 5px; font-size: 10.5px; letter-spacing: .14em; font-weight: 500; color: var(--dp-text-2); }
+.dp-chest__args { font-size: 12px; line-height: 1.7; color: var(--dp-text-2); } .dp-chest__args b { color: var(--dp-text); font-weight: 500; }
+.dp-chest__args .del { color: var(--dp-danger); text-decoration: line-through; } .dp-chest__args .add { color: var(--dp-machine); }
+.dp-chest__stub { position: relative; display: grid; align-content: center; justify-items: center; gap: 10px; padding: 14px 10px; border-left: 2px dashed var(--dp-human); text-align: center; transform-origin: 0 100%; transition: transform calc(700ms * var(--dp-speed, 1)) var(--dp-ease-pluck), opacity calc(700ms * var(--dp-speed, 1)); }
+.dp-chest__stub::before, .dp-chest__stub::after { content: ""; position: absolute; left: -9px; width: 16px; height: 16px; border-radius: 50%; background: var(--dp-page); border: 2px solid var(--dp-human); clip-path: inset(0 0 0 50%); } .dp-chest__stub::before { top: -9px; } .dp-chest__stub::after { bottom: -9px; }
+.dp-chest__stub small { font-size: 10px; letter-spacing: .12em; text-transform: uppercase; color: var(--dp-text-3); }
+.dp-chest__stub .dp-btn--hold { writing-mode: vertical-rl; transform: rotate(180deg); min-height: 128px; padding: 14px 8px; }
+.dp-chest.torn .dp-chest__stub { transform: translate(34px, 20px) rotate(9deg); opacity: .0; }
+.dp-chest.torn { border-color: var(--dp-machine); outline-color: var(--dp-machine); } .dp-chest.torn .dp-chest__grade, .dp-chest.torn .dp-chest__top { color: var(--dp-machine); } .dp-chest.torn .dp-chest__grade { border-color: var(--dp-machine); }
+
+/* ---------- 3. gate pass: the refusal card ---------- */
+.dp-pass { position: relative; display: grid; grid-template-columns: 22px 1fr 86px; background: var(--dp-panel); border: 1px solid var(--dp-line-strong); font-family: var(--dp-font-data); isolation: isolate; overflow: hidden; }
+.dp-pass__rails { background: repeating-linear-gradient(90deg, var(--dp-danger) 0 4px, transparent 4px 8px); opacity: .8; }
+.dp-pass__main { padding: 16px 18px; display: grid; gap: 4px; }
+.dp-pass__t { display: flex; justify-content: space-between; font-size: 10.5px; letter-spacing: .16em; text-transform: uppercase; color: var(--dp-text-3); } .dp-pass__t b { color: var(--dp-danger); font-weight: 700; }
+.dp-pass h4 { margin: 6px 0 8px; font: 600 22px/1.15 var(--dp-font-verdict); }
+.dp-pass dl { margin: 0; display: grid; gap: 0; } .dp-pass dl > div { display: grid; grid-template-columns: 96px 1fr; gap: 10px; padding: 6px 0; border-top: 1px dashed var(--dp-line); font-size: 12px; }
+.dp-pass dt { color: var(--dp-text-3); text-transform: uppercase; letter-spacing: .1em; font-size: 10.5px; padding-top: 2px; } .dp-pass dd { margin: 0; color: var(--dp-text); } .dp-pass dd.instead { color: var(--dp-human); }
+.dp-pass__stub { border-left: 2px dashed var(--dp-line-strong); display: grid; justify-items: center; align-content: space-between; padding: 14px 8px; position: relative; }
+.dp-pass__punch { width: 38px; height: 38px; border-radius: 50%; background: var(--dp-page); border: 2px solid var(--dp-danger); position: relative; }
+.dp-pass__punch::before, .dp-pass__punch::after { content: ""; position: absolute; left: 50%; top: 50%; width: 22px; height: 2px; background: var(--dp-danger); transform: translate(-50%, -50%) rotate(45deg); } .dp-pass__punch::after { transform: translate(-50%, -50%) rotate(-45deg); }
+.dp-pass__bars { width: 100%; height: 44px; background: repeating-linear-gradient(90deg, var(--dp-text-2) 0 1px, transparent 1px 3px, var(--dp-text-2) 3px 5px, transparent 5px 6px, var(--dp-text-2) 6px 7px, transparent 7px 10px); opacity: .55; }
+.dp-pass__sn { font-size: 10px; color: var(--dp-text-3); letter-spacing: .08em; writing-mode: vertical-rl; transform: rotate(180deg); }
+.dp-pass__nope { position: absolute; right: 100px; bottom: 16px; transform: rotate(-8deg); font: 700 14px var(--dp-font-data); letter-spacing: .22em; color: var(--dp-danger); border: 2px solid currentColor; padding: 4px 10px; opacity: .85; pointer-events: none; }
+
+/* ---------- 4. muster roll (hajira): the agent's step log ---------- */
+.dp-muster { width: 100%; border-collapse: collapse; font-family: var(--dp-font-data); font-size: 12px; }
+.dp-muster caption { text-align: left; padding: 0 0 10px; font: 600 10.5px var(--dp-font-data); letter-spacing: .16em; text-transform: uppercase; color: var(--dp-text-3); }
+.dp-muster th { font: 500 10px var(--dp-font-data); letter-spacing: .1em; text-transform: uppercase; color: var(--dp-text-3); text-align: center; padding: 4px 6px 8px; border-bottom: 2px solid var(--dp-text-2); } .dp-muster th:nth-child(2) { text-align: left; }
+.dp-muster td { padding: 8px 6px; border-bottom: 1px solid var(--dp-line); text-align: center; vertical-align: middle; } .dp-muster td:first-child { color: var(--dp-text-3); width: 28px; } .dp-muster td:nth-child(2) { text-align: left; color: var(--dp-text); }
+.dp-muster td:nth-child(2) small { display: block; color: var(--dp-text-3); font-size: 11px; margin-top: 1px; }
+.dp-muster td:last-child { text-align: left; color: var(--dp-text-2); font-family: var(--dp-font-ui); }
+.dp-mk2 { display: inline-block; width: 16px; height: 16px; border-radius: 50%; vertical-align: middle; } .dp-mk2[data-k="read"] { border: 2px solid var(--dp-machine); }
+.dp-mk2[data-k="did"] { background: var(--dp-machine); } .dp-mk2[data-k="ask"] { border: 2px solid var(--dp-human); border-radius: 50% 50% 50% 0; transform: rotate(-45deg); }
+.dp-mk2[data-k="human"] { background: var(--dp-human); border-radius: 50% 50% 50% 0; transform: rotate(-45deg); }
+.dp-mk2[data-k="no"] { position: relative; } .dp-mk2[data-k="no"]::before, .dp-mk2[data-k="no"]::after { content: ""; position: absolute; left: 1px; right: 1px; top: 7px; height: 2px; background: var(--dp-danger); transform: rotate(45deg); } .dp-mk2[data-k="no"]::after { transform: rotate(-45deg); }
+.dp-mk2[data-k="na"] { width: 10px; height: 2px; border-radius: 0; background: var(--dp-line-strong); }
+.dp-musterkey { display: flex; gap: 16px; flex-wrap: wrap; margin-top: 12px; font-size: 11px; color: var(--dp-text-3); font-family: var(--dp-font-data); } .dp-musterkey span { display: inline-flex; gap: 6px; align-items: center; }
+.dp-tallybar { display: flex; gap: 3px; align-items: center; margin-top: 12px; font: 400 11px var(--dp-font-data); color: var(--dp-text-3); } .dp-tallybar i { width: 5px; height: 16px; background: var(--dp-machine); border-radius: 1px; } .dp-tallybar i.off { background: var(--dp-line-strong); }
+
+/* ---------- 5. estate blocks: services as a honeycomb garden map ---------- */
+.dp-blocks { display: grid; grid-template-columns: repeat(5, 86px); justify-content: center; gap: 0 4px; padding: 6px 0 22px; --hh: 98px; }
+.dp-hex { position: relative; width: 86px; height: var(--hh); margin-bottom: -22px; }
+.dp-hex:nth-child(10n+6), .dp-hex:nth-child(10n+7), .dp-hex:nth-child(10n+8), .dp-hex:nth-child(10n+9), .dp-hex:nth-child(10n+10) { transform: translateX(45px); }
+.dp-hex::before, .dp-hex::after { content: ""; position: absolute; inset: 0; clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); }
+.dp-hex::before { background: var(--hx-line, var(--dp-line-strong)); } .dp-hex::after { inset: 2px; background: var(--hx-fill, var(--dp-inset)); }
+.dp-hex > span { position: absolute; inset: 0; z-index: 2; display: grid; align-content: center; justify-items: center; gap: 3px; text-align: center; padding: 0 8px; }
+.dp-hex .dp-icon { width: 18px; height: 18px; color: var(--hx-ink, var(--dp-text-2)); } .dp-hex b { font: 500 9.5px/1.15 var(--dp-font-data); color: var(--dp-text); word-break: break-all; }
+.dp-hex[data-s="ok"] { --hx-fill: color-mix(in oklab, var(--dp-machine) 15%, var(--dp-inset)); --hx-line: var(--dp-machine); --hx-ink: var(--dp-machine); }
+.dp-hex[data-s="hot"] { --hx-fill: var(--dp-danger-wash); --hx-line: var(--dp-danger); --hx-ink: var(--dp-danger); animation: dp-acting calc(2400ms * var(--dp-speed, 1)) var(--dp-ease-steep) infinite; filter: drop-shadow(0 0 6px color-mix(in oklab, var(--dp-danger) 40%, transparent)); }
+.dp-hex[data-s="human"] { --hx-fill: var(--dp-accent-wash); --hx-line: var(--dp-human); --hx-ink: var(--dp-human); }
+.dp-hex[data-s="off"] { --hx-fill: repeating-linear-gradient(135deg, var(--dp-inset) 0 5px, var(--dp-hatch-ink) 5px 6px); --hx-line: var(--dp-unavailable); }
+.dp-hexkey { display: flex; gap: 14px; flex-wrap: wrap; font: 400 11px var(--dp-font-data); color: var(--dp-text-3); } .dp-hexkey i { display: inline-block; width: 12px; height: 13px; margin-right: 6px; vertical-align: -2px; clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); background: var(--c); }
+.dp-pass__main { padding-bottom: 52px; } .dp-pass__nope { right: auto; left: 18px; bottom: 12px; }
+.dp-chest__stub .dp-btn--hold { writing-mode: horizontal-tb; transform: none; min-height: 0; width: 100%; padding: 10px 6px; white-space: normal; line-height: 1.2; font-size: 12px; }
+.dp-hex b { font-size: 8.5px; word-break: normal; overflow-wrap: anywhere; }
+.dp-slip__stamp { right: 150px; }
