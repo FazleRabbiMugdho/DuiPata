@@ -14,7 +14,7 @@ async function json(route: Route, body: unknown, status = 200) {
 }
 
 /** Stand-in for the Track 1 endpoints, built from the repo's own mocks and config. Records what the page asked for. */
-export async function mockTrack1(page: Page, opts: { sli?: string } = {}) {
+export async function mockTrack1(page: Page, opts: { sli?: string; advanced?: boolean; sources?: { name: string; status: string; since?: string }[] } = {}) {
   const calls: { url: string; method: string; body?: string }[] = []
   await page.route("http://localhost:8080/roles", (r) => json(r, []))
   await page.route("http://localhost:8080/sli/payments-api**", (r) => {
@@ -30,7 +30,8 @@ export async function mockTrack1(page: Page, opts: { sli?: string } = {}) {
     }
     return json(r, base)
   })
-  await page.route("http://localhost:8080/sources", (r) => json(r, ["metrics", "logs", "traces", "changes"].map((name) => ({ name, status: "OK", gaps: [], detail: "fixture adapter" }))))
+  await page.route("http://localhost:8080/sources", (r) => json(r, opts.sources ?? ["metrics", "logs", "traces", "changes"].map((name) => ({ name, status: "OK", gaps: [], detail: "fixture adapter" }))))
+  await page.route("http://localhost:8080/sli/payments-api/advanced**", (r) => json(r, opts.advanced ? mock("advanced_i") : { available: false, run_id: "RUN-AAAAAAAA" }))
   await page.route("http://localhost:8080/telemetry/query", (r) => {
     const body = JSON.parse(r.request().postData() ?? "{}")
     calls.push({ url: "/telemetry/query", method: "POST", body: r.request().postData() ?? undefined })

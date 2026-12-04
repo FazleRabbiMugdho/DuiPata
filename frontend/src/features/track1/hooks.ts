@@ -43,3 +43,37 @@ export type SloConfig = {
   services: Record<string, { objective: number; window_days: number; edge_path: boolean } & Record<string, unknown>>
   exclusions: Exclusion[]
 } & Record<string, unknown>
+
+export type Subject = { name: string; breach: boolean; low_traffic: boolean; text: string; fired_tiers: number[]; windows: { window: string; burn: number; error_rate: number; total?: number }[] }
+export type SparkData = { points: [number, number | null][]; gaps: [number, number][]; resets: number[]; n: number }
+export type Advanced = {
+  available: boolean
+  run_id: string
+  join_note?: string
+  budgeting?: "occurrences" | "timeslices"
+  latency?: null | { threshold_ms: number; bucket_le: string | null; fast_burn: boolean; gap: string | null; windows: { window: string; burn: number; error_rate: number }[]; tiers: { tier: number; fired: boolean; state: string; long: string; short: string; factor: number; action: string; long_burn: number; short_burn: number }[] }
+  merchants?: Subject[]
+  routes?: Subject[]
+  spark?: { availability: Record<string, SparkData>; latency?: Record<string, SparkData> }
+}
+
+export function useAdvanced(service: string, o: SliOptions = {}) {
+  return useQuery({
+    queryKey: ["sli-advanced", service, o],
+    retry: false,
+    refetchInterval: 10000,
+    queryFn: async () =>
+      (await unwrap(api.GET("/sli/{service}/advanced", { params: { path: { service }, query: { run_id: o.runId, objective: o.objective, budgeting: o.budgeting } } }))).data as unknown as Advanced,
+  })
+}
+
+export type Source = { name: string; status: "OK" | "DEGRADED" | "DOWN"; since?: string | null; detail?: string | null; gaps?: string[] }
+
+export function useSources(refetchMs = 5000) {
+  return useQuery({
+    queryKey: ["sources"],
+    retry: false,
+    refetchInterval: refetchMs,
+    queryFn: async () => (await unwrap(api.GET("/sources"))).data as unknown as Source[],
+  })
+}

@@ -1058,6 +1058,132 @@
         }
       }
     },
+    "/sli/{service}/advanced": {
+      "get": {
+        "summary": "Part II findings for a 72 h run: latency SLI, merchants, routes, sparklines",
+        "description": "Added by Track 1 (docs/CONTRACT_CHANGES.md): the extras the SliResult has no room for.",
+        "operationId": "get_sli_advanced_sli__service__advanced_get",
+        "parameters": [
+          {
+            "name": "service",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Service"
+            }
+          },
+          {
+            "name": "run_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Run Id"
+            }
+          },
+          {
+            "name": "objective",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Objective"
+            }
+          },
+          {
+            "name": "budgeting",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "occurrences",
+                    "timeslices"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Budgeting"
+            }
+          },
+          {
+            "name": "x-duipata-role",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Duipata-Role"
+            }
+          },
+          {
+            "name": "x-duipata-actor",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Duipata-Actor"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "title": "Response Get Sli Advanced Sli  Service  Advanced Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/incidents/{incident_id}/court": {
       "get": {
         "summary": "Hypotheses x predicted signals with verdicts and evidence links",
@@ -4091,6 +4217,16 @@
               }
             ],
             "title": "Total"
+          },
+          "gap_points": {
+            "type": "integer",
+            "title": "Gap Points",
+            "default": 0
+          },
+          "no_data": {
+            "type": "boolean",
+            "title": "No Data",
+            "default": false
           }
         },
         "additionalProperties": false,
@@ -6046,6 +6182,16 @@
             "type": "string",
             "title": "Action",
             "default": "page"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "firing",
+              "ok",
+              "no_data"
+            ],
+            "title": "State",
+            "default": "ok"
           }
         },
         "additionalProperties": false,

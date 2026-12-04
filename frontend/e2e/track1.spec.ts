@@ -165,3 +165,76 @@ test("S3 shows both SLI paths and says they agree", async ({ page }) => {
   await expect(page.getByText("request path (rows)")).toBeVisible()
   await expect(page.getByText("metric path (series)")).toBeVisible()
 })
+
+test.describe("S3 for a 72 h run (Part II)", () => {
+  test("sparkline hatches the scrape gap, marks the reset, and never draws zero", async ({ page }) => {
+    await mockTrack1(page, { advanced: true })
+    await page.goto("/sli/payments-api")
+    await expect(page.getByTestId("advanced-panel")).toBeVisible()
+    await expect(page.getByTestId("spark-gap").first()).toContainText("no data")
+    await expect(page.getByTestId("spark-reset").first()).toContainText("counter reset")
+    await expect(page.getByTestId("join-note")).toContainText("[A]")
+  })
+
+  test("latency is its own indicator with its own windows", async ({ page }) => {
+    await mockTrack1(page, { advanced: true })
+    await page.goto("/sli/payments-api")
+    await page.getByRole("radio", { name: /Latency/ }).click()
+    await expect(page.getByRole("list", { name: "Latency burn per window" })).toBeVisible()
+    await expect(page.getByText("slower than 300 ms").first()).toBeVisible()
+  })
+
+  test("a merchant breaches inside a healthy aggregate and the low-traffic route cannot page", async ({ page }) => {
+    await mockTrack1(page, { advanced: true })
+    await page.goto("/sli/payments-api")
+    await expect(page.locator("tr[data-breach=true]").first()).toContainText("M-1007")
+    const payout = page.locator("tr[data-low-traffic=true]")
+    await expect(payout).toContainText("/v1/payments/payout")
+    await expect(payout).toContainText("low traffic")
+    await expect(payout).toContainText("cannot page")
+  })
+
+  test("the export buttons ask for the OpenSLO and Prometheus files", async ({ page }) => {
+    await mockTrack1(page, { advanced: true })
+    const asked: string[] = []
+    await page.route("http://localhost:8080/export/**", (r) => { asked.push(new URL(r.request().url()).pathname); return r.request().method() === "OPTIONS" ? r.fulfill({ status: 204, headers: { "access-control-allow-origin": "*", "access-control-allow-headers": "*" } }) : r.fulfill({ status: 200, contentType: "application/yaml", headers: { "access-control-allow-origin": "*" }, body: "apiVersion: openslo/v1\n" }) })
+    await page.goto("/sli/payments-api")
+    await page.getByRole("button", { name: "OpenSLO" }).click()
+    await page.getByRole("button", { name: "Prometheus rules" }).click()
+    await expect.poll(() => asked.join()).toContain("/export/openslo/payments-api")
+    await expect.poll(() => asked.join()).toContain("/export/prometheus-rules/payments-api")
+  })
+
+  for (const vp of [{ width: 360, height: 800 }, { width: 1440, height: 900 }]) {
+    for (const theme of ["dark", "light"] as const) {
+      test(`${vp.width}px ${theme}: AA, no overflow`, async ({ page }) => {
+        await page.setViewportSize(vp)
+        await page.addInitScript((t) => localStorage.setItem("theme", t), theme)
+        await mockTrack1(page, { advanced: true })
+        await page.goto("/sli/payments-api")
+        await expect(page.getByTestId("advanced-panel")).toBeVisible()
+        await page.waitForTimeout(700)
+        expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0)
+        const res = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze()
+        expect(res.violations.map((v) => `${v.id} ${v.nodes[0]?.target.join(" ")}`)).toEqual([])
+      })
+    }
+  }
+})
+
+test.describe("R7 banner", () => {
+  test("a down Collector shows the M28 banner with the BST time and says analysis continues", async ({ page }) => {
+    await mockTrack1(page, { sources: [{ name: "metrics", status: "OK" }, { name: "collector", status: "DOWN", since: "2026-12-02T20:31:10Z" }] })
+    await page.goto("/")
+    const banner = page.getByRole("status").filter({ hasText: "collector down since 02:31:10 BST" })
+    await expect(banner).toBeVisible()
+    await expect(banner).toContainText("Analysis continues")
+    await expect(banner).toContainText("labelled")
+  })
+
+  test("no banner while every source is OK", async ({ page }) => {
+    await mockTrack1(page)
+    await page.goto("/")
+    await expect(page.getByText("A telemetry source is degraded")).toHaveCount(0)
+  })
+})

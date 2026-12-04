@@ -1,6 +1,7 @@
 "use client"
 
 import { KitIcon } from "./KitIcon"
+import { SourceBanner } from "@/features/track1/SourceBanner"
 import { useStore } from "@/store"
 import { cn } from "@/lib/utils"
 
@@ -13,7 +14,7 @@ const COPY: Record<DegradedVariant, { title: string; body: string }> = {
 }
 
 /** M28: slides in once, never loops. Role "alert" for read-only, "status" for the softer two. */
-export function DegradedBanner({ variant, className }: { variant: DegradedVariant; className?: string }) {
+export function DegradedBanner({ variant, className, message }: { variant: DegradedVariant; className?: string; message?: string }) {
   const c = COPY[variant]
   return (
     <div
@@ -23,7 +24,7 @@ export function DegradedBanner({ variant, className }: { variant: DegradedVarian
     >
       <KitIcon name="dp-degraded" size={20} className="mt-0.5" />
       <p className="text-sm text-ink">
-        <strong className="font-semibold text-sev-2">{c.title}.</strong> {c.body}
+        <strong className="font-semibold text-sev-2">{c.title}.</strong> {message ?? c.body}
       </p>
     </div>
   )
@@ -32,5 +33,5 @@ export function DegradedBanner({ variant, className }: { variant: DegradedVarian
 /** The shell's slot: shows whichever degraded state Track 4 set in the store. */
 export function DegradedSlot() {
   const degraded = useStore((s) => s.degraded)
-  return degraded ? <DegradedBanner variant={degraded} /> : null
+  return degraded ? <DegradedBanner variant={degraded} /> : <SourceBanner />
 }

@@ -15,49 +15,63 @@
       "error_rate": 0.142,
       "burn": 142.0,
       "good": 25740,
-      "total": 30000
+      "total": 30000,
+      "gap_points": 0,
+      "no_data": false
     },
     {
       "window": "30m",
       "error_rate": 0.023667,
       "burn": 23.7,
       "good": 175740,
-      "total": 180000
+      "total": 180000,
+      "gap_points": 0,
+      "no_data": false
     },
     {
       "window": "1h",
       "error_rate": 0.011833,
       "burn": 11.8,
       "good": 355740,
-      "total": 360000
+      "total": 360000,
+      "gap_points": 0,
+      "no_data": false
     },
     {
       "window": "2h",
       "error_rate": 0.005917,
       "burn": 5.9,
       "good": 715740,
-      "total": 720000
+      "total": 720000,
+      "gap_points": 0,
+      "no_data": false
     },
     {
       "window": "6h",
       "error_rate": 0.001972,
       "burn": 2.0,
       "good": 2155740,
-      "total": 2160000
+      "total": 2160000,
+      "gap_points": 0,
+      "no_data": false
     },
     {
       "window": "1d",
       "error_rate": 0.000493,
       "burn": 0.5,
       "good": 8635740,
-      "total": 8640000
+      "total": 8640000,
+      "gap_points": 0,
+      "no_data": false
     },
     {
       "window": "3d",
       "error_rate": 0.000164,
       "burn": 0.2,
       "good": 25915740,
-      "total": 25920000
+      "total": 25920000,
+      "gap_points": 0,
+      "no_data": false
     }
   ],
   "tiers": [
@@ -69,7 +83,8 @@
       "long_burn": 11.8,
       "short_burn": 142.0,
       "fired": false,
-      "action": "page"
+      "action": "page",
+      "state": "ok"
     },
     {
       "tier": 2,
@@ -79,7 +94,8 @@
       "long_burn": 2.0,
       "short_burn": 23.7,
       "fired": false,
-      "action": "page"
+      "action": "page",
+      "state": "ok"
     },
     {
       "tier": 3,
@@ -89,7 +105,8 @@
       "long_burn": 0.5,
       "short_burn": 5.9,
       "fired": false,
-      "action": "ticket"
+      "action": "ticket",
+      "state": "ok"
     },
     {
       "tier": 4,
@@ -99,7 +116,8 @@
       "long_burn": 0.2,
       "short_burn": 2.0,
       "fired": false,
-      "action": "ticket"
+      "action": "ticket",
+      "state": "ok"
     }
   ],
   "budget": {

@@ -243,6 +243,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/sli/{service}/advanced": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Part II findings for a 72 h run: latency SLI, merchants, routes, sparklines
+         * @description Added by Track 1 (docs/CONTRACT_CHANGES.md): the extras the SliResult has no room for.
+         */
+        get: operations["get_sli_advanced_sli__service__advanced_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/incidents/{incident_id}/court": {
         parameters: {
             query?: never;
@@ -948,6 +968,16 @@ export interface components {
             good?: number | null;
             /** Total */
             total?: number | null;
+            /**
+             * Gap Points
+             * @default 0
+             */
+            gap_points: number;
+            /**
+             * No Data
+             * @default false
+             */
+            no_data: boolean;
         };
         /** CalibrationReport */
         CalibrationReport: {
@@ -1633,6 +1663,12 @@ export interface components {
              * @default page
              */
             action: string;
+            /**
+             * State
+             * @default ok
+             * @enum {string}
+             */
+            state: "firing" | "ok" | "no_data";
         };
         /** TrajectoryStep */
         TrajectoryStep: {
@@ -2224,6 +2260,46 @@ export interface operations {
                 };
                 content: {
                     "text/plain": string;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_sli_advanced_sli__service__advanced_get: {
+        parameters: {
+            query?: {
+                run_id?: string | null;
+                objective?: number | null;
+                budgeting?: ("occurrences" | "timeslices") | null;
+            };
+            header?: {
+                "x-duipata-role"?: string | null;
+                "x-duipata-actor"?: string | null;
+            };
+            path: {
+                service: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
                 };
             };
             /** @description Validation Error */

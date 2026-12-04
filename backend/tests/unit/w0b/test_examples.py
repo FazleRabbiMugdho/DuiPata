@@ -93,6 +93,6 @@ def test_scenario_list_covers_a_to_r_and_the_ten_variants() -> None:
 
 def test_export_mocks_writes_valid_json(tmp_path) -> None:
     files = export_mocks(tmp_path)
-    assert len(files) == 19
+    assert len(files) == 20
     for f in files:
         json.loads(f.read_text(encoding="utf-8"))

@@ -33,49 +33,63 @@
         "error_rate": 0.142,
         "burn": 142.0,
         "good": 25740,
-        "total": 30000
+        "total": 30000,
+        "gap_points": 0,
+        "no_data": false
       },
       {
         "window": "30m",
         "error_rate": 0.142,
         "burn": 142.0,
         "good": 154440,
-        "total": 180000
+        "total": 180000,
+        "gap_points": 0,
+        "no_data": false
       },
       {
         "window": "1h",
         "error_rate": 0.142,
         "burn": 142.0,
         "good": 308880,
-        "total": 360000
+        "total": 360000,
+        "gap_points": 0,
+        "no_data": false
       },
       {
         "window": "2h",
         "error_rate": 0.142,
         "burn": 142.0,
         "good": 617760,
-        "total": 720000
+        "total": 720000,
+        "gap_points": 0,
+        "no_data": false
       },
       {
         "window": "6h",
         "error_rate": 0.142,
         "burn": 142.0,
         "good": 1853280,
-        "total": 2160000
+        "total": 2160000,
+        "gap_points": 0,
+        "no_data": false
       },
       {
         "window": "1d",
         "error_rate": 0.142,
         "burn": 142.0,
         "good": 7413120,
-        "total": 8640000
+        "total": 8640000,
+        "gap_points": 0,
+        "no_data": false
       },
       {
         "window": "3d",
         "error_rate": 0.142,
         "burn": 142.0,
         "good": 22239360,
-        "total": 25920000
+        "total": 25920000,
+        "gap_points": 0,
+        "no_data": false
       }
     ],
     "tiers": [
@@ -87,7 +101,8 @@
         "long_burn": 142.0,
         "short_burn": 142.0,
         "fired": true,
-        "action": "page"
+        "action": "page",
+        "state": "ok"
       },
       {
         "tier": 2,
@@ -97,7 +112,8 @@
         "long_burn": 142.0,
         "short_burn": 142.0,
         "fired": true,
-        "action": "page"
+        "action": "page",
+        "state": "ok"
       },
       {
         "tier": 3,
@@ -107,7 +123,8 @@
         "long_burn": 142.0,
         "short_burn": 142.0,
         "fired": true,
-        "action": "ticket"
+        "action": "ticket",
+        "state": "ok"
       },
       {
         "tier": 4,
@@ -117,7 +134,8 @@
         "long_burn": 142.0,
         "short_burn": 142.0,
         "fired": true,
-        "action": "ticket"
+        "action": "ticket",
+        "state": "ok"
       }
     ],
     "budget": {
