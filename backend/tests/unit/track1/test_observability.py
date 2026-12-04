@@ -219,18 +219,18 @@ def test_worker_stalled_fires_within_45_seconds_of_the_worker_stopping_and_clear
     app, c = api
     store = app.ports.audit_store
     t0 = datetime.now(UTC)
-    heartbeat(store, ago=40)  # the worker stopped 40 s ago
+    heartbeat(store, ago=20)  # the worker stopped 20 s ago
     t1_health.evaluate_alerts(app, t0)
     assert store.platform_state_get("alert:DuiPataWorkerStalled")["state"] == "pending"
-    heartbeat(store, ago=71)
-    t1_health.evaluate_alerts(app, t0 + timedelta(seconds=31))
+    heartbeat(store, ago=46)
+    t1_health.evaluate_alerts(app, t0 + timedelta(seconds=26))
     assert store.platform_state_get("alert:DuiPataWorkerStalled")["state"] == "firing"
     assert any(
         e.type == "alert_fired" and e.payload["alert"] == "DuiPataWorkerStalled"
         for e in store.read("platform")
     )
     heartbeat(store, ago=1)
-    t1_health.evaluate_alerts(app, t0 + timedelta(seconds=46))
+    t1_health.evaluate_alerts(app, t0 + timedelta(seconds=41))
     assert store.platform_state_get("alert:DuiPataWorkerStalled")["state"] == "ok"
     assert any(
         e.type == "alert_cleared" and e.payload["alert"] == "DuiPataWorkerStalled"

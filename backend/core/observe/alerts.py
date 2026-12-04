@@ -7,7 +7,7 @@ returns the new state plus the transitions (fired / cleared). It never repeats a
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from datetime import datetime
+from datetime import datetime, timedelta
 from typing import Any
 
 from core.config import AlertsCfg
@@ -122,7 +122,18 @@ def evaluate(
         elif aid == STALLED:
             if active:
                 if st["state"] == "ok":
-                    st.update(state="pending", since=iso)
+                    # back-date to when the condition really became true, not to when we first looked: a poll that starts late
+                    # must not delay the page. Fires when the heartbeat is max_age + stalled_for old (15 s + 30 s = 45 s).
+                    over = max(
+                        (inputs.heartbeat_age_s or 0) - cfg.heartbeat_max_age_s
+                        if inputs.heartbeat_age_s is not None
+                        else 0,
+                        (inputs.queue_age_s or 0) - cfg.queue_max_age_s
+                        if inputs.queue_age_s is not None
+                        else 0,
+                        0,
+                    )
+                    st.update(state="pending", since=(now - timedelta(seconds=over)).isoformat())
                 if (
                     st["state"] == "pending"
                     and (now - datetime.fromisoformat(st["since"])).total_seconds() >= cfg.stalled_for_s

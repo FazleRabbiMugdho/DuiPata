@@ -45,15 +45,20 @@ def test_a_single_window_never_fires_the_burn_alert() -> None:
     assert BURN not in [t.alert for t in tr]
 
 
-def test_worker_stalled_needs_30_seconds_then_fires_and_clears_on_recovery() -> None:
-    st, tr = step({}, T0, heartbeat_age_s=20)
+def test_worker_stalled_fires_when_the_heartbeat_is_45_seconds_old_and_clears_on_recovery() -> None:
+    st, tr = step({}, T0, heartbeat_age_s=20)  # crossed 15 s five seconds ago
     assert st[STALLED]["state"] == "pending" and STALLED not in [t.alert for t in tr]
     st, tr = step(st, T0 + timedelta(seconds=15), heartbeat_age_s=35)
     assert st[STALLED]["state"] == "pending"
-    st, tr = step(st, T0 + timedelta(seconds=31), heartbeat_age_s=51)
+    st, tr = step(st, T0 + timedelta(seconds=25), heartbeat_age_s=45)  # 15 s threshold + 30 s of staleness
     assert (STALLED, "fired") in kinds(tr) and st[STALLED]["state"] == "firing"
-    st, tr = step(st, T0 + timedelta(seconds=46), heartbeat_age_s=2, queue_age_s=3)
+    st, tr = step(st, T0 + timedelta(seconds=41), heartbeat_age_s=2, queue_age_s=3)
     assert (STALLED, "cleared") in kinds(tr) and st[STALLED]["state"] == "ok"
+
+
+def test_a_late_first_poll_pages_immediately() -> None:
+    st, tr = step({}, T0, heartbeat_age_s=46)  # the first look is already past 15 s + 30 s
+    assert (STALLED, "fired") in kinds(tr) and st[STALLED]["state"] == "firing"
 
 
 def test_a_stale_queue_alone_stalls_the_worker() -> None:
