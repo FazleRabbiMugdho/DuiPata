@@ -3,7 +3,9 @@
 from __future__ import annotations
 
 import os
+import threading
 import uuid
+from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
@@ -16,15 +18,52 @@ from .routers import system, track1, track2, track3, track4
 EXPOSED = ["Idempotent-Replay", "X-Request-Id", "X-DuiPata-Instance", "X-DuiPata-Upstream"]
 
 
+def _cors_origins() -> list[str]:
+    base = ["http://localhost:3001", "http://127.0.0.1:3001"]
+    extra = [o.strip() for o in os.environ.get("CORS_ORIGINS", "").split(",") if o.strip()]
+    return [*base, *(o for o in extra if o not in base)]
+
+
+def _should_embed_worker() -> bool:
+    flag = os.environ.get("DUIPATA_EMBED_WORKER", "").strip().lower()
+    if flag in {"1", "true", "yes"}:
+        return True
+    if flag in {"0", "false", "no"}:
+        return False
+    return os.environ.get("RENDER", "").strip().lower() == "true"
+
+
+@asynccontextmanager
+async def _lifespan(_app: FastAPI):
+    worker = None
+    thread = None
+    if _should_embed_worker():
+        import wiring
+        from worker.main import Worker
+
+        worker = Worker(wiring.get_app())
+        thread = threading.Thread(target=worker.run, name="duipata-embedded-worker", daemon=True)
+        thread.start()
+    try:
+        yield
+    finally:
+        if worker is not None:
+            worker.stop = True
+        if thread is not None:
+            thread.join(timeout=2.0)
+
+
 def create_app() -> FastAPI:
     app = FastAPI(
         title="DuiPata API",
         version="0.1.0",
         description="Bounded AI incident commander. Every error is {error, message, detail}.",
+        lifespan=_lifespan,
     )
     app.add_middleware(
         CORSMiddleware,
-        allow_origins=["http://localhost:3001", "http://127.0.0.1:3001"],
+        allow_origins=_cors_origins(),
+        allow_origin_regex=os.environ.get("CORS_ORIGIN_REGEX", r"https://.*\.vercel\.app"),
         allow_methods=["*"],
         allow_headers=["*"],
         expose_headers=EXPOSED,
