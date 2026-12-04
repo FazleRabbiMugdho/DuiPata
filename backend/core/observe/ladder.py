@@ -58,20 +58,24 @@ def compute_windows(
 
 
 def evaluate_tiers(windows: list[BurnWindow], tiers: list[LadderTier]) -> list[TierDecision]:
+    """Fires only when BOTH windows burn. A window with no usable points is NO_DATA: the tier cannot fire on it, and it says so."""
     by = {w.window: w for w in windows}
     out = []
     for t in tiers:
-        lb, sb = by[t.long].burn, by[t.short].burn
+        lw, sw = by[t.long], by[t.short]
+        no_data = lw.no_data or sw.no_data
+        fired = (not no_data) and lw.burn >= t.factor and sw.burn >= t.factor
         out.append(
             TierDecision(
                 tier=t.tier,
                 long=t.long,
                 short=t.short,
                 factor=t.factor,
-                long_burn=lb,
-                short_burn=sb,
-                fired=lb >= t.factor and sb >= t.factor,
+                long_burn=lw.burn,
+                short_burn=sw.burn,
+                fired=fired,
                 action=t.action,
+                state="no_data" if no_data else ("firing" if fired else "ok"),
             )
         )
     return out

@@ -69,6 +69,7 @@ class Observed:
             gaps,
             queries,
         )
+        self.extras: dict[str, Any] = {}  # Part II findings: latency, merchants, routes
 
 
 def observe_run(
@@ -86,6 +87,19 @@ def observe_run(
     meta = store.platform_state_get(f"run_meta:{run_id}")
     if not meta:
         raise ObserveError(f"run {run_id} has no collected data")
+    if meta.get("kind") in ("advanced", "variant"):
+        from .advanced import observe_advanced_run
+
+        return observe_advanced_run(
+            store=store,
+            metrics=metrics,
+            cfg=cfg,
+            run_id=run_id,
+            meta=meta,
+            history=history,
+            objective=objective,
+            budgeting=budgeting,
+        )
     name, svc = edge_service(cfg)
     rules = build_rules(cfg.slo.exclusions)
     start, end = _dt(meta["window_start"]), _dt(meta["window_end"])
@@ -200,12 +214,6 @@ class ObserveStage:
     def run(self, ctx: PipelineContext) -> StageResult | ChainEnded:
         store = ctx.ports.audit_store
         cfg: ConfigBundle = ctx.config
-        if ctx.scratch.get("kind") == "advanced" or (
-            store.platform_state_get(f"run_meta:{ctx.run_id}") or {}
-        ).get("kind") in ("advanced", "variant"):
-            from .advanced import observe_advanced  # Part II evaluator (Prompt 3)
-
-            return observe_advanced(ctx)
         try:
             obs = observe_run(store=store, metrics=ctx.ports.metrics, cfg=cfg, run_id=ctx.run_id)
         except ReadOnlyMode as exc:
@@ -226,6 +234,7 @@ class ObserveStage:
             "sli": obs.sli.model_dump(mode="json"),
             "gaps": obs.gaps,
             "queries": obs.queries,
+            "advanced": obs.extras or None,
             "note": f"SLI {obs.sli.sli:.4%}, burn {obs.sli.single_window_burn:g}×",
         }
         if obs.detection is None:

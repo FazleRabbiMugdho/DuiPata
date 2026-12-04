@@ -34,7 +34,10 @@ class FixtureMetrics:
     def query(self, q: str | FixtureQuery, start: datetime, end: datetime, step: int = 60) -> MetricResult:
         f = _filters(q)
         run_id = f.get("run_id") or self._run(q)
-        rows = self.store.query_observations(run_id, "metric", {"limit": 5000})
+        rows = [
+            *self.store.query_observations(run_id, "metric", {"limit": 5000}),
+            *self.store.query_observations(run_id, "counter", {"limit": 5000}),
+        ]
         want, labels, absent = f.get("name"), f.get("labels", {}), f.get("absent_labels", [])
         out: list[MetricSeries] = []
         for r in rows:

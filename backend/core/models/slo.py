@@ -23,6 +23,9 @@ class BurnWindow(DModel):
     burn: float
     good: int | None = None
     total: int | None = None
+    # R8: a window that contains scrape gaps says so; a window with no usable points is NO_DATA, never zero
+    gap_points: int = 0
+    no_data: bool = False
 
 
 class TierDecision(DModel):
@@ -34,6 +37,7 @@ class TierDecision(DModel):
     short_burn: float
     fired: bool
     action: str = "page"
+    state: Literal["firing", "ok", "no_data"] = "ok"
 
 
 class BudgetStatus(DModel):
