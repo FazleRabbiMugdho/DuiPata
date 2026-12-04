@@ -37,7 +37,13 @@ from core.models.errors import (
 from core.models.telemetry import ChangeEvent
 from core.pipeline import Ports
 from core.plan.ladder import build_plan
-from core.safety import SafetyChain, SafetyContext, effective_autonomy, ensure_store_reachable
+from core.safety import (
+    SafetyChain,
+    SafetyContext,
+    effective_autonomy,
+    ensure_store_reachable,
+    read_with_cache,
+)
 from core.safety.guards.helpers import canonical_args_hash
 from core.verify import count_identical_plans, escalate_on_loop_limit, evaluate_verification
 
@@ -86,7 +92,16 @@ class IncidentCommandHandler:
         outbox_rows: list[dict[str, Any]] | None = None,
     ) -> list[int]:
         expected = self.store.last_seq(stream_id)
-        ids = self.store.append(stream_id, events, expected_seq=expected, outbox_rows=outbox_rows)
+        try:
+            ids = self.store.append(stream_id, events, expected_seq=expected, outbox_rows=outbox_rows)
+        except RuntimeError as exc:
+            if type(exc).__name__ == "ConcurrencyError":
+                if stream_id.startswith("incident:"):
+                    iid = stream_id.split(":", 1)[1]
+                    cur = resolve_incident_row(self.store, iid)["status"]
+                    raise InvalidTransition(cur, "concurrent_write") from exc
+                raise InvalidTransition("UNKNOWN", "concurrent_write") from exc
+            raise
         sync_views_for_events(self.store, events, last_seq=expected + len(events))
         return ids
 
@@ -276,90 +291,101 @@ class IncidentCommandHandler:
         status: str | None = None,
         service: str | None = None,
     ) -> list[Incident]:
-        ensure_store_reachable(self.store, self._now())
-        rows = self.store.projection("incidents")
-        out: list[Incident] = []
-        for r in rows:
-            if severity and r.get("severity") != severity:
-                continue
-            if status and r.get("status") != status:
-                continue
-            if service and r.get("service") != service:
-                continue
-            out.append(_row_to_incident(r))
-        return out
+        def _load() -> list[Incident]:
+            rows = self.store.projection("incidents")
+            out: list[Incident] = []
+            for r in rows:
+                if severity and r.get("severity") != severity:
+                    continue
+                if status and r.get("status") != status:
+                    continue
+                if service and r.get("service") != service:
+                    continue
+                out.append(_row_to_incident(r))
+            return out
 
-    def get_incident_detail(self, incident_id: str) -> IncidentDetail:
-        ensure_store_reachable(self.store, self._now())
-        row = resolve_incident_row(self.store, incident_id)
-        events = self._incident_events(incident_id)
-        parsed = self._extract_from_events(incident_id, events, row)
-        eff_level, _ = self._effective_level(incident_id)
-        inc_data = dict(row)
-        if inc_data.get("status") != "RESOLVED":
-            inc_data["autonomy_level"] = eff_level
-        history = [
-            HistoryEntry(
-                seq=i,
-                type=ev.type,  # type: ignore[attr-defined]
-                actor=ev.actor,
-                role=ev.role,
-                decision_source=ev.decision_source,
-                ts=ev.ts,
-                note=ev.payload.get("note"),
-                payload=ev.payload,
-            )
-            for i, ev in enumerate(events, start=1)
-        ]
-        return IncidentDetail(
-            incident=_row_to_incident(inc_data),
-            indicator=parsed["sli"],
-            attribution=parsed["attribution"],
-            needs_review=parsed["needs_review"],
-            blast_radius=parsed["blast"],
-            severity=parsed["severity"],
-            plan=parsed["plan"],
-            history=history,
+        return read_with_cache(
+            self.store,
+            self._now(),
+            f"list_incidents:{severity}:{status}:{service}",
+            _load,
         )
 
-    def get_history(self, entity_id: str) -> list[HistoryEntry]:
-        ensure_store_reachable(self.store, self._now())
-        if entity_id.startswith("INC-"):
-            resolve_incident_row(self.store, entity_id)
-            events = self._incident_events(entity_id)
-        elif entity_id.startswith("PLAN-"):
-            plan_rows = [p for p in self.store.projection("plans") if p.get("id") == entity_id]
-            if not plan_rows:
-                raise NotFound(f"plan '{entity_id}' was not found", kind="plan", id=entity_id)
-            iid = plan_rows[0]["incident_id"]
-            events = [
-                e
-                for e in self._incident_events(iid)
-                if e.payload.get("plan_id") == entity_id
-                or (e.payload.get("plan") or {}).get("id") == entity_id
+    def get_incident_detail(self, incident_id: str) -> IncidentDetail:
+        def _load() -> IncidentDetail:
+            row = resolve_incident_row(self.store, incident_id)
+            events = self._incident_events(incident_id)
+            parsed = self._extract_from_events(incident_id, events, row)
+            eff_level, _ = self._effective_level(incident_id)
+            inc_data = dict(row)
+            if inc_data.get("status") != "RESOLVED":
+                inc_data["autonomy_level"] = eff_level
+            history = [
+                HistoryEntry(
+                    seq=i,
+                    type=ev.type,  # type: ignore[attr-defined]
+                    actor=ev.actor,
+                    role=ev.role,
+                    decision_source=ev.decision_source,
+                    ts=ev.ts,
+                    note=ev.payload.get("note"),
+                    payload=ev.payload,
+                )
+                for i, ev in enumerate(events, start=1)
             ]
-        elif entity_id.startswith("ACT-"):
-            act_rows = [a for a in self.store.projection("actions") if a.get("id") == entity_id]
-            if not act_rows:
-                raise NotFound(f"action '{entity_id}' was not found", kind="action", id=entity_id)
-            iid = act_rows[0]["incident_id"]
-            events = [e for e in self._incident_events(iid) if e.payload.get("action_id") == entity_id]
-        else:
-            raise NotFound(f"entity '{entity_id}' was not found", kind="entity", id=entity_id)
-
-        return [
-            HistoryEntry(
-                seq=i,
-                type=ev.type,  # type: ignore[attr-defined]
-                actor=ev.actor,
-                role=ev.role,
-                decision_source=ev.decision_source,
-                ts=ev.ts,
-                note=ev.payload.get("note"),
-                payload=ev.payload,
+            return IncidentDetail(
+                incident=_row_to_incident(inc_data),
+                indicator=parsed["sli"],
+                attribution=parsed["attribution"],
+                needs_review=parsed["needs_review"],
+                blast_radius=parsed["blast"],
+                severity=parsed["severity"],
+                plan=parsed["plan"],
+                history=history,
             )
-            for i, ev in enumerate(events, start=1)
-        ]
+
+        return read_with_cache(self.store, self._now(), f"incident_detail:{incident_id}", _load)
+
+    def get_history(self, entity_id: str) -> list[HistoryEntry]:
+        def _load() -> list[HistoryEntry]:
+            if entity_id.startswith("INC-"):
+                resolve_incident_row(self.store, entity_id)
+                events = self._incident_events(entity_id)
+            elif entity_id.startswith("PLAN-"):
+                plan_rows = [p for p in self.store.projection("plans") if p.get("id") == entity_id]
+                if not plan_rows:
+                    raise NotFound(f"plan '{entity_id}' was not found", kind="plan", id=entity_id)
+                iid = plan_rows[0]["incident_id"]
+                events = [
+                    e
+                    for e in self._incident_events(iid)
+                    if e.payload.get("plan_id") == entity_id
+                    or (e.payload.get("plan") or {}).get("id") == entity_id
+                ]
+            elif entity_id.startswith("ACT-"):
+                act_rows = [a for a in self.store.projection("actions") if a.get("id") == entity_id]
+                if not act_rows:
+                    raise NotFound(f"action '{entity_id}' was not found", kind="action", id=entity_id)
+                iid = act_rows[0]["incident_id"]
+                events = [e for e in self._incident_events(iid) if e.payload.get("action_id") == entity_id]
+            else:
+                raise NotFound(f"entity '{entity_id}' was not found", kind="entity", id=entity_id)
+
+            return [
+                HistoryEntry(
+                    seq=i,
+                    type=ev.type,  # type: ignore[attr-defined]
+                    actor=ev.actor,
+                    role=ev.role,
+                    decision_source=ev.decision_source,
+                    ts=ev.ts,
+                    note=ev.payload.get("note"),
+                    payload=ev.payload,
+                )
+                for i, ev in enumerate(events, start=1)
+            ]
+
+        return read_with_cache(self.store, self._now(), f"history:{entity_id}", _load)
 
     # ---- Incident mutations ----------------------------------------------------------------------
     def patch_incident(
@@ -1049,8 +1075,7 @@ class IncidentCommandHandler:
 
     # ---- Autonomy & Kill switch ------------------------------------------------------------------
     def get_autonomy(self) -> dict[str, Any]:
-        ensure_store_reachable(self.store, self._now())
-        return self._load_autonomy_state()
+        return read_with_cache(self.store, self._now(), "autonomy", self._load_autonomy_state)
 
     def set_autonomy(
         self,

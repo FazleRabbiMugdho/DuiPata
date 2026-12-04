@@ -20,6 +20,7 @@ export type VerificationIn = components["schemas"]["VerificationIn"]
 export type ClosureIn = components["schemas"]["ClosureIn"]
 export type ReasonIn = components["schemas"]["ReasonIn"]
 export type HistoryEntry = components["schemas"]["HistoryEntry"]
+export type WorkerStatus = components["schemas"]["WorkerStatus"]
 export type ErrorBody = components["schemas"]["ErrorBody"]
 
 export type KillSwitchResult = {
@@ -130,6 +131,11 @@ export async function resumeIncident(incidentId: string, body: ReasonIn): Promis
 
 export async function fetchHistory(entityId: string): Promise<HistoryEntry[]> {
   const { data } = await unwrap(api.GET("/history/{entity_id}", { params: { path: { entity_id: entityId } } }))
+  return data
+}
+
+export async function fetchWorkerStatus(): Promise<WorkerStatus> {
+  const { data } = await unwrap(api.GET("/platform/worker"))
   return data
 }
 

@@ -6,11 +6,12 @@ from collections.abc import Callable
 from datetime import UTC, datetime
 from typing import Any
 
+from adapters.notification.log import LogNotification
 from adapters.remediation.git_pr import GitPrRemediation
 from adapters.remediation.gitops_sim import record_oob_drift, schedule_git_sync, tick_controller
 from adapters.remediation.simulated_cluster import SimulatedClusterRemediation
 from core.command.projections_t3 import register_track3_reducers, sync_views_for_events
-from core.events import EventBase, incident_stream, make_event
+from core.events import EventBase, incident_stream, make_event, parse_event
 from core.lifecycle import Command, State, TransitionContext, transition
 from core.models import Attribution, Plan, PlanAction
 from core.saga import SagaStep, StepExecResult, run_saga
@@ -724,10 +725,31 @@ def check_approval_timeouts(app: Any) -> list[str]:
     return escalated_ids
 
 
+def handle_notify(payload: dict[str, Any], app: Any) -> dict[str, Any]:
+    """Idempotent outbox notification dispatch."""
+    notif = getattr(app.ports, "notification", None) or LogNotification(
+        app.config, audit_store=app.ports.audit_store
+    )
+    if "event" in payload and isinstance(payload["event"], dict):
+        ev = parse_event(payload["event"])
+    else:
+        ev = make_event(
+            payload.get("type", "incident_escalated"),
+            payload.get("stream_id", incident_stream(payload.get("incident_id", "INC-NOTIFY"))),
+            dict(payload.get("payload") or {"note": payload.get("note", "notification")}),
+            actor=payload.get("actor", "worker"),
+            role=payload.get("role", "system"),
+            ts=_clock_now(app),
+        )
+    notif.notify(ev)
+    return {"notified": True, "type": getattr(ev, "type", "event"), "stream_id": ev.stream_id}
+
+
 HANDLERS: dict[str, Callable[..., Any]] = {
     "execute_action": handle_execute_action,
     "saga_step": handle_saga_step,
     "verify_after": handle_verify_after,
+    "notify": handle_notify,
 }
 
 PERIODIC: dict[str, tuple[float, Callable[..., Any]]] = {

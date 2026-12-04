@@ -3,15 +3,22 @@
 from __future__ import annotations
 
 import json
+import os
+import socket
 import threading
 from collections.abc import Callable
+from datetime import UTC, datetime
 from typing import Any
 
 from core import projections
 from core.command.projections_t3 import register_track3_reducers
 from core.events import EventBase, incident_stream
+from core.models import WorkerStatus
 from core.models.errors import IdempotencyKeyReused
 from core.projections import Projections
+from core.safety import read_with_cache
+
+_API_SEEN_CACHE: dict[tuple[int, str], float] = {}
 
 _STORE_LOCKS_GUARD = threading.Lock()
 _STORE_LOCKS: dict[int, threading.Lock] = {}
@@ -238,7 +245,7 @@ def pr_list(store: Any, incident_id: str | None = None) -> list[dict[str, Any]]:
 def rebuild_track3_views(store: Any) -> dict[str, int]:
     """Fold the full event log and populate plans_view, actions_view, and budgets_view."""
     register_track3_reducers()
-    events = store.read_all(0)
+    events = store.read_all()
     proj: Projections = {"incidents": {}, "plans": {}, "actions": {}, "budgets": {}}
     projections.apply(events, proj)
     for row in proj["plans"].values():
@@ -290,3 +297,56 @@ def atomic_idempotent_append(
         if events or outbox_rows:
             store.append(stream_id, events, expected_seq=expected_seq, outbox_rows=outbox_rows)
         return False, response
+
+
+def record_api_seen(
+    store: Any, instance_name: str | None = None, *, now: datetime | None = None, throttle_s: float = 15.0
+) -> None:
+    """Throttled registration of this API instance into platform_state `api_seen:<instance>`."""
+    if store is None:
+        return
+    inst = instance_name or os.environ.get("INSTANCE_NAME") or socket.gethostname()
+    cur_dt = now or datetime.now(UTC)
+    epoch = cur_dt.timestamp()
+    ckey = (id(store), inst)
+    last = _API_SEEN_CACHE.get(ckey, 0.0)
+    if epoch - last < throttle_s:
+        return
+    try:
+        if store.ping():
+            store.platform_state_set(f"api_seen:{inst}", {"instance": inst, "seen_at": cur_dt.isoformat()})
+            _API_SEEN_CACHE[ckey] = epoch
+    except Exception:
+        pass
+
+
+def build_worker_status(store: Any, now: datetime) -> WorkerStatus:
+    """Inspect worker_heartbeat, outbox_stats, and api_seen:* (using 60s fail-closed read cache)."""
+
+    def _load() -> WorkerStatus:
+        hb = store.platform_state_get("worker_heartbeat") or {}
+        inst = hb.get("instance")
+        hb_age: float | None = None
+        if hb.get("ts"):
+            hb_dt = datetime.fromisoformat(str(hb["ts"]))
+            if hb_dt.tzinfo is None:
+                hb_dt = hb_dt.replace(tzinfo=UTC)
+            hb_age = max(0.0, round((now - hb_dt).total_seconds(), 2))
+
+        stats = store.outbox_stats()
+        seen_map = store.platform_state_prefix("api_seen:") or {}
+        api_seen = sorted(
+            str(v.get("instance") or k.split(":", 1)[-1]) for k, v in seen_map.items() if isinstance(v, dict)
+        )
+        return WorkerStatus(
+            instance=inst,
+            heartbeat_age_s=hb_age,
+            queue_depth=int(stats.depth),
+            oldest_age_s=stats.oldest_age_s,
+            done=int(stats.done),
+            failed=int(stats.failed),
+            api_instances_seen=api_seen,
+            sample=False,
+        )
+
+    return read_with_cache(store, now, "worker_status", _load)

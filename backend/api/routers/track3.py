@@ -2,18 +2,22 @@
 
 from __future__ import annotations
 
+from datetime import UTC, datetime
 from typing import Annotated, Any
 
 from fastapi import APIRouter, Depends
 from fastapi.responses import JSONResponse
 
 import wiring
-from adapters.store.outbox_dispatch import sync_corrections_from_stream
+from adapters.store.outbox_dispatch import (
+    build_worker_status,
+    record_api_seen,
+    sync_corrections_from_stream,
+)
 from core.command import IncidentCommandHandler
 from core.models import HistoryEntry, Incident, IncidentDetail, Plan, WorkerStatus
 
 from ..deps import Caller, caller, require_permission
-from ..errors import not_built
 from ..schemas import (
     ActionIn,
     ApprovalIn,
@@ -36,6 +40,17 @@ def _cmd() -> IncidentCommandHandler:
     return IncidentCommandHandler(app.ports, app.config)
 
 
+def _now_utc() -> datetime:
+    app = wiring.get_app()
+    clk = getattr(app.ports, "clock", None)
+    return clk.now() if clk else datetime.now(UTC)
+
+
+def _touch_seen() -> None:
+    app = wiring.get_app()
+    record_api_seen(app.ports.audit_store, now=_now_utc())
+
+
 @router.get("/incidents", response_model=list[Incident], summary="Incident list (projection)")
 def list_incidents(
     *,
@@ -44,6 +59,7 @@ def list_incidents(
     service: str | None = None,
     who: Annotated[Caller, Depends(caller)],
 ) -> list[Incident]:
+    _touch_seen()
     return _cmd().list_incidents(severity=severity, status=status, service=service)
 
 
@@ -208,6 +224,7 @@ def get_history(*, entity_id: str, who: Annotated[Caller, Depends(caller)]) -> l
 
 @router.get("/autonomy", response_model=AutonomyState, summary="Default and per-incident autonomy level")
 def get_autonomy(*, who: Annotated[Caller, Depends(caller)]) -> AutonomyState:
+    _touch_seen()
     return AutonomyState.model_validate(_cmd().get_autonomy())
 
 
@@ -244,4 +261,6 @@ def post_kill_switch(*, body: KillSwitchIn, who: Annotated[Caller, Depends(calle
     summary="Worker heartbeat, queue depth, oldest age, counts, API instances seen",
 )
 def get_worker(*, who: Annotated[Caller, Depends(caller)]) -> WorkerStatus:
-    raise not_built(TRACK, "GET /platform/worker")
+    _touch_seen()
+    app = wiring.get_app()
+    return build_worker_status(app.ports.audit_store, _now_utc())
