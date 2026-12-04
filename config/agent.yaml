@@ -9,7 +9,7 @@ reasoning:
     num_ctx: 16384
     timeout_seconds: 30
   groq:
-    model: openai/gpt-oss-120b
+    model: openai/gpt-oss-20b
     endpoint: https://api.groq.com/openai/v1
     api_key_env: GROQ_API_KEY
   fault:
