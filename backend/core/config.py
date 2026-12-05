@@ -126,6 +126,7 @@ class ReasoningCfg(LooseModel):
     adapter: Literal["llm", "rules", "fault"]
     llm: dict[str, Any]
     groq: dict[str, Any]
+    openrouter: dict[str, Any] = {}
     fault: dict[str, Any]
     circuit_breaker: CircuitBreakerCfg
     prompts: dict[str, str]
