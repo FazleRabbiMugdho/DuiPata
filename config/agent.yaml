@@ -1,17 +1,23 @@
 reasoning:
   adapter: llm                 # llm | rules | fault   (adapters.yaml 'reasoning' wins if they differ)
   llm:
-    provider: groq             # ollama | groq
-    fallback_provider: ollama  # optional: ollama | groq | ""
+    provider: groq             # ollama | groq | openrouter
+    fallback_provider: ollama  # optional: ollama | groq | openrouter | ""
+    tertiary_provider: openrouter
     model: qwen3:8b
     endpoint: http://host.docker.internal:11434
     temperature: 0
     num_ctx: 16384
     timeout_seconds: 30
   groq:
-    model: openai/gpt-oss-120b
+    model: openai/gpt-oss-20b
     endpoint: https://api.groq.com/openai/v1
     api_key_env: GROQ_API_KEY
+  openrouter:
+    model: openai/gpt-4o-mini
+    endpoint: https://openrouter.ai/api/v1
+    api_key_env: OPENROUTER_API_KEY
+    max_tokens: 2048
   fault:
     file: hackathon-materials/fixtures/agentic/llm-faults.json
   circuit_breaker: { failures: 2, window_seconds: 60, open_seconds: 120, fallback: rules }

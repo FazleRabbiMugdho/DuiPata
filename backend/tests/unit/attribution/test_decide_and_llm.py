@@ -12,6 +12,7 @@ from adapters.reasoning import REGISTRY as REASONING_REGISTRY
 from adapters.reasoning.llm_fallback import FallbackReasoningAdapter
 from adapters.reasoning.llm_groq import GroqReasoningAdapter
 from adapters.reasoning.llm_ollama import OllamaReasoningAdapter
+from adapters.reasoning.llm_openrouter import OpenRouterReasoningAdapter
 from adapters.resilience import CircuitBreaker, guard
 from core.attribute.narrative import generate_narrative, post_check_narrative
 from core.attribute.stage import AttributeStage
@@ -304,7 +305,7 @@ def test_fallback_adapter_uses_primary_when_healthy(config: ConfigBundle, monkey
     assert groq_calls == 1
     assert ollama_calls == 0
     assert fb.status()["active_provider"] == "groq"
-    assert fb.status()["active_model"] == fb.primary.model  # the model comes from config/agent.yaml
+    assert fb.status()["active_model"] == config.agent.reasoning.groq["model"]
     assert fb.status()["primary_breaker"] == "closed"
 
 
@@ -370,4 +371,70 @@ def test_registry_builds_fallback_adapter_from_config(config: ConfigBundle) -> N
     assert isinstance(adapter, FallbackReasoningAdapter)
     assert isinstance(adapter.primary, GroqReasoningAdapter)
     assert isinstance(adapter.fallback, OllamaReasoningAdapter)
+    assert isinstance(adapter.tertiary, OpenRouterReasoningAdapter)
     assert adapter.primary_breaker is not None
+
+
+def test_openrouter_adapter_sends_max_tokens_and_headers(config: ConfigBundle, monkeypatch) -> None:
+    monkeypatch.setenv("OPENROUTER_API_KEY", "or-test-key")
+    seen: dict[str, object] = {}
+
+    def _handler(req: httpx.Request) -> httpx.Response:
+        seen["url"] = str(req.url)
+        seen["auth"] = req.headers.get("Authorization")
+        seen["title"] = req.headers.get("X-Title")
+        seen["body"] = json.loads(req.content)
+        return httpx.Response(
+            200,
+            json={
+                "model": "openai/gpt-4o-mini",
+                "choices": [{"message": {"content": '{"hypotheses": []}'}}],
+                "usage": {"prompt_tokens": 42, "completion_tokens": 11},
+            },
+        )
+
+    adapter = OpenRouterReasoningAdapter(config, transport=httpx.MockTransport(_handler))
+    out = adapter.propose_attribution({"system_prompt": "test"})
+    assert out.model == "openai/gpt-4o-mini"
+    assert out.tokens_in == 42
+    assert seen["url"] == "https://openrouter.ai/api/v1/chat/completions"
+    assert seen["auth"] == "Bearer or-test-key"
+    assert seen["title"] == "DuiPata"
+    assert seen["body"]["max_tokens"] == 2048  # type: ignore[index]
+
+
+def test_three_tier_fallback_groq_to_ollama_to_openrouter(config: ConfigBundle, monkeypatch) -> None:
+    monkeypatch.setenv("GROQ_API_KEY", "g-key")
+    monkeypatch.setenv("OPENROUTER_API_KEY", "or-key")
+    or_calls = 0
+
+    def _or_handler(_req: httpx.Request) -> httpx.Response:
+        nonlocal or_calls
+        or_calls += 1
+        return httpx.Response(
+            200,
+            json={
+                "model": "openai/gpt-4o-mini",
+                "choices": [{"message": {"content": '{"hypotheses": []}'}}],
+                "usage": {"prompt_tokens": 20, "completion_tokens": 5},
+            },
+        )
+
+    fb = FallbackReasoningAdapter(
+        GroqReasoningAdapter(config, transport=httpx.MockTransport(lambda _r: httpx.Response(400))),
+        OllamaReasoningAdapter(config, transport=httpx.MockTransport(lambda _r: httpx.Response(503))),
+        tertiary=OpenRouterReasoningAdapter(config, transport=httpx.MockTransport(_or_handler)),
+        primary_breaker=CircuitBreaker("reasoning:groq", failures=2, window_s=60, open_s=120),
+        fallback_breaker=CircuitBreaker("reasoning:ollama", failures=2, window_s=60, open_s=120),
+        tertiary_breaker=CircuitBreaker("reasoning:openrouter", failures=2, window_s=60, open_s=120),
+        primary_provider="groq",
+        fallback_provider="ollama",
+        tertiary_provider="openrouter",
+    )
+    out = fb.propose_attribution({"system_prompt": "test"})
+    assert out.model == "openai/gpt-4o-mini"
+    assert or_calls == 1
+    st = fb.status()
+    assert st["active_provider"] == "openrouter"
+    assert st["active_model"] == "openai/gpt-4o-mini"
+    assert st["tertiary_provider"] == "openrouter"
