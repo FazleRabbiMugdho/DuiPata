@@ -186,21 +186,27 @@ export function LearnPage({ embedded }: { embedded?: boolean }) {
                 </tr>
               </thead>
               <tbody>
-                {summary.corrections.map((c) => (
-                  <tr key={c.id}>
-                    <td className="font-mono text-xs">{c.pattern_key}</td>
-                    <td className="font-mono text-xs text-ink">
-                      {c.object_kind}/{c.object_name}
-                      {c.field ? ` (${c.field})` : ""}
-                    </td>
-                    <td className="text-xs">{c.rationale}</td>
-                    <td className="font-mono text-xs">{c.created_by}</td>
-                    <td className="text-xs"><BstTime iso={c.created_at} /></td>
-                    <td className="font-mono text-xs">
-                      {c.reused_in && c.reused_in.length > 0 ? c.reused_in.join(", ") : "—"}
-                    </td>
-                  </tr>
-                ))}
+                {(summary.corrections ?? []).map((c) => {
+                  const objectKind = c.after?.object_kind ?? c.object_kind ?? "—"
+                  const objectName = c.after?.object_name ?? c.object_name ?? "—"
+                  const field = c.after?.field ?? c.field
+                  const actor = c.created_by ?? c.actor ?? "—"
+                  return (
+                    <tr key={c.id}>
+                      <td className="font-mono text-xs">{c.pattern_key}</td>
+                      <td className="font-mono text-xs text-ink">
+                        {objectKind}/{objectName}
+                        {field ? ` (${field})` : ""}
+                      </td>
+                      <td className="text-xs">{c.rationale}</td>
+                      <td className="font-mono text-xs">{actor}</td>
+                      <td className="text-xs">{c.created_at ? <BstTime iso={c.created_at} /> : "—"}</td>
+                      <td className="font-mono text-xs">
+                        {c.reused_in && c.reused_in.length > 0 ? c.reused_in.join(", ") : "—"}
+                      </td>
+                    </tr>
+                  )
+                })}
               </tbody>
             </table>
           </div>
