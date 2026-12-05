@@ -74,19 +74,31 @@ export type BlastDetailResponse = {
   sample?: boolean
 }
 
+export type CorrectionTarget = {
+  mechanism?: string
+  object_kind?: string
+  object_name?: string
+  field?: string | null
+  [key: string]: unknown
+}
+
 export type CorrectionRecord = {
   id: string
   incident_id: string
   kind: string
   pattern_key: string
-  mechanism: string
-  object_kind: string
-  object_name: string
+  before?: CorrectionTarget
+  after?: CorrectionTarget
+  mechanism?: string
+  object_kind?: string
+  object_name?: string
   field?: string | null
   rationale: string
-  created_by: string
-  created_at: string
-  reused_in: string[]
+  actor?: string
+  role?: string
+  created_by?: string
+  created_at?: string | null
+  reused_in?: string[]
 }
 
 export type LearningSummaryResponse = {
