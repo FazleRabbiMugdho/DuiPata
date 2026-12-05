@@ -31,9 +31,14 @@ const EXAMPLE: Record<Port, string> = {
 function Explorer() {
   const params = useSearchParams()
   const [port, setPort] = useState<Port>((params.get("port") as Port) || "metrics")
-  const [query, setQuery] = useState(params.get("q") ?? "")
+  // each port keeps its own query and result, so switching tabs and back restores what you had
+  const [queries, setQueries] = useState<Record<Port, string>>(() => ({ metrics: "", logs: "", traces: "", [(params.get("port") as Port) || "metrics"]: params.get("q") ?? "" }))
+  const query = queries[port]
+  const setQuery = (v: string) => setQueries((o) => ({ ...o, [port]: v }))
   const [runId, setRunId] = useState(params.get("run") ?? "")
-  const [result, setResult] = useState<Result | null>(null)
+  const [results, setResults] = useState<Partial<Record<Port, Result>>>({})
+  const result = results[port] ?? null
+  const setResult = (res: Result) => setResults((o) => ({ ...o, [res.port]: res }))
   const [error, setError] = useState<string | null>(null)
   const [log, setLog] = useState<LogEntry[]>([])
   const [busy, setBusy] = useState(false)
@@ -89,7 +94,7 @@ function Explorer() {
         {sources.isError ? <li className="font-mono text-xs text-sev-2">sources unavailable</li> : null}
       </ul>
       <form className="mb-5 grid gap-3 rounded-lg border border-line bg-surface p-4 lg:grid-cols-[auto_1fr_14rem_auto] lg:items-end" onSubmit={(e) => { e.preventDefault(); void run(port, query, runId) }}>
-        <div className="space-y-1.5"><Label>Port</Label><div><Segmented label="Port" value={port} onChange={(v) => { setPort(v); if (!query) setQuery(EXAMPLE[v]) }} options={[{ value: "metrics", label: "Metrics" }, { value: "logs", label: "Logs" }, { value: "traces", label: "Traces" }]} /></div></div>
+        <div className="space-y-1.5"><Label>Port</Label><div><Segmented label="Port" value={port} onChange={(v) => { setPort(v); setError(null); setQueries((o) => (o[v] ? o : { ...o, [v]: EXAMPLE[v] })) }} options={[{ value: "metrics", label: "Metrics" }, { value: "logs", label: "Logs" }, { value: "traces", label: "Traces" }]} /></div></div>
         <div className="space-y-1.5"><Label htmlFor="q">Query</Label><Input id="q" value={query} onChange={(e) => setQuery(e.target.value)} placeholder={EXAMPLE[port]} className="h-11 font-mono" /></div>
         <div className="space-y-1.5"><Label htmlFor="run">Run (blank = latest)</Label><Input id="run" value={runId} onChange={(e) => setRunId(e.target.value)} placeholder="RUN-…" className="h-11 font-mono" /></div>
         <button type="submit" disabled={busy || !query.trim()} className="min-h-11 rounded-md bg-primary px-5 text-sm font-semibold text-primary-foreground disabled:opacity-50">{busy ? "Running…" : "Run query"}</button>

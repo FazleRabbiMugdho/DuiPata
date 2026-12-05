@@ -193,6 +193,12 @@ class AttributeStage:
             known_evidence_ids=known_ids,
             untrusted_inputs=untrusted,
             attribution_payload=attr_payload,
+            # advisory AI plan step: the ladder plan stays authoritative and every action still passes the safety chain
+            plan_context={
+                "evidence": sorted(known_ids),
+                "changes": attr_payload["changes"],
+                "context": context,
+            },
             runtime=AgentRuntime(
                 is_kill_switch_on=lambda: (
                     bool((audit.platform_state_get("kill_switch") or {}).get("on")) if audit else False
@@ -232,6 +238,11 @@ class AttributeStage:
             raw_llm_proposal=agent_res.proposed_attribution,
             latency_only=latency_only,
         )
+
+        # AI hypotheses lead: drop a rule-built one only when the model already proposed the same object+field
+        _k = lambda c: (c.hypothesis.object_kind, c.hypothesis.object_name, c.hypothesis.field)  # noqa: E731
+        ai_keys = {_k(c) for c in proposals if c.hypothesis.proposed_by == "ai_proposed"}
+        proposals = [c for c in proposals if c.hypothesis.proposed_by == "ai_proposed" or _k(c) not in ai_keys]
 
         court_entries = evaluate_court(
             proposals,

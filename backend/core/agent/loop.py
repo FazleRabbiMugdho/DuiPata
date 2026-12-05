@@ -6,6 +6,7 @@ It returns TrajectorySteps, DomainEvents, and LifecycleCommands for the pipeline
 
 from __future__ import annotations
 
+import logging
 import time
 from collections.abc import Callable
 from dataclasses import dataclass, field
@@ -688,6 +689,7 @@ def run_agent_loop(
                     }
                 )
             except Exception:
+                logging.getLogger(__name__).exception("planner call failed")
                 break
             parsed_plan, j_dec = parse_json_output(raw_plan.text)
             if parsed_plan is None or j_dec.verdict == "reject":

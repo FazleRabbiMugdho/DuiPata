@@ -96,11 +96,11 @@ Reasoning is one port (`reasoning`) with three adapters: `llm`, `rules`, `fault`
 
 ```mermaid
 flowchart LR
-  P[Groq llama-3.3-70b-versatile] -->|error / breaker open / fault| F[Ollama qwen3:8b local]
+  P[Groq openai/gpt-oss-120b] -->|error / breaker open / fault| F[Ollama qwen3:8b local]
   F -->|unavailable| R[Deterministic rules engine]
 ```
 
-- **Primary:** Groq (`GROQ_API_KEY`), model `llama-3.3-70b-versatile`. **Fallback:** local Ollama (`OLLAMA_HOST`, default `qwen3:8b`). **Last resort:** the rules engine. Providers, models and the circuit breaker (2 failures in 60 s opens it for 120 s) are set in `config/agent.yaml`. Any Ollama model works, for example `llama3.3` after `ollama pull llama3.3` (about 43 GB; use `llama3.1:8b` on a laptop).
+- **Primary:** Groq (`GROQ_API_KEY`), model `openai/gpt-oss-120b` (Groq retires models; check `GET /openai/v1/models` if you see a 404). **Fallback:** local Ollama (`OLLAMA_HOST`, default `qwen3:8b`). **Last resort:** the rules engine. Providers, models and the circuit breaker (2 failures in 60 s opens it for 120 s) are set in `config/agent.yaml`. Any Ollama model works, for example `llama3.3` after `ollama pull llama3.3` (about 43 GB; use `llama3.1:8b` on a laptop).
 - `POST /faults/llm_outage` (needs `DUIPATA_DEMO=1`) forces the primary open for 120 s to show the fallback.
 - The model receives the incident window, normalised observations, candidate changes and the allowed action ladder. It returns a ranked attribution and, later, a plan selected from the ladder.
 - The rules engine decides when the model cannot: schema-invalid output, invented evidence IDs, out-of-policy actions, repeated identical plans, breaker-open state, or budget exhaustion. Those paths are recorded as such. A prompt is not a guardrail: model output passes five code layers (schema, evidence existence, policy, safety chain, budget) before an action exists, and every refusal names its layer.
